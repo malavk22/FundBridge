@@ -1,0 +1,266 @@
+// Fixed reference data (docs/09-seed-data.md: sectors, stages, doc types, states and cities).
+// Kept as plain data so it can be tested without a database.
+import { StageCode } from '@prisma/client';
+
+export const stages = [
+  { code: StageCode.IDEA, label: 'Idea', sortOrder: 1 },
+  { code: StageCode.MVP, label: 'MVP', sortOrder: 2 },
+  { code: StageCode.PRE_REVENUE, label: 'Pre-revenue', sortOrder: 3 },
+  { code: StageCode.EARLY_REVENUE, label: 'Early revenue', sortOrder: 4 },
+  { code: StageCode.GROWTH, label: 'Growth', sortOrder: 5 },
+  { code: StageCode.SCALE, label: 'Scale', sortOrder: 6 },
+];
+
+// The first seven are the examples from docs/04-database.md.
+// PHOTO_ID and ACCREDITATION_CERT are needed by the verification levels in docs/06-security.md.
+export const docTypes = [
+  { code: 'INCORPORATION_CERT', label: 'Incorporation certificate' },
+  { code: 'DPIIT_CERT', label: 'DPIIT recognition certificate' },
+  { code: 'SEBI_CERT', label: 'SEBI registration certificate' },
+  { code: 'AUDITED_FS', label: 'Audited financial statements' },
+  { code: 'CA_CERT', label: 'CA certificate' },
+  { code: 'PAN', label: 'PAN card' },
+  { code: 'GST_CERT', label: 'GST registration certificate' },
+  { code: 'PHOTO_ID', label: 'Photo ID' },
+  { code: 'ACCREDITATION_CERT', label: 'Accredited investor certificate' },
+];
+
+export const sectors = [
+  {
+    name: 'AgriTech',
+    children: [
+      'Precision Farming',
+      'Agri Marketplaces',
+      'Farm Mechanisation',
+      'Cold Chain and Storage',
+      'Agri Inputs',
+    ],
+  },
+  {
+    name: 'FinTech',
+    children: ['Payments', 'Lending', 'InsurTech', 'WealthTech', 'Banking Infrastructure'],
+  },
+  {
+    name: 'HealthTech',
+    children: [
+      'Telemedicine',
+      'Diagnostics',
+      'Medical Devices',
+      'Health Records',
+      'Fitness and Wellness',
+    ],
+  },
+  {
+    name: 'EdTech',
+    children: ['K-12', 'Higher Education', 'Skill Development', 'Test Preparation'],
+  },
+  {
+    name: 'SaaS and Enterprise Software',
+    children: ['HR Tech', 'Sales and Marketing Tech', 'Developer Tools', 'Analytics and BI'],
+  },
+  {
+    name: 'E-commerce and D2C',
+    children: ['Fashion', 'Beauty and Personal Care', 'Home and Living', 'Online Marketplaces'],
+  },
+  {
+    name: 'Food and Beverage',
+    children: ['Packaged Food', 'Restaurants and Cloud Kitchens', 'Food Delivery'],
+  },
+  {
+    name: 'Logistics and Supply Chain',
+    children: ['Last-mile Delivery', 'Freight and Fleet', 'Warehousing'],
+  },
+  {
+    name: 'Mobility and EV',
+    children: ['Electric Vehicles', 'Charging Infrastructure', 'Ride Sharing'],
+  },
+  {
+    name: 'CleanTech and Energy',
+    children: ['Solar', 'Waste Management', 'Water Tech', 'Energy Storage'],
+  },
+  {
+    name: 'Manufacturing and Hardware',
+    children: ['Industrial Automation', 'Electronics', 'Robotics'],
+  },
+  {
+    name: 'Real Estate and PropTech',
+    children: ['Construction Tech', 'Co-living', 'Property Marketplaces'],
+  },
+  {
+    name: 'Media and Entertainment',
+    children: ['Gaming', 'Content and Streaming', 'Creator Economy'],
+  },
+  {
+    name: 'Travel and Hospitality',
+    children: ['Travel Booking', 'Hotels and Stays', 'Experiences'],
+  },
+  {
+    name: 'Consumer Services',
+    children: ['Home Services', 'Salon and Wellness Services', 'Offline Retail Tech'],
+  },
+  {
+    name: 'Social Impact',
+    children: ['Livelihoods', 'Rural Development', 'Women Empowerment', 'Disability Inclusion'],
+  },
+  {
+    name: 'DeepTech and AI',
+    children: ['Machine Learning', 'Computer Vision', 'Space Tech', 'Biotech'],
+  },
+  {
+    name: 'Cybersecurity',
+    children: ['Identity and Access', 'Cloud Security'],
+  },
+  {
+    name: 'Telecom and IoT',
+    children: ['Internet and Connectivity', 'IoT'],
+  },
+  {
+    name: 'GovTech and CivicTech',
+    children: ['Public Services', 'Smart Cities'],
+  },
+  {
+    name: 'Textiles and Handicrafts',
+    children: ['Handloom', 'Artisan Marketplaces'],
+  },
+  {
+    name: 'Sports and Fitness',
+    children: ['Sports Tech', 'Fitness Platforms'],
+  },
+  {
+    name: 'LegalTech and Compliance',
+    children: ['Contract Tech', 'Compliance Automation'],
+  },
+  {
+    name: 'Dairy and Animal Husbandry',
+    children: ['Dairy Tech', 'Animal Health'],
+  },
+  {
+    name: 'Other',
+    children: [],
+  },
+];
+
+// 28 states and 8 union territories
+export const citiesByState: Record<string, string[]> = {
+  'Andhra Pradesh': [
+    'Visakhapatnam',
+    'Vijayawada',
+    'Guntur',
+    'Tirupati',
+    'Nellore',
+    'Kakinada',
+    'Rajahmundry',
+  ],
+  'Arunachal Pradesh': ['Itanagar'],
+  Assam: ['Guwahati', 'Dibrugarh', 'Silchar'],
+  Bihar: ['Patna', 'Gaya', 'Muzaffarpur', 'Bhagalpur', 'Darbhanga'],
+  Chhattisgarh: ['Raipur', 'Bilaspur', 'Bhilai'],
+  Goa: ['Panaji', 'Margao'],
+  Gujarat: [
+    'Ahmedabad',
+    'Surat',
+    'Vadodara',
+    'Rajkot',
+    'Gandhinagar',
+    'Bhavnagar',
+    'Jamnagar',
+    'Junagadh',
+    'Anand',
+    'Mehsana',
+    'Gandhidham',
+    'Bharuch',
+    'Vapi',
+    'Navsari',
+    'Morbi',
+  ],
+  Haryana: ['Gurugram', 'Faridabad', 'Panipat', 'Ambala', 'Hisar', 'Rohtak', 'Karnal', 'Sonipat'],
+  'Himachal Pradesh': ['Shimla', 'Dharamshala', 'Solan'],
+  Jharkhand: ['Ranchi', 'Jamshedpur', 'Dhanbad'],
+  Karnataka: [
+    'Bengaluru',
+    'Mysuru',
+    'Hubballi',
+    'Mangaluru',
+    'Belagavi',
+    'Davangere',
+    'Ballari',
+    'Tumakuru',
+  ],
+  Kerala: ['Kochi', 'Thiruvananthapuram', 'Kozhikode', 'Thrissur', 'Kollam', 'Kannur', 'Alappuzha'],
+  'Madhya Pradesh': ['Indore', 'Bhopal', 'Gwalior', 'Jabalpur', 'Ujjain', 'Sagar', 'Rewa'],
+  Maharashtra: [
+    'Mumbai',
+    'Pune',
+    'Nagpur',
+    'Nashik',
+    'Thane',
+    'Aurangabad',
+    'Navi Mumbai',
+    'Kolhapur',
+    'Solapur',
+    'Amravati',
+    'Nanded',
+    'Sangli',
+    'Jalgaon',
+    'Akola',
+  ],
+  Manipur: ['Imphal'],
+  Meghalaya: ['Shillong'],
+  Mizoram: ['Aizawl'],
+  Nagaland: ['Kohima'],
+  Odisha: ['Bhubaneswar', 'Cuttack', 'Rourkela', 'Puri', 'Sambalpur'],
+  Punjab: ['Ludhiana', 'Amritsar', 'Jalandhar', 'Mohali', 'Patiala', 'Bathinda'],
+  Rajasthan: [
+    'Jaipur',
+    'Jodhpur',
+    'Udaipur',
+    'Kota',
+    'Ajmer',
+    'Bikaner',
+    'Alwar',
+    'Bhilwara',
+    'Sikar',
+  ],
+  Sikkim: ['Gangtok'],
+  'Tamil Nadu': [
+    'Chennai',
+    'Coimbatore',
+    'Madurai',
+    'Tiruchirappalli',
+    'Salem',
+    'Tirunelveli',
+    'Erode',
+    'Vellore',
+    'Thanjavur',
+    'Tiruppur',
+    'Hosur',
+  ],
+  Telangana: ['Hyderabad', 'Warangal', 'Karimnagar', 'Nizamabad', 'Khammam'],
+  Tripura: ['Agartala'],
+  'Uttar Pradesh': [
+    'Lucknow',
+    'Noida',
+    'Kanpur',
+    'Varanasi',
+    'Agra',
+    'Ghaziabad',
+    'Prayagraj',
+    'Meerut',
+    'Gorakhpur',
+    'Bareilly',
+    'Aligarh',
+    'Moradabad',
+    'Jhansi',
+    'Mathura',
+  ],
+  Uttarakhand: ['Dehradun', 'Haridwar', 'Haldwani'],
+  'West Bengal': ['Kolkata', 'Howrah', 'Durgapur', 'Siliguri', 'Asansol', 'Kharagpur'],
+  'Andaman and Nicobar Islands': ['Port Blair'],
+  Chandigarh: ['Chandigarh'],
+  'Dadra and Nagar Haveli and Daman and Diu': ['Daman'],
+  Delhi: ['New Delhi'],
+  'Jammu and Kashmir': ['Srinagar', 'Jammu'],
+  Ladakh: ['Leh'],
+  Lakshadweep: ['Kavaratti'],
+  Puducherry: ['Puducherry'],
+};

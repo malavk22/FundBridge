@@ -31,18 +31,19 @@ ClamAV (virus scanning) is optional and heavy. Start it with `docker compose --p
 
 ## Commands
 
-| Command                | What it does                                      |
-| ---------------------- | ------------------------------------------------- |
-| `npm run dev`          | Run server and client together                    |
-| `npm run lint`         | ESLint                                            |
-| `npm run typecheck`    | TypeScript check for server and client            |
-| `npm test`             | Server tests (Vitest + Supertest)                 |
-| `npm run build`        | Build server and client                           |
-| `npm run format`       | Prettier                                          |
-| `npm run db:migrate`   | Prisma migrate (migrations start in milestone M1) |
-| `docker compose up -d` | Start Postgres, Redis, MinIO, Mailpit             |
+| Command                | What it does                                                   |
+| ---------------------- | -------------------------------------------------------------- |
+| `npm run dev`          | Run server and client together                                 |
+| `npm run lint`         | ESLint                                                         |
+| `npm run typecheck`    | TypeScript check for server and client                         |
+| `npm test`             | Server tests (Vitest + Supertest)                              |
+| `npm run build`        | Build server and client                                        |
+| `npm run format`       | Prettier                                                       |
+| `npm run db:migrate`   | Apply the Prisma migrations (needs Postgres running)           |
+| `npm run db:seed`      | Fill the lookup tables (sectors, stages, locations, doc types) |
+| `docker compose up -d` | Start Postgres, Redis, MinIO, Mailpit                          |
 
-`db:seed` and `db:reset` arrive with the seed data milestone (M6).
+`db:seed` only fills the lookup tables for now. The full demo data and `db:reset` arrive with the seed data milestone (M6).
 
 ## Layout
 
