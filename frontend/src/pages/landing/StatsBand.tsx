@@ -24,10 +24,10 @@ const stats = [
 export function StatsBand() {
   return (
     <section className="bg-ink text-dark-text">
-      <div className="mx-auto grid max-w-site gap-6 px-8 py-16 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="mx-auto grid max-w-site grid-cols-2 gap-6 px-8 py-16 lg:grid-cols-4">
         {stats.map((stat) => (
           <div key={stat.title} className="border-t border-dark-rule pt-[18px]">
-            <p className="font-mono text-[40px] font-medium tracking-[-0.03em] text-white">
+            <p className="font-mono text-[28px] font-medium sm:text-[40px] tracking-[-0.03em] text-white">
               {stat.value}
             </p>
             <p className="mt-2.5 text-base font-medium text-white">{stat.title}</p>

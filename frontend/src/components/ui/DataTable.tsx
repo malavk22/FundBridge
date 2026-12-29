@@ -4,6 +4,8 @@ export type Column<Row> = {
   header: string;
   cell: (row: Row) => ReactNode;
   width?: number;
+  // Hide this column on phones (below 640px)
+  hideOnPhone?: boolean;
 };
 
 type DataTableProps<Row> = {
@@ -14,6 +16,10 @@ type DataTableProps<Row> = {
   rows: Row[];
   rowKey: (row: Row) => string;
 };
+
+function phoneClass(column: { hideOnPhone?: boolean }) {
+  return column.hideOnPhone ? 'hidden sm:table-cell' : '';
+}
 
 export function DataTable<Row>({ title, caption, columns, rows, rowKey }: DataTableProps<Row>) {
   return (
@@ -36,7 +42,7 @@ export function DataTable<Row>({ title, caption, columns, rows, rowKey }: DataTa
                 key={column.header}
                 scope="col"
                 style={{ width: column.width }}
-                className="px-2 py-[11px] text-left first:pl-5 last:pr-5 font-mono text-[11px] font-normal uppercase tracking-[0.04em] text-muted"
+                className={`px-2 py-[11px] text-left first:pl-5 last:pr-5 font-mono text-[11px] font-normal uppercase tracking-[0.04em] text-muted ${phoneClass(column)}`}
               >
                 {column.header}
               </th>
@@ -47,7 +53,10 @@ export function DataTable<Row>({ title, caption, columns, rows, rowKey }: DataTa
           {rows.map((row) => (
             <tr key={rowKey(row)} className="border-b border-line-soft last:border-b-0">
               {columns.map((column) => (
-                <td key={column.header} className="px-2 py-[13px] first:pl-5 last:pr-5">
+                <td
+                  key={column.header}
+                  className={`px-2 py-[13px] first:pl-5 last:pr-5 ${phoneClass(column)}`}
+                >
                   {column.cell(row)}
                 </td>
               ))}

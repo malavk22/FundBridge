@@ -18,7 +18,7 @@ export function MatchReportCard() {
         <span>Match report</span>
         <span>Sample</span>
       </div>
-      <div className="flex items-end gap-5 px-6 pb-2 pt-[22px]">
+      <div className="flex flex-col gap-3 px-6 pb-2 pt-[22px] sm:flex-row sm:items-end sm:gap-5">
         <div className="flex-1">
           <p className="text-[26px] font-medium tracking-[-0.02em] text-ink">Krishi Grid Labs</p>
           <p className="mt-[5px] text-sm">AgriTech · Seed · Ahmedabad · Raising ₹40L</p>
@@ -27,7 +27,7 @@ export function MatchReportCard() {
             <Badge variant="verified">✓ DPIIT</Badge>
           </div>
         </div>
-        <div data-arrow="score-to" className="text-right">
+        <div data-arrow="score-to" className="sm:text-right">
           <ScoreNumber value={92} caption="Match / 100" size={88} />
         </div>
       </div>
@@ -35,10 +35,11 @@ export function MatchReportCard() {
         {rows.map((row) => (
           <div
             key={row.label}
-            className="flex items-center gap-3.5 border-t border-line-soft py-[11px]"
+            className="grid grid-cols-[1fr_auto] items-center gap-x-3.5 gap-y-1.5 border-t border-line-soft py-[11px] sm:grid-cols-[150px_1fr_auto]"
           >
-            <span className="w-[150px] text-sm text-ink">{row.label}</span>
-            <div className="flex-1">
+            <span className="text-sm text-ink">{row.label}</span>
+            {/* On a phone the bar goes on its own line under the label and the score (order-1 moves it last) */}
+            <div className="order-1 col-span-2 sm:order-none sm:col-span-1">
               <ScoreBar value={row.score} max={row.max} size="lg" />
             </div>
             <span className="font-mono text-[13px] text-ink">
@@ -46,8 +47,10 @@ export function MatchReportCard() {
             </span>
           </div>
         ))}
-        <div className="mt-3.5 flex gap-2.5">
-          <span className={`${buttonClass('primary')} flex-1`}>Request financials</span>
+        <div className="mt-3.5 flex flex-wrap gap-2.5">
+          <span className={`${buttonClass('primary')} min-w-[150px] flex-1`}>
+            Request financials
+          </span>
           <span className={buttonClass('ghost')}>Shortlist</span>
         </div>
       </div>

@@ -27,6 +27,7 @@ const columns: Column<AccessRow>[] = [
   },
   {
     header: 'Time',
+    hideOnPhone: true,
     width: 88,
     cell: (row) => <span className="whitespace-nowrap font-mono text-xs">{row.time}</span>,
   },
@@ -65,7 +66,7 @@ export function DataRoomSection() {
             rows={rows}
             rowKey={(row) => row.investor}
           />
-          <div className="flex gap-3">
+          <div className="flex flex-col gap-3 sm:flex-row">
             <div className="flex-1 rounded-xl border border-line bg-white p-[18px]">
               <p className="font-mono text-label uppercase text-muted">Watermark</p>
               <p className="mt-2 text-sm text-ink">r.shah@example.com · 29 Dec 2026</p>
