@@ -3,12 +3,13 @@ type ScoreBarProps = {
   max?: number;
   // ink for a breakdown, green for lists and feeds
   tone?: 'ink' | 'green';
-  // thin = 3px (lists inside previews), md = 6px, lg = 8px (the big match report)
-  size?: 'thin' | 'md' | 'lg';
+  // thin = 3px (lists inside previews), slim = 4px, md = 6px, lg = 8px (the big match report)
+  size?: 'thin' | 'slim' | 'md' | 'lg';
 };
 
 const shapes = {
   thin: 'h-[3px] rounded-[1px]',
+  slim: 'h-1 rounded-[2px]',
   md: 'h-1.5 rounded-[3px]',
   lg: 'h-2 rounded',
 };

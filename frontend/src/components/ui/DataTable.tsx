@@ -9,7 +9,7 @@ export type Column<Row> = {
 type DataTableProps<Row> = {
   title?: string;
   // Small mono text on the right of the title, like "LAST 7 DAYS"
-  caption?: string;
+  caption?: ReactNode;
   columns: Column<Row>[];
   rows: Row[];
   rowKey: (row: Row) => string;
@@ -36,7 +36,7 @@ export function DataTable<Row>({ title, caption, columns, rows, rowKey }: DataTa
                 key={column.header}
                 scope="col"
                 style={{ width: column.width }}
-                className="px-5 py-[11px] text-left font-mono text-[11px] font-normal uppercase tracking-[0.04em] text-muted"
+                className="px-2 py-[11px] text-left first:pl-5 last:pr-5 font-mono text-[11px] font-normal uppercase tracking-[0.04em] text-muted"
               >
                 {column.header}
               </th>
@@ -47,7 +47,7 @@ export function DataTable<Row>({ title, caption, columns, rows, rowKey }: DataTa
           {rows.map((row) => (
             <tr key={rowKey(row)} className="border-b border-line-soft last:border-b-0">
               {columns.map((column) => (
-                <td key={column.header} className="px-5 py-[13px]">
+                <td key={column.header} className="px-2 py-[13px] first:pl-5 last:pr-5">
                   {column.cell(row)}
                 </td>
               ))}

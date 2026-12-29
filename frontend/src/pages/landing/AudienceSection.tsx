@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { buttonClass } from '../../components/ui/Button';
 import { RoundSample, ThesisSample } from './AudienceSamples';
+import { CheckPoints } from './CheckPoints';
 import { SectionHeading } from './SectionHeading';
 
 type AudienceCardProps = {
@@ -20,17 +21,7 @@ function AudienceCard({ id, label, title, points, sample, cta }: AudienceCardPro
       <h3 className="mb-[18px] mt-2.5 text-[32px] font-medium tracking-[-0.03em] text-ink">
         {title}
       </h3>
-      {points.map((point) => (
-        <div key={point.title} className="flex gap-3 border-t border-line-soft py-3">
-          <span aria-hidden="true" className="font-semibold text-green-ink">
-            ✓
-          </span>
-          <div>
-            <p className="text-base font-medium text-ink">{point.title}</p>
-            <p className="mt-0.5 text-sm leading-normal">{point.text}</p>
-          </div>
-        </div>
-      ))}
+      <CheckPoints points={points} />
       <div className="mt-[22px]">{sample}</div>
       <div className="mt-[22px]">
         <Link to={cta.to} className={buttonClass('primary')}>
