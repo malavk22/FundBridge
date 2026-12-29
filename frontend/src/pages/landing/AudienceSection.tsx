@@ -16,14 +16,18 @@ type AudienceCardProps = {
 
 function AudienceCard({ id, label, title, points, sample, cta }: AudienceCardProps) {
   return (
-    <div id={id} className="flex-1 scroll-mt-6 rounded-2xl border border-line bg-white p-8">
+    <div
+      id={id}
+      className="flex flex-1 scroll-mt-6 flex-col rounded-2xl border border-line bg-white p-8"
+    >
       <p className="font-mono text-label uppercase text-green-ink">{label}</p>
       <h3 className="mb-[18px] mt-2.5 text-[32px] font-medium tracking-[-0.03em] text-ink">
         {title}
       </h3>
       <CheckPoints points={points} />
       <div className="mt-[22px]">{sample}</div>
-      <div className="mt-[22px]">
+      {/* mt-auto pushes the button to the bottom, so both cards' buttons line up */}
+      <div className="mt-auto pt-[22px]">
         <Link to={cta.to} className={buttonClass('primary')}>
           {cta.label}
         </Link>

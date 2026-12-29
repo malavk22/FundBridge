@@ -48,7 +48,7 @@ export function DataRoomSection() {
       <div className="mx-auto flex max-w-site flex-col items-center gap-16 px-8 py-24 lg:flex-row">
         <div className="min-w-0 flex-1">
           <p className="font-mono text-label uppercase text-green-ink">Data room and trust</p>
-          <h2 className="mb-2.5 mt-3 text-[36px] font-normal leading-[1.08] tracking-[-0.04em] text-ink md:text-[52px]">
+          <h2 className="mb-2.5 mt-3 text-balance text-[36px] font-normal leading-[1.08] tracking-[-0.04em] text-ink md:text-[52px]">
             Your documents, your rules
           </h2>
           <p className="mb-[18px] text-lg leading-[1.6]">
