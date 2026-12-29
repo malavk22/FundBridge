@@ -2,8 +2,6 @@
 
 A verified two-sided platform where fundraisers and investors find each other, check each other and run funding conversations (chat, meetings, data room, deal pipeline) in one place. FundBridge never holds money, sells shares or gives investment advice.
 
-Full specs are in [`docs/`](docs/). Working rules for Claude Code are in [`CLAUDE.md`](CLAUDE.md).
-
 ## Requirements
 
 - Node.js 22 (20 or newer works), npm 10+
@@ -52,5 +50,4 @@ ClamAV (virus scanning) is optional and heavy. Start it with `docker compose --p
 frontend/   React + Vite + Tailwind
 backend/    Express + Prisma (src/modules/<name>/ one folder per feature)
 docker/   Postgres init script
-docs/     Specs and roadmap
 ```

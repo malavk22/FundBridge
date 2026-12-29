@@ -4,3 +4,8 @@ coverage
 .env
 *.log
 backend/prisma/seed/data/
+
+# Local project notes, kept on this machine only
+CLAUDE.md
+START_HERE.md
+docs/
