@@ -1,5 +1,6 @@
 import { Route, Routes } from 'react-router-dom';
 import { useHealth } from './api/health';
+import ComponentsPage from './pages/dev/ComponentsPage';
 
 function HomePage() {
   const { data, isLoading, isError } = useHealth();
@@ -34,6 +35,7 @@ export default function App() {
   return (
     <Routes>
       <Route path="/" element={<HomePage />} />
+      {import.meta.env.DEV && <Route path="/dev/components" element={<ComponentsPage />} />}
     </Routes>
   );
 }

@@ -26,6 +26,8 @@ export default {
           tint: '#FDF1D6',
         },
         danger: '#B42318',
+        // not in tailwind.tokens.js: the pale red behind USER.BAN badges and error boxes in screen 20
+        'danger-tint': '#FDECEA',
         'dark-line': '#2A2C31',
       },
       fontFamily: {
