@@ -31,7 +31,19 @@ const questions = [
   },
 ];
 
-// Each question is a <details>, so it opens and closes with the keyboard and without any script. All start open, like the design.
+// Left stack: questions 1, 3, 5. Right stack: 2, 4, 6. Each stack grows and shrinks on its own,
+// so closing a question moves the ones below it up instead of leaving a gap.
+const stacks = [
+  questions.filter((_, index) => index % 2 === 0),
+  questions.filter((_, index) => index % 2 === 1),
+];
+
+// On a phone there is one column. The stacks use `contents` there so all six questions are laid out
+// together, and `order` puts them back in the original order (1 to 6).
+const phoneOrder = ['order-1', 'order-2', 'order-3', 'order-4', 'order-5', 'order-6'];
+
+// Each question is a <details>, so it opens and closes with the mouse or keyboard and needs no script.
+// All start open, like the design.
 export function FaqSection() {
   return (
     <section id="faq" className="scroll-mt-6 border-t border-line-soft bg-white">
@@ -42,18 +54,31 @@ export function FaqSection() {
           </h2>
           <p className="font-mono text-label uppercase text-muted">FAQ</p>
         </div>
-        <div className="grid gap-x-14 md:grid-cols-2">
-          {questions.map((item) => (
-            <details key={item.question} open className="group border-t border-line py-[22px]">
-              <summary className="flex cursor-pointer list-none justify-between gap-4 [&::-webkit-details-marker]:hidden">
-                <span className="text-lg font-medium text-ink">{item.question}</span>
-                <span aria-hidden="true" className="text-xl text-muted">
-                  <span className="group-open:hidden">+</span>
-                  <span className="hidden group-open:inline">–</span>
-                </span>
-              </summary>
-              <p className="mt-2.5 max-w-[520px] text-[15px] leading-[1.6]">{item.answer}</p>
-            </details>
+        <div className="flex flex-col md:flex-row md:gap-x-14">
+          {stacks.map((stack, stackIndex) => (
+            <div key={stackIndex} className="contents md:block md:flex-1">
+              {stack.map((item) => (
+                <details
+                  key={item.question}
+                  open
+                  className={`group border-t border-line py-[22px] ${phoneOrder[questions.indexOf(item)]} md:order-none`}
+                >
+                  <summary className="group/question flex cursor-pointer list-none justify-between gap-4 [&::-webkit-details-marker]:hidden">
+                    <span className="text-lg font-medium text-ink transition-colors group-hover/question:text-green-ink">
+                      {item.question}
+                    </span>
+                    <span
+                      aria-hidden="true"
+                      className="text-xl text-muted transition-colors group-hover/question:text-green-ink"
+                    >
+                      <span className="group-open:hidden">+</span>
+                      <span className="hidden group-open:inline">–</span>
+                    </span>
+                  </summary>
+                  <p className="mt-2.5 max-w-[520px] text-[15px] leading-[1.6]">{item.answer}</p>
+                </details>
+              ))}
+            </div>
           ))}
         </div>
       </div>
