@@ -1,28 +1,63 @@
 import type { Config } from 'tailwindcss';
 
-// Colours and fonts from docs/08-pages.md
+// Tokens from docs/design/tailwind.tokens.js (source of truth: docs/12-design.md)
 export default {
   content: ['./index.html', './src/**/*.{ts,tsx}'],
   theme: {
     extend: {
       colors: {
-        navy: '#1E2A47',
-        teal: { DEFAULT: '#0E7C6E', dark: '#0A5E53' },
-        mint: '#7ED6CB',
-        page: '#F6F8F7',
-        card: '#FCFDFC',
-        tint: '#E4F2EF',
-        line: '#CFE3DE',
-        body: '#44506A',
-        muted: '#6B7489',
+        ink: '#111214',
+        body: '#4A4D55',
+        muted: '#6B6E76',
+        line: '#E5E6E8',
+        'line-soft': '#F1F2F4',
+        field: '#D9DBDF',
+        placeholder: '#73767D',
+        canvas: '#F5F5F6',
+        kanban: '#EDEEF0',
+        green: {
+          DEFAULT: '#14A06A',
+          ink: '#0E7A4F',
+          tint: '#E4F4EC',
+          'on-dark': '#4FD69A',
+        },
+        amber: {
+          ink: '#8A5A00',
+          tint: '#FDF1D6',
+        },
         danger: '#B42318',
-        warning: '#B54708',
+        'dark-line': '#2A2C31',
       },
       fontFamily: {
-        heading: ['Poppins', 'sans-serif'],
-        sans: ['Lato', 'sans-serif'],
+        sans: ['"Geist Variable"', 'Geist', 'system-ui', 'sans-serif'],
+        mono: ['"Geist Mono Variable"', '"Geist Mono"', 'ui-monospace', 'monospace'],
       },
-      borderRadius: { input: '10px', card: '16px' },
+      fontSize: {
+        hero: ['86px', { lineHeight: '1.02', letterSpacing: '-0.05em', fontWeight: '500' }],
+        title: ['48px', { lineHeight: '1.05', letterSpacing: '-0.045em', fontWeight: '500' }],
+        section: ['44px', { lineHeight: '1.1', letterSpacing: '-0.035em', fontWeight: '400' }],
+        label: ['11px', { lineHeight: '1.4', letterSpacing: '0.08em' }],
+      },
+      borderRadius: {
+        sm: '4px',
+        md: '8px',
+        lg: '12px',
+        xl: '14px',
+        '2xl': '16px',
+      },
+      maxWidth: {
+        site: '1280px',
+        app: '1360px',
+      },
+      boxShadow: {
+        preview: '0 30px 60px -40px rgba(17,18,20,0.35)',
+      },
+      backgroundImage: {
+        dots: 'radial-gradient(#DADCE0 1px, transparent 1px)',
+      },
+      backgroundSize: {
+        dots: '18px 18px',
+      },
     },
   },
 } satisfies Config;
