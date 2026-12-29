@@ -26,3 +26,7 @@ export function codeFromMail(mail: Mail | undefined) {
 export function tokenFromMail(mail: Mail | undefined) {
   return mail?.text.match(/token=([\w-]+)/)?.[1];
 }
+
+export function inviteTokenFromMail(mail: Mail | undefined) {
+  return mail?.text.match(/\/invite\/([\w-]+)/)?.[1];
+}

@@ -1,6 +1,6 @@
 import type { Response } from 'supertest';
 import request from 'supertest';
-import type { UserRole } from '@prisma/client';
+import type { OrgKind, OrgPermission, UserRole } from '@prisma/client';
 import { createApp } from '../app.js';
 import { hashPassword } from '../lib/password.js';
 import { prisma } from '../lib/prisma.js';
@@ -63,6 +63,27 @@ export async function loginAs(email: string, password = TEST_PASSWORD) {
     accessToken: res.body.data.accessToken as string,
     cookie: refreshCookieFrom(res) as string,
   };
+}
+
+// An organisation with its owner, created straight in the database
+export async function createOrg(kind: OrgKind = 'STARTUP') {
+  const { user: owner } = await createUser({
+    role: kind === 'STARTUP' ? 'FOUNDER_OWNER' : 'INVESTOR_OWNER',
+  });
+  const org = await prisma.organisation.create({
+    data: { kind, name: `Test Org ${counter}`, slug: `test-org-${counter}`, createdBy: owner.id },
+  });
+  await prisma.orgMember.create({ data: { orgId: org.id, userId: owner.id, permission: 'OWNER' } });
+  return { org, owner };
+}
+
+// A team member with the given org permission. Their role is the MEMBER one for that side.
+export async function addMember(orgId: string, kind: OrgKind, permission: OrgPermission) {
+  const { user } = await createUser({
+    role: kind === 'STARTUP' ? 'FOUNDER_MEMBER' : 'INVESTOR_ANALYST',
+  });
+  const member = await prisma.orgMember.create({ data: { orgId, userId: user.id, permission } });
+  return { user, member };
 }
 
 export const bearer = (token: string) => `Bearer ${token}`;
