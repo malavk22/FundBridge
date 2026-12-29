@@ -79,9 +79,9 @@ export function DashboardPreview() {
           <span className="text-green-ink">● Updating</span>
         </div>
         <div className="flex flex-col lg:flex-row">
-          <div className="lg:w-[250px] lg:border-r lg:border-line-soft">
+          <div className="flex flex-col lg:w-[250px] lg:border-r lg:border-line-soft">
             {kpis.map((kpi) => (
-              <div key={kpi.label} className="border-b border-line-soft px-[22px] py-[18px]">
+              <div key={kpi.label} className="flex-1 border-b border-line-soft px-[22px] py-[18px]">
                 <p className="font-mono text-label uppercase text-muted">{kpi.label}</p>
                 <p className="mt-1.5 text-[40px] font-light leading-none tracking-[-0.04em] text-ink">
                   {kpi.value}
