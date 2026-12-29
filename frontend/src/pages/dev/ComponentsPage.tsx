@@ -15,6 +15,7 @@ import { Tabs } from '../../components/ui/Tabs';
 import { Toggle } from '../../components/ui/Toggle';
 import { BestFitSection, KanbanSection, RoundSection, TableSection } from './CardsSections';
 import { Section } from './Section';
+import { ShellSections } from './ShellSections';
 import { StatesSection } from './StatesSections';
 
 // Development only: shows every component next to screen 20 of docs/design so we can compare them.
@@ -184,6 +185,7 @@ export default function ComponentsPage() {
           <RoundSection />
           <StatesSection />
           <KanbanSection />
+          <ShellSections />
         </div>
       </div>
     </main>

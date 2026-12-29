@@ -1,5 +1,5 @@
 import type { Config } from 'tailwindcss';
-import { dangerLine, dangerWash, dashedBorder } from './src/lib/colors';
+import { dangerLine, dangerWash, darkGreys, dashedBorder } from './src/lib/colors';
 
 // Tokens from docs/design/tailwind.tokens.js (source of truth: docs/12-design.md)
 export default {
@@ -33,6 +33,10 @@ export default {
         // not in tailwind.tokens.js: the pale red behind USER.BAN badges and error boxes in screen 20
         'danger-tint': '#FDECEA',
         'dark-line': '#2A2C31',
+        'dark-text': darkGreys.text,
+        'dark-muted': darkGreys.muted,
+        'dark-link': darkGreys.link,
+        'dark-faint': darkGreys.faint,
       },
       fontFamily: {
         sans: ['"Geist Variable"', 'Geist', 'system-ui', 'sans-serif'],

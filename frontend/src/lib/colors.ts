@@ -7,6 +7,14 @@ export const dashedBorder = '#C9CBD0';
 export const dangerLine = '#F3C7C2';
 export const dangerWash = '#FDF4F3';
 
+// Greys for text on the black ticker, footer and dark card. Tailwind gets them as `dark-text`, `dark-muted`, `dark-link` and `dark-faint`.
+export const darkGreys = {
+  text: '#C9CBD0',
+  muted: '#9EA1A8',
+  link: '#D9DADE',
+  faint: '#7C7F87',
+};
+
 // Recharts takes colour values, not classes. These match `field`, `ink` and `muted` in tailwind.config.ts.
 export const chartColors = {
   bar: '#D9DBDF',
