@@ -3,14 +3,20 @@ type ScoreBarProps = {
   max?: number;
   // ink for a breakdown, green for lists and feeds
   tone?: 'ink' | 'green';
-  // 3px instead of 6px, for the lists inside previews
-  thin?: boolean;
+  // thin = 3px (lists inside previews), md = 6px, lg = 8px (the big match report)
+  size?: 'thin' | 'md' | 'lg';
+};
+
+const shapes = {
+  thin: 'h-[3px] rounded-[1px]',
+  md: 'h-1.5 rounded-[3px]',
+  lg: 'h-2 rounded',
 };
 
 // Always shown next to the number, so it is hidden from screen readers.
-export function ScoreBar({ value, max = 100, tone = 'ink', thin = false }: ScoreBarProps) {
+export function ScoreBar({ value, max = 100, tone = 'ink', size = 'md' }: ScoreBarProps) {
   const percent = Math.min(Math.max((value / max) * 100, 0), 100);
-  const shape = thin ? 'h-[3px] rounded-[1px]' : 'h-1.5 rounded-[3px]';
+  const shape = shapes[size];
   return (
     <div aria-hidden="true" className={`bg-line-soft ${shape}`}>
       <div

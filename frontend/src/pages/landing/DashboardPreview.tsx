@@ -119,7 +119,7 @@ export function DashboardPreview() {
                     {row.meta}
                   </span>
                   <div className="mt-[7px]">
-                    <ScoreBar value={row.score} tone="green" thin />
+                    <ScoreBar value={row.score} tone="green" size="thin" />
                   </div>
                 </div>
                 <span className="w-9 text-right text-2xl font-light text-ink">{row.score}</span>
