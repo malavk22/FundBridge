@@ -1,0 +1,417 @@
+// Every fixed set of values from docs/04-database.md.
+// A few values start with a digit in the docs (e.g. 1_10CR), which Prisma does not allow
+// as a name, so they use @map to keep the database value the same.
+
+enum UserRole {
+  FOUNDER_OWNER
+  FOUNDER_MEMBER
+  INVESTOR_OWNER
+  INVESTOR_ANALYST
+  VERIFIER
+  ADMIN
+
+  @@map("user_role")
+}
+
+enum UserStatus {
+  ACTIVE
+  SUSPENDED
+  BANNED
+
+  @@map("user_status")
+}
+
+enum OtpPurpose {
+  EMAIL_VERIFY
+  PHONE_VERIFY
+  LOGIN
+
+  @@map("otp_purpose")
+}
+
+enum OrgKind {
+  STARTUP
+  INVESTOR
+
+  @@map("org_kind")
+}
+
+enum OrgPermission {
+  OWNER
+  EDITOR
+  VIEWER
+
+  @@map("org_permission")
+}
+
+enum StageCode {
+  IDEA
+  MVP
+  PRE_REVENUE
+  EARLY_REVENUE
+  GROWTH
+  SCALE
+
+  @@map("stage_code")
+}
+
+enum StartupEntityType {
+  PVT_LTD
+  LLP
+  PARTNERSHIP
+  PROPRIETORSHIP
+  SECTION_8
+  TRUST_SOCIETY
+  INDIVIDUAL
+
+  @@map("startup_entity_type")
+}
+
+enum BusinessType {
+  B2B
+  B2C
+  B2B2C
+  D2C
+  MARKETPLACE
+  SAAS
+  OTHER
+
+  @@map("business_type")
+}
+
+enum Visibility {
+  PUBLIC
+  VERIFIED_INVESTORS
+  CONNECTIONS_ONLY
+
+  @@map("visibility")
+}
+
+enum IpKind {
+  PATENT
+  TRADEMARK
+  COPYRIGHT
+  DESIGN
+
+  @@map("ip_kind")
+}
+
+enum IpStatus {
+  FILED
+  GRANTED
+
+  @@map("ip_status")
+}
+
+enum AchievementKind {
+  AWARD
+  INCUBATOR
+  GRANT
+  MEDIA
+  PILOT
+  PARTNERSHIP
+  TENDER
+
+  @@map("achievement_kind")
+}
+
+enum RiskKind {
+  LEGAL_CASE
+  LICENCE
+  KEY_RISK
+  ESG
+
+  @@map("risk_kind")
+}
+
+enum VersionEntityType {
+  STARTUP
+  INVESTOR
+  ROUND
+
+  @@map("version_entity_type")
+}
+
+enum InvestorType {
+  ANGEL
+  ANGEL_NETWORK
+  VC_FUND
+  CVC
+  FAMILY_OFFICE
+  CSR_FUND
+  GOVT_SCHEME
+  DEBT_LENDER
+  INCUBATOR
+
+  @@map("investor_type")
+}
+
+enum AifCategory {
+  CAT_I
+  CAT_II
+  CAT_III
+
+  @@map("aif_category")
+}
+
+enum BudgetBand {
+  LT_1CR
+  CR_1_10   @map("1_10CR")
+  CR_10_100 @map("10_100CR")
+  GT_100CR
+
+  @@map("budget_band")
+}
+
+enum AmountBand {
+  LT_25L
+  L25_CR1 @map("25L_1CR")
+  CR_1_5  @map("1_5CR")
+  GT_5CR
+
+  @@map("amount_band")
+}
+
+enum BoardSeat {
+  NEVER
+  SOMETIMES
+  ALWAYS
+
+  @@map("board_seat")
+}
+
+enum InvestorPrefKind {
+  SECTOR
+  STAGE
+  LOCATION
+  INSTRUMENT
+  BUSINESS_TYPE
+  AVOID_SECTOR
+
+  @@map("investor_pref_kind")
+}
+
+enum PortfolioStatus {
+  ACTIVE
+  ACQUIRED
+  IPO
+  SHUT_DOWN
+  WRITTEN_OFF
+
+  @@map("portfolio_status")
+}
+
+enum ExitKind {
+  ACQUISITION
+  IPO
+  BUYBACK
+  SECONDARY
+
+  @@map("exit_kind")
+}
+
+enum RoundStatus {
+  DRAFT
+  OPEN
+  CLOSED
+
+  @@map("round_status")
+}
+
+enum Instrument {
+  EQUITY
+  SAFE
+  CONVERTIBLE_NOTE
+  DEBT
+  GRANT
+
+  @@map("instrument")
+}
+
+enum FundUsageCategory {
+  PRODUCT
+  HIRING
+  MARKETING
+  OPERATIONS
+  CAPEX
+  OTHER
+
+  @@map("fund_usage_category")
+}
+
+enum CommitmentStatus {
+  STATED
+  CONFIRMED
+  WITHDRAWN
+
+  @@map("commitment_status")
+}
+
+enum SearchTarget {
+  STARTUPS
+  INVESTORS
+
+  @@map("search_target")
+}
+
+enum RequestStatus {
+  PENDING
+  ACCEPTED
+  DECLINED
+  WITHDRAWN
+  EXPIRED
+
+  @@map("request_status")
+}
+
+enum ThreadKind {
+  DIRECT
+  GROUP
+
+  @@map("thread_kind")
+}
+
+enum MeetingMode {
+  ONLINE
+  IN_PERSON
+
+  @@map("meeting_mode")
+}
+
+enum MeetingStatus {
+  SCHEDULED
+  CANCELLED
+  COMPLETED
+  NO_SHOW
+
+  @@map("meeting_status")
+}
+
+enum AttendeeResponse {
+  PENDING
+  ACCEPTED
+  DECLINED
+
+  @@map("attendee_response")
+}
+
+enum ScanStatus {
+  PENDING
+  CLEAN
+  INFECTED
+
+  @@map("scan_status")
+}
+
+enum ShareMode {
+  VIEW_ONLY
+  DOWNLOAD_ALLOWED
+
+  @@map("share_mode")
+}
+
+enum AccessRequestStatus {
+  PENDING
+  APPROVED
+  DENIED
+
+  @@map("access_request_status")
+}
+
+enum AccessAction {
+  VIEW
+  DOWNLOAD
+  SHARE
+  REVOKE
+
+  @@map("access_action")
+}
+
+enum DealStage {
+  INTERESTED
+  CONTACTED
+  MEETING
+  DUE_DILIGENCE
+  TERM_SHEET
+  CLOSE_PENDING
+  CLOSED_WON
+  CLOSED_LOST
+
+  @@map("deal_stage")
+}
+
+enum DdItemStatus {
+  REQUESTED
+  UPLOADED
+  ACCEPTED
+  REJECTED
+
+  @@map("dd_item_status")
+}
+
+enum VerificationLevel {
+  L1_IDENTITY
+  L2_BUSINESS
+  L3_RECOGNITION
+  L3_INVESTOR
+  L4_FINANCIALS
+
+  @@map("verification_level")
+}
+
+enum VerificationStatus {
+  PENDING
+  AUTO_CHECK_FAILED
+  IN_REVIEW
+  APPROVED
+  REJECTED
+  NEEDS_INFO
+
+  @@map("verification_status")
+}
+
+enum ReportTargetType {
+  USER
+  ORG
+  MESSAGE
+  REVIEW
+  FILE
+
+  @@map("report_target_type")
+}
+
+enum ReportReason {
+  SPAM
+  FAKE
+  ABUSE
+  FRAUD
+  OTHER
+
+  @@map("report_reason")
+}
+
+enum ReportStatus {
+  OPEN
+  DISMISSED
+  ACTIONED
+
+  @@map("report_status")
+}
+
+enum ModerationActionType {
+  WARN
+  SUSPEND
+  BAN
+  UNSUSPEND
+  HIDE_CONTENT
+
+  @@map("moderation_action_type")
+}
+
+enum EmailStatus {
+  QUEUED
+  SENT
+  FAILED
+
+  @@map("email_status")
+}

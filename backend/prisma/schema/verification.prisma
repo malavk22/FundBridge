@@ -1,0 +1,95 @@
+// docs/04-database.md section 12: verification and trust
+
+model VerificationRequest {
+  id           String             @id @default(uuid()) @db.Uuid
+  orgId        String             @map("org_id") @db.Uuid
+  userId       String             @map("user_id") @db.Uuid
+  level        VerificationLevel
+  status       VerificationStatus @default(PENDING)
+  autoChecks   Json?              @map("auto_checks")
+  reviewerId   String?            @map("reviewer_id") @db.Uuid
+  reviewerNote String?            @map("reviewer_note")
+  decidedAt    DateTime?          @map("decided_at")
+  createdAt    DateTime           @default(now()) @map("created_at")
+
+  org      Organisation @relation("VerificationOrg", fields: [orgId], references: [id])
+  user     User         @relation("VerificationRequester", fields: [userId], references: [id])
+  reviewer User?        @relation("VerificationReviewer", fields: [reviewerId], references: [id])
+
+  verificationProofs VerificationProof[]
+  badges             Badge[]
+
+  @@index([orgId])
+  @@index([userId])
+  @@index([reviewerId])
+  @@index([status, level]) // verifier queue
+  @@map("verification_requests")
+}
+
+model VerificationProof {
+  id            String   @id @default(uuid()) @db.Uuid
+  requestId     String   @map("request_id") @db.Uuid
+  docTypeId     String?  @map("doc_type_id") @db.Uuid
+  fileId        String?  @map("file_id") @db.Uuid
+  declaredValue String?  @map("declared_value") // e.g. the CIN text
+  createdAt     DateTime @default(now()) @map("created_at")
+
+  request VerificationRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  docType DocType?            @relation(fields: [docTypeId], references: [id])
+  file    File?               @relation(fields: [fileId], references: [id], onDelete: SetNull)
+
+  @@index([requestId])
+  @@index([docTypeId])
+  @@index([fileId])
+  @@map("verification_proofs")
+}
+
+model Badge {
+  id        String            @id @default(uuid()) @db.Uuid
+  orgId     String            @map("org_id") @db.Uuid
+  userId    String?           @map("user_id") @db.Uuid
+  level     VerificationLevel
+  grantedAt DateTime          @default(now()) @map("granted_at")
+  revokedAt DateTime?         @map("revoked_at")
+  requestId String?           @map("request_id") @db.Uuid
+
+  org     Organisation         @relation("BadgeOrg", fields: [orgId], references: [id])
+  user    User?                @relation("BadgeUser", fields: [userId], references: [id])
+  request VerificationRequest? @relation(fields: [requestId], references: [id], onDelete: SetNull)
+
+  @@index([orgId, level])
+  @@index([userId])
+  @@index([requestId])
+  @@map("badges")
+}
+
+model TrustScore {
+  id           String   @id @default(uuid()) @db.Uuid
+  orgId        String   @unique @map("org_id") @db.Uuid
+  total        Int // 0-100
+  breakdown    Json
+  calculatedAt DateTime @default(now()) @map("calculated_at")
+
+  org Organisation @relation("TrustScoreOrg", fields: [orgId], references: [id], onDelete: Cascade)
+
+  @@index([total])
+  @@map("trust_scores")
+}
+
+model OrgStats {
+  id                  String   @id @default(uuid()) @db.Uuid
+  orgId               String   @unique @map("org_id") @db.Uuid
+  requestsReceived    Int      @default(0) @map("requests_received")
+  requestsAccepted    Int      @default(0) @map("requests_accepted")
+  responseRatePct     Decimal? @map("response_rate_pct") @db.Decimal(5, 2)
+  medianResponseHours Decimal? @map("median_response_hours") @db.Decimal(8, 2)
+  meetingsHeld        Int      @default(0) @map("meetings_held")
+  avgDaysToDecision   Decimal? @map("avg_days_to_decision") @db.Decimal(8, 2)
+  ghostingCount       Int      @default(0) @map("ghosting_count")
+  profileViews30d     Int      @default(0) @map("profile_views_30d")
+  calculatedAt        DateTime @default(now()) @map("calculated_at")
+
+  org Organisation @relation("OrgStatsOrg", fields: [orgId], references: [id], onDelete: Cascade)
+
+  @@map("org_stats")
+}

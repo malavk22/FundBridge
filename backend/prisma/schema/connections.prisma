@@ -1,0 +1,113 @@
+// docs/04-database.md section 8: connections and chat
+// "Only one PENDING request per pair of orgs" is a partial unique index in the
+// search_and_audit migration.
+
+model ConnectionRequest {
+  id            String        @id @default(uuid()) @db.Uuid
+  fromOrgId     String        @map("from_org_id") @db.Uuid
+  toOrgId       String        @map("to_org_id") @db.Uuid
+  fromUserId    String        @map("from_user_id") @db.Uuid
+  roundId       String?       @map("round_id") @db.Uuid
+  note          String        @db.VarChar(500)
+  status        RequestStatus @default(PENDING)
+  declineReason String?       @map("decline_reason")
+  respondedAt   DateTime?     @map("responded_at")
+  createdAt     DateTime      @default(now()) @map("created_at")
+
+  fromOrg    Organisation  @relation("RequestFrom", fields: [fromOrgId], references: [id])
+  toOrg      Organisation  @relation("RequestTo", fields: [toOrgId], references: [id])
+  fromUser   User          @relation("RequestSender", fields: [fromUserId], references: [id])
+  round      FundingRound? @relation(fields: [roundId], references: [id], onDelete: SetNull)
+  connection Connection?
+
+  @@index([fromOrgId, status])
+  @@index([toOrgId, status])
+  @@index([fromUserId, createdAt]) // daily request limit
+  @@index([roundId])
+  @@map("connection_requests")
+}
+
+model Connection {
+  id            String   @id @default(uuid()) @db.Uuid
+  startupOrgId  String   @map("startup_org_id") @db.Uuid
+  investorOrgId String   @map("investor_org_id") @db.Uuid
+  requestId     String   @unique @map("request_id") @db.Uuid
+  createdAt     DateTime @default(now()) @map("created_at")
+
+  startupOrg  Organisation      @relation("ConnectionStartup", fields: [startupOrgId], references: [id])
+  investorOrg Organisation      @relation("ConnectionInvestor", fields: [investorOrgId], references: [id])
+  request     ConnectionRequest @relation(fields: [requestId], references: [id])
+
+  threads Thread[]
+
+  @@unique([startupOrgId, investorOrgId])
+  @@index([investorOrgId])
+  @@map("connections")
+}
+
+model Block {
+  id            String   @id @default(uuid()) @db.Uuid
+  blockerUserId String   @map("blocker_user_id") @db.Uuid
+  blockedUserId String   @map("blocked_user_id") @db.Uuid
+  createdAt     DateTime @default(now()) @map("created_at")
+
+  blocker User @relation("Blocker", fields: [blockerUserId], references: [id], onDelete: Cascade)
+  blocked User @relation("Blocked", fields: [blockedUserId], references: [id], onDelete: Cascade)
+
+  @@unique([blockerUserId, blockedUserId])
+  @@index([blockedUserId])
+  @@map("blocks")
+}
+
+model Thread {
+  id            String     @id @default(uuid()) @db.Uuid
+  connectionId  String?    @map("connection_id") @db.Uuid
+  kind          ThreadKind
+  title         String?
+  createdAt     DateTime   @default(now()) @map("created_at")
+  lastMessageAt DateTime?  @map("last_message_at")
+
+  connection Connection? @relation(fields: [connectionId], references: [id], onDelete: SetNull)
+
+  threadMembers ThreadMember[]
+  messages      Message[]
+
+  @@index([connectionId])
+  @@map("threads")
+}
+
+model ThreadMember {
+  id         String    @id @default(uuid()) @db.Uuid
+  threadId   String    @map("thread_id") @db.Uuid
+  userId     String    @map("user_id") @db.Uuid
+  lastReadAt DateTime? @map("last_read_at")
+  muted      Boolean   @default(false)
+  createdAt  DateTime  @default(now()) @map("created_at")
+
+  thread Thread @relation(fields: [threadId], references: [id], onDelete: Cascade)
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([threadId, userId])
+  @@index([userId])
+  @@map("thread_members")
+}
+
+model Message {
+  id               String    @id @default(uuid()) @db.Uuid
+  threadId         String    @map("thread_id") @db.Uuid
+  senderId         String    @map("sender_id") @db.Uuid
+  body             String
+  attachmentFileId String?   @map("attachment_file_id") @db.Uuid
+  editedAt         DateTime? @map("edited_at")
+  deletedAt        DateTime? @map("deleted_at")
+  createdAt        DateTime  @default(now()) @map("created_at")
+
+  thread         Thread @relation(fields: [threadId], references: [id], onDelete: Cascade)
+  sender         User   @relation("MessageSender", fields: [senderId], references: [id])
+  attachmentFile File?  @relation(fields: [attachmentFileId], references: [id], onDelete: SetNull)
+
+  @@index([threadId, createdAt(sort: Desc)])
+  @@index([senderId])
+  @@index([attachmentFileId])
+  @@map("messages")
+}

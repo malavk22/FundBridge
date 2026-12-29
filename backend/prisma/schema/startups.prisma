@@ -1,0 +1,214 @@
+// docs/04-database.md section 4: fundraiser (startup) profile
+
+model StartupProfile {
+  id                String                   @id @default(uuid()) @db.Uuid
+  orgId             String                   @unique @map("org_id") @db.Uuid
+  legalName         String                   @map("legal_name")
+  entityType        StartupEntityType?       @map("entity_type")
+  cinOrLlpin        String?                  @map("cin_or_llpin")
+  gstin             String?
+  dpiitNumber       String?                  @map("dpiit_number")
+  udyamNumber       String?                  @map("udyam_number")
+  foundedYear       Int?                     @map("founded_year")
+  tagline           String?                  @db.VarChar(120)
+  description       String?
+  sectorId          String?                  @map("sector_id") @db.Uuid
+  subSectorId       String?                  @map("sub_sector_id") @db.Uuid
+  businessType      BusinessType?            @map("business_type")
+  stageId           String?                  @map("stage_id") @db.Uuid
+  locationId        String?                  @map("location_id") @db.Uuid
+  teamSize          Int?                     @map("team_size")
+  website           String?
+  demoVideoUrl      String?                  @map("demo_video_url")
+  problem           String?
+  solution          String?
+  uniqueValue       String?                  @map("unique_value")
+  revenueModel      String?                  @map("revenue_model")
+  pricing           String?
+  targetCustomer    String?                  @map("target_customer")
+  gtmPlan           String?                  @map("gtm_plan")
+  trl               Int? // technology readiness level, 1-9 (CHECK in the search_and_audit migration)
+  tamPaise          BigInt?                  @map("tam_paise")
+  samPaise          BigInt?                  @map("sam_paise")
+  somPaise          BigInt?                  @map("som_paise")
+  marketSources     String?                  @map("market_sources")
+  competitors       String?
+  privacyBasics     Visibility               @default(PUBLIC) @map("privacy_basics")
+  privacyTeam       Visibility               @default(VERIFIED_INVESTORS) @map("privacy_team")
+  privacyTraction   Visibility               @default(VERIFIED_INVESTORS) @map("privacy_traction")
+  privacyFinancials Visibility               @default(CONNECTIONS_ONLY) @map("privacy_financials")
+  completenessPct   Decimal                  @default(0) @map("completeness_pct") @db.Decimal(5, 2)
+  // Generated column, created in the search_and_audit migration
+  searchVector      Unsupported("tsvector")? @map("search_vector")
+  createdAt         DateTime                 @default(now()) @map("created_at")
+  updatedAt         DateTime                 @updatedAt @map("updated_at")
+
+  org       Organisation @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  sector    Sector?      @relation("StartupSector", fields: [sectorId], references: [id])
+  subSector Sector?      @relation("StartupSubSector", fields: [subSectorId], references: [id])
+  stage     Stage?       @relation(fields: [stageId], references: [id])
+  location  Location?    @relation(fields: [locationId], references: [id])
+
+  fundingRounds       FundingRound[]
+  founders            Founder[]
+  startupIps          StartupIp[]
+  metricSnapshots     MetricSnapshot[]
+  financialStatements FinancialStatement[]
+  priorFundings       PriorFunding[]
+  achievements        Achievement[]
+  startupRisks        StartupRisk[]
+
+  @@index([sectorId])
+  @@index([subSectorId])
+  @@index([stageId])
+  @@index([locationId])
+  @@index([businessType])
+  @@index([foundedYear])
+  @@map("startup_profiles")
+}
+
+model Founder {
+  id                String   @id @default(uuid()) @db.Uuid
+  startupId         String   @map("startup_id") @db.Uuid
+  userId            String?  @map("user_id") @db.Uuid // a founder may not have an account
+  fullName          String   @map("full_name")
+  roleTitle         String   @map("role_title")
+  isFullTime        Boolean  @default(true) @map("is_full_time")
+  education         Json? // list of { degree, institution, year }
+  yearsExperience   Int?     @map("years_experience")
+  domainYears       Int?     @map("domain_years")
+  pastRoles         Json?    @map("past_roles")
+  pastStartupsCount Int      @default(0) @map("past_startups_count")
+  pastExitsCount    Int      @default(0) @map("past_exits_count")
+  linkedinUrl       String?  @map("linkedin_url")
+  equityPct         Decimal? @map("equity_pct") @db.Decimal(5, 2)
+  sortOrder         Int      @default(0) @map("sort_order")
+  createdAt         DateTime @default(now()) @map("created_at")
+
+  startup StartupProfile @relation(fields: [startupId], references: [id], onDelete: Cascade)
+  user    User?          @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([startupId])
+  @@index([userId])
+  @@map("founders")
+}
+
+model StartupIp {
+  id        String   @id @default(uuid()) @db.Uuid
+  startupId String   @map("startup_id") @db.Uuid
+  kind      IpKind
+  number    String?
+  title     String
+  status    IpStatus
+  createdAt DateTime @default(now()) @map("created_at")
+
+  startup StartupProfile @relation(fields: [startupId], references: [id], onDelete: Cascade)
+
+  @@index([startupId])
+  @@map("startup_ip")
+}
+
+model MetricSnapshot {
+  id             String   @id @default(uuid()) @db.Uuid
+  startupId      String   @map("startup_id") @db.Uuid
+  month          DateTime @db.Date // first day of the month
+  mrrPaise       BigInt?  @map("mrr_paise")
+  revenuePaise   BigInt?  @map("revenue_paise")
+  customers      Int?
+  activeUsers    Int?     @map("active_users")
+  churnPct       Decimal? @map("churn_pct") @db.Decimal(5, 2)
+  cacPaise       BigInt?  @map("cac_paise")
+  ltvPaise       BigInt?  @map("ltv_paise")
+  grossMarginPct Decimal? @map("gross_margin_pct") @db.Decimal(5, 2)
+  burnPaise      BigInt?  @map("burn_paise")
+  cashPaise      BigInt?  @map("cash_paise")
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  startup StartupProfile @relation(fields: [startupId], references: [id], onDelete: Cascade)
+
+  @@unique([startupId, month])
+  @@map("metric_snapshots")
+}
+
+model FinancialStatement {
+  id           String   @id @default(uuid()) @db.Uuid
+  startupId    String   @map("startup_id") @db.Uuid
+  fiscalYear   String   @map("fiscal_year") // e.g. FY25
+  revenuePaise BigInt?  @map("revenue_paise")
+  profitPaise  BigInt?  @map("profit_paise")
+  isAudited    Boolean  @default(false) @map("is_audited")
+  fileId       String?  @map("file_id") @db.Uuid
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  startup StartupProfile @relation(fields: [startupId], references: [id], onDelete: Cascade)
+  file    File?          @relation(fields: [fileId], references: [id], onDelete: SetNull)
+
+  @@index([startupId])
+  @@index([fileId])
+  @@map("financial_statements")
+}
+
+model PriorFunding {
+  id             String    @id @default(uuid()) @db.Uuid
+  startupId      String    @map("startup_id") @db.Uuid
+  roundName      String    @map("round_name")
+  amountPaise    BigInt?   @map("amount_paise")
+  date           DateTime? @db.Date
+  investorsText  String?   @map("investors_text")
+  valuationPaise BigInt?   @map("valuation_paise")
+  createdAt      DateTime  @default(now()) @map("created_at")
+
+  startup StartupProfile @relation(fields: [startupId], references: [id], onDelete: Cascade)
+
+  @@index([startupId])
+  @@map("prior_funding")
+}
+
+model Achievement {
+  id          String          @id @default(uuid()) @db.Uuid
+  startupId   String          @map("startup_id") @db.Uuid
+  kind        AchievementKind
+  title       String
+  issuer      String?
+  date        DateTime?       @db.Date
+  url         String?
+  proofFileId String?         @map("proof_file_id") @db.Uuid
+  createdAt   DateTime        @default(now()) @map("created_at")
+
+  startup   StartupProfile @relation(fields: [startupId], references: [id], onDelete: Cascade)
+  proofFile File?          @relation(fields: [proofFileId], references: [id], onDelete: SetNull)
+
+  @@index([startupId])
+  @@index([proofFileId])
+  @@map("achievements")
+}
+
+model StartupRisk {
+  id          String   @id @default(uuid()) @db.Uuid
+  startupId   String   @map("startup_id") @db.Uuid
+  kind        RiskKind
+  description String
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  startup StartupProfile @relation(fields: [startupId], references: [id], onDelete: Cascade)
+
+  @@index([startupId])
+  @@map("startup_risks")
+}
+
+// entityId points to a startup profile, investor profile or round depending on entityType,
+// so it has no foreign key.
+model ProfileVersion {
+  id         String            @id @default(uuid()) @db.Uuid
+  entityType VersionEntityType @map("entity_type")
+  entityId   String            @map("entity_id") @db.Uuid
+  changedBy  String            @map("changed_by") @db.Uuid
+  changes    Json // diff of the edit
+  createdAt  DateTime          @default(now()) @map("created_at")
+
+  changer User @relation("VersionChanger", fields: [changedBy], references: [id])
+
+  @@index([entityType, entityId])
+  @@index([changedBy])
+  @@map("profile_versions")
+}

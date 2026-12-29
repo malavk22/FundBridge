@@ -1,0 +1,65 @@
+// docs/04-database.md section 6: funding rounds
+// The rule "only one OPEN round per startup" is a partial unique index in the
+// search_and_audit migration.
+
+model FundingRound {
+  id             String      @id @default(uuid()) @db.Uuid
+  startupId      String      @map("startup_id") @db.Uuid
+  status         RoundStatus @default(DRAFT)
+  amountPaise    BigInt      @map("amount_paise")
+  instrument     Instrument
+  preMoneyPaise  BigInt?     @map("pre_money_paise")
+  minTicketPaise BigInt      @map("min_ticket_paise")
+  closeDate      DateTime?   @map("close_date") @db.Date
+  milestones     String?
+  exitRoute      String?     @map("exit_route")
+  openedAt       DateTime?   @map("opened_at")
+  closedAt       DateTime?   @map("closed_at")
+  createdAt      DateTime    @default(now()) @map("created_at")
+  updatedAt      DateTime    @updatedAt @map("updated_at")
+
+  startup StartupProfile @relation(fields: [startupId], references: [id], onDelete: Cascade)
+
+  connectionRequests ConnectionRequest[]
+  folders            Folder[]
+  accessRequests     AccessRequest[]
+  ndaSignatures      NdaSignature[]
+  deals              Deal[]
+  matchScores        MatchScore[]
+  fundUsages         FundUsage[]
+  softCommitments    SoftCommitment[]
+
+  @@index([startupId])
+  @@index([status, closeDate])
+  @@map("funding_rounds")
+}
+
+// The percentages of one round must add up to 100 (checked in the service).
+model FundUsage {
+  id        String            @id @default(uuid()) @db.Uuid
+  roundId   String            @map("round_id") @db.Uuid
+  category  FundUsageCategory
+  pct       Decimal           @db.Decimal(5, 2)
+  createdAt DateTime          @default(now()) @map("created_at")
+
+  round FundingRound @relation(fields: [roundId], references: [id], onDelete: Cascade)
+
+  @@index([roundId])
+  @@map("fund_usage")
+}
+
+model SoftCommitment {
+  id            String           @id @default(uuid()) @db.Uuid
+  roundId       String           @map("round_id") @db.Uuid
+  investorOrgId String           @map("investor_org_id") @db.Uuid
+  amountPaise   BigInt           @map("amount_paise")
+  status        CommitmentStatus @default(STATED)
+  createdAt     DateTime         @default(now()) @map("created_at")
+
+  round       FundingRound @relation(fields: [roundId], references: [id], onDelete: Cascade)
+  investorOrg Organisation @relation("CommitmentInvestor", fields: [investorOrgId], references: [id])
+
+  @@index([roundId])
+  @@index([investorOrgId])
+  @@map("soft_commitments")
+}

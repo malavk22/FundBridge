@@ -1,0 +1,29 @@
+// docs/04-database.md section 15: audit log (append-only)
+// Only the fundbridge_audit role may insert; the app role cannot update or delete
+// (see the search_and_audit migration).
+//
+// The actor columns have no foreign keys: when an account is deleted, its audit rows
+// are kept and the user id is replaced by a pseudonym.
+//
+// hash = sha256(prevHash + occurredAt + actorUserId + action + entityType + entityId + details json)
+
+model AuditEvent {
+  id          BigInt   @id @default(autoincrement())
+  occurredAt  DateTime @default(now()) @map("occurred_at")
+  actorUserId String?  @map("actor_user_id")
+  actorOrgId  String?  @map("actor_org_id")
+  action      String // e.g. AUTH_LOGIN, FILE_VIEW, SHARE_GRANT, DEAL_STAGE_CHANGE, ADMIN_BAN
+  entityType  String?  @map("entity_type")
+  entityId    String?  @map("entity_id")
+  ip          String?
+  userAgent   String?  @map("user_agent")
+  details     Json?
+  prevHash    String?  @map("prev_hash") // null only for the first row
+  hash        String
+
+  @@index([occurredAt])
+  @@index([actorUserId])
+  @@index([action])
+  @@index([entityType, entityId])
+  @@map("audit_events")
+}

@@ -1,0 +1,161 @@
+// docs/04-database.md section 10: data room
+// File names shown to users are stored here only; the storage key is a random UUID.
+
+model Folder {
+  id        String   @id @default(uuid()) @db.Uuid
+  roundId   String   @map("round_id") @db.Uuid
+  parentId  String?  @map("parent_id") @db.Uuid
+  name      String
+  sortOrder Int      @default(0) @map("sort_order")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  round    FundingRound @relation(fields: [roundId], references: [id], onDelete: Cascade)
+  parent   Folder?      @relation("FolderTree", fields: [parentId], references: [id], onDelete: Cascade)
+  children Folder[]     @relation("FolderTree")
+
+  files       File[]
+  shareGrants ShareGrant[]
+
+  @@index([roundId])
+  @@index([parentId])
+  @@map("folders")
+}
+
+// folderId is null for chat attachments
+model File {
+  id             String     @id @default(uuid()) @db.Uuid
+  orgId          String     @map("org_id") @db.Uuid
+  folderId       String?    @map("folder_id") @db.Uuid
+  uploadedBy     String     @map("uploaded_by") @db.Uuid
+  originalName   String     @map("original_name")
+  storageKey     String     @unique @map("storage_key")
+  mimeType       String     @map("mime_type")
+  sizeBytes      Int        @map("size_bytes")
+  sha256         String
+  scanStatus     ScanStatus @default(PENDING) @map("scan_status")
+  currentVersion Int        @default(1) @map("current_version")
+  createdAt      DateTime   @default(now()) @map("created_at")
+  deletedAt      DateTime?  @map("deleted_at")
+
+  org      Organisation @relation("FileOwner", fields: [orgId], references: [id])
+  folder   Folder?      @relation(fields: [folderId], references: [id], onDelete: SetNull)
+  uploader User         @relation("FileUploader", fields: [uploadedBy], references: [id])
+
+  messages            Message[]
+  fileVersions        FileVersion[]
+  accessLogs          AccessLog[]
+  ddItems             DdItem[]
+  financialStatements FinancialStatement[]
+  achievements        Achievement[]
+  verificationProofs  VerificationProof[]
+
+  @@index([orgId])
+  @@index([folderId])
+  @@index([uploadedBy])
+  @@map("files")
+}
+
+model FileVersion {
+  id         String   @id @default(uuid()) @db.Uuid
+  fileId     String   @map("file_id") @db.Uuid
+  version    Int
+  storageKey String   @map("storage_key")
+  sha256     String
+  sizeBytes  Int      @map("size_bytes")
+  uploadedBy String   @map("uploaded_by") @db.Uuid
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  file     File @relation(fields: [fileId], references: [id], onDelete: Cascade)
+  uploader User @relation("FileVersionUploader", fields: [uploadedBy], references: [id])
+
+  @@unique([fileId, version])
+  @@index([uploadedBy])
+  @@map("file_versions")
+}
+
+model ShareGrant {
+  id            String    @id @default(uuid()) @db.Uuid
+  folderId      String    @map("folder_id") @db.Uuid
+  investorOrgId String    @map("investor_org_id") @db.Uuid
+  mode          ShareMode
+  watermark     Boolean   @default(true)
+  expiresAt     DateTime? @map("expires_at")
+  grantedBy     String    @map("granted_by") @db.Uuid
+  revokedAt     DateTime? @map("revoked_at")
+  createdAt     DateTime  @default(now()) @map("created_at")
+
+  folder      Folder       @relation(fields: [folderId], references: [id], onDelete: Cascade)
+  investorOrg Organisation @relation("ShareInvestor", fields: [investorOrgId], references: [id])
+  granter     User         @relation("ShareGranter", fields: [grantedBy], references: [id])
+
+  @@index([folderId])
+  @@index([investorOrgId])
+  @@index([grantedBy])
+  @@index([expiresAt])
+  @@map("share_grants")
+}
+
+model AccessRequest {
+  id            String              @id @default(uuid()) @db.Uuid
+  roundId       String              @map("round_id") @db.Uuid
+  investorOrgId String              @map("investor_org_id") @db.Uuid
+  requestedBy   String              @map("requested_by") @db.Uuid
+  message       String?
+  status        AccessRequestStatus @default(PENDING)
+  decidedBy     String?             @map("decided_by") @db.Uuid
+  decidedAt     DateTime?           @map("decided_at")
+  createdAt     DateTime            @default(now()) @map("created_at")
+
+  round       FundingRound @relation(fields: [roundId], references: [id], onDelete: Cascade)
+  investorOrg Organisation @relation("AccessRequestInvestor", fields: [investorOrgId], references: [id])
+  requester   User         @relation("AccessRequester", fields: [requestedBy], references: [id])
+  decider     User?        @relation("AccessDecider", fields: [decidedBy], references: [id])
+
+  @@index([roundId, status])
+  @@index([investorOrgId])
+  @@index([requestedBy])
+  @@index([decidedBy])
+  @@map("access_requests")
+}
+
+model AccessLog {
+  id            String       @id @default(uuid()) @db.Uuid
+  fileId        String       @map("file_id") @db.Uuid
+  userId        String       @map("user_id") @db.Uuid
+  orgId         String       @map("org_id") @db.Uuid
+  action        AccessAction
+  secondsViewed Int          @default(0) @map("seconds_viewed")
+  ip            String?
+  userAgent     String?      @map("user_agent")
+  createdAt     DateTime     @default(now()) @map("created_at")
+
+  file File         @relation(fields: [fileId], references: [id])
+  user User         @relation("AccessLogUser", fields: [userId], references: [id])
+  org  Organisation @relation("AccessLogOrg", fields: [orgId], references: [id])
+
+  @@index([fileId, createdAt])
+  @@index([userId])
+  @@index([orgId])
+  @@map("access_logs")
+}
+
+model NdaSignature {
+  id         String   @id @default(uuid()) @db.Uuid
+  roundId    String   @map("round_id") @db.Uuid
+  userId     String   @map("user_id") @db.Uuid
+  orgId      String   @map("org_id") @db.Uuid
+  docSha256  String   @map("doc_sha256")
+  signedName String   @map("signed_name")
+  ip         String?
+  userAgent  String?  @map("user_agent")
+  signedAt   DateTime @default(now()) @map("signed_at")
+
+  round FundingRound @relation(fields: [roundId], references: [id], onDelete: Cascade)
+  user  User         @relation("NdaSigner", fields: [userId], references: [id])
+  org   Organisation @relation("NdaOrg", fields: [orgId], references: [id])
+
+  @@index([roundId])
+  @@index([userId])
+  @@index([orgId])
+  @@map("nda_signatures")
+}

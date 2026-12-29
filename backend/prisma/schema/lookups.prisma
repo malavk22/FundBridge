@@ -1,0 +1,57 @@
+// docs/04-database.md section 3: lookup tables (filled by prisma/seed/lookups.seed.ts)
+
+model Sector {
+  id        String   @id @default(uuid()) @db.Uuid
+  name      String
+  parentId  String?  @map("parent_id") @db.Uuid
+  nicCode   String?  @map("nic_code")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  parent   Sector?  @relation("SectorTree", fields: [parentId], references: [id])
+  children Sector[] @relation("SectorTree")
+
+  startupsInSector    StartupProfile[] @relation("StartupSector")
+  startupsInSubSector StartupProfile[] @relation("StartupSubSector")
+
+  portfolioItems PortfolioItem[]
+
+  @@index([parentId])
+  @@map("sectors")
+}
+
+model Stage {
+  id        String    @id @default(uuid()) @db.Uuid
+  code      StageCode @unique
+  label     String
+  sortOrder Int       @map("sort_order")
+  createdAt DateTime  @default(now()) @map("created_at")
+
+  portfolioItems  PortfolioItem[]
+  startupProfiles StartupProfile[]
+
+  @@map("stages")
+}
+
+model Location {
+  id        String   @id @default(uuid()) @db.Uuid
+  state     String
+  city      String
+  lgdCode   String?  @map("lgd_code")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  startupProfiles StartupProfile[]
+
+  @@unique([state, city])
+  @@map("locations")
+}
+
+model DocType {
+  id        String   @id @default(uuid()) @db.Uuid
+  code      String   @unique
+  label     String
+  createdAt DateTime @default(now()) @map("created_at")
+
+  verificationProofs VerificationProof[]
+
+  @@map("doc_types")
+}

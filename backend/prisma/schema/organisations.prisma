@@ -1,0 +1,92 @@
+// docs/04-database.md section 2: organisations and permissions
+
+model Organisation {
+  id        String    @id @default(uuid()) @db.Uuid
+  kind      OrgKind
+  name      String
+  slug      String    @unique
+  logoKey   String?   @map("logo_key")
+  website   String?
+  city      String?
+  state     String?
+  country   String    @default("IN")
+  createdBy String    @map("created_by") @db.Uuid
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @updatedAt @map("updated_at")
+  deletedAt DateTime? @map("deleted_at")
+
+  creator User @relation("OrgCreator", fields: [createdBy], references: [id])
+
+  dealsAsStartup        Deal[]              @relation("DealStartup")
+  dealsAsInvestor       Deal[]              @relation("DealInvestor")
+  dealsCloseProposed    Deal[]              @relation("DealCloseProposer")
+  requestsSent          ConnectionRequest[] @relation("RequestFrom")
+  requestsReceived      ConnectionRequest[] @relation("RequestTo")
+  connectionsAsStartup  Connection[]        @relation("ConnectionStartup")
+  connectionsAsInvestor Connection[]        @relation("ConnectionInvestor")
+  profileViewsMade      ProfileView[]       @relation("ProfileViewer")
+  profileViewsReceived  ProfileView[]       @relation("ProfileViewed")
+  reviewsWritten        Review[]            @relation("ReviewAuthorOrg")
+  reviewsReceived       Review[]            @relation("ReviewTargetOrg")
+
+  files                File[]                @relation("FileOwner")
+  shareGrants          ShareGrant[]          @relation("ShareInvestor")
+  accessRequests       AccessRequest[]       @relation("AccessRequestInvestor")
+  accessLogs           AccessLog[]           @relation("AccessLogOrg")
+  ndaSignatures        NdaSignature[]        @relation("NdaOrg")
+  dealNotes            DealNote[]            @relation("DealNoteOrg")
+  ddTemplates          DdTemplate[]          @relation("DdTemplateOwner")
+  investorProfile      InvestorProfile?
+  shortlists           Shortlist[]           @relation("ShortlistOwner")
+  shortlistItems       ShortlistItem[]       @relation("ShortlistTarget")
+  moderationActions    ModerationAction[]    @relation("ModerationTargetOrg")
+  orgMembers           OrgMember[]
+  orgInvites           OrgInvite[]
+  softCommitments      SoftCommitment[]      @relation("CommitmentInvestor")
+  startupProfile       StartupProfile?
+  verificationRequests VerificationRequest[] @relation("VerificationOrg")
+  badges               Badge[]               @relation("BadgeOrg")
+  trustScore           TrustScore?           @relation("TrustScoreOrg")
+  orgStats             OrgStats?             @relation("OrgStatsOrg")
+
+  @@index([kind])
+  @@index([createdBy])
+  @@index([state, city])
+  @@map("organisations")
+}
+
+model OrgMember {
+  id         String        @id @default(uuid()) @db.Uuid
+  orgId      String        @map("org_id") @db.Uuid
+  userId     String        @unique @map("user_id") @db.Uuid // a user belongs to at most one org
+  permission OrgPermission
+  title      String?
+  joinedAt   DateTime      @default(now()) @map("joined_at")
+
+  org  Organisation @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  user User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([orgId, userId])
+  @@index([orgId])
+  @@map("org_members")
+}
+
+model OrgInvite {
+  id         String        @id @default(uuid()) @db.Uuid
+  orgId      String        @map("org_id") @db.Uuid
+  email      String
+  permission OrgPermission
+  tokenHash  String        @unique @map("token_hash")
+  invitedBy  String        @map("invited_by") @db.Uuid
+  expiresAt  DateTime      @map("expires_at")
+  acceptedAt DateTime?     @map("accepted_at")
+  createdAt  DateTime      @default(now()) @map("created_at")
+
+  org     Organisation @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  inviter User         @relation("OrgInviter", fields: [invitedBy], references: [id])
+
+  @@index([orgId])
+  @@index([email])
+  @@index([invitedBy])
+  @@map("org_invites")
+}

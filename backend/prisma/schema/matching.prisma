@@ -1,0 +1,84 @@
+// docs/04-database.md section 7: search, matching, shortlists
+
+model MatchScore {
+  id           String   @id @default(uuid()) @db.Uuid
+  investorId   String   @map("investor_id") @db.Uuid
+  roundId      String   @map("round_id") @db.Uuid
+  total        Int // 0-100, rounded
+  breakdown    Json // { sector, stage, ticket, location, thesis, verified }
+  calculatedAt DateTime @default(now()) @map("calculated_at")
+
+  investor InvestorProfile @relation(fields: [investorId], references: [id], onDelete: Cascade)
+  round    FundingRound    @relation(fields: [roundId], references: [id], onDelete: Cascade)
+
+  @@unique([investorId, roundId])
+  @@index([roundId, total(sort: Desc)])
+  @@index([investorId, total(sort: Desc)])
+  @@map("match_scores")
+}
+
+model SavedSearch {
+  id           String       @id @default(uuid()) @db.Uuid
+  userId       String       @map("user_id") @db.Uuid
+  target       SearchTarget
+  name         String
+  filters      Json
+  alertEnabled Boolean      @default(false) @map("alert_enabled")
+  lastAlertAt  DateTime?    @map("last_alert_at")
+  createdAt    DateTime     @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("saved_searches")
+}
+
+model Shortlist {
+  id        String   @id @default(uuid()) @db.Uuid
+  orgId     String   @map("org_id") @db.Uuid
+  name      String
+  createdBy String   @map("created_by") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at")
+
+  org     Organisation @relation("ShortlistOwner", fields: [orgId], references: [id], onDelete: Cascade)
+  creator User         @relation("ShortlistCreator", fields: [createdBy], references: [id])
+
+  shortlistItems ShortlistItem[]
+
+  @@index([orgId])
+  @@index([createdBy])
+  @@map("shortlists")
+}
+
+model ShortlistItem {
+  id          String   @id @default(uuid()) @db.Uuid
+  shortlistId String   @map("shortlist_id") @db.Uuid
+  targetOrgId String   @map("target_org_id") @db.Uuid
+  note        String?
+  tags        String[]
+  addedBy     String   @map("added_by") @db.Uuid
+  addedAt     DateTime @default(now()) @map("added_at")
+
+  shortlist Shortlist    @relation(fields: [shortlistId], references: [id], onDelete: Cascade)
+  targetOrg Organisation @relation("ShortlistTarget", fields: [targetOrgId], references: [id], onDelete: Cascade)
+  adder     User         @relation("ShortlistAdder", fields: [addedBy], references: [id])
+
+  @@unique([shortlistId, targetOrgId])
+  @@index([targetOrgId])
+  @@index([addedBy])
+  @@map("shortlist_items")
+}
+
+model ProfileView {
+  id          String   @id @default(uuid()) @db.Uuid
+  viewerOrgId String   @map("viewer_org_id") @db.Uuid
+  viewedOrgId String   @map("viewed_org_id") @db.Uuid
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  viewerOrg Organisation @relation("ProfileViewer", fields: [viewerOrgId], references: [id], onDelete: Cascade)
+  viewedOrg Organisation @relation("ProfileViewed", fields: [viewedOrgId], references: [id], onDelete: Cascade)
+
+  @@index([viewerOrgId])
+  @@index([viewedOrgId, createdAt])
+  @@map("profile_views")
+}

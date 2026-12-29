@@ -1,0 +1,77 @@
+// docs/04-database.md section 13: reviews, reports, moderation
+
+model Review {
+  id           String    @id @default(uuid()) @db.Uuid
+  dealId       String    @map("deal_id") @db.Uuid
+  authorOrgId  String    @map("author_org_id") @db.Uuid
+  authorUserId String    @map("author_user_id") @db.Uuid
+  targetOrgId  String    @map("target_org_id") @db.Uuid
+  rating       Int // 1-5 (CHECK in the search_and_audit migration)
+  body         String?   @db.VarChar(1000)
+  tags         String[]
+  replyBody    String?   @map("reply_body")
+  repliedAt    DateTime? @map("replied_at")
+  isHidden     Boolean   @default(false) @map("is_hidden")
+  createdAt    DateTime  @default(now()) @map("created_at")
+
+  deal       Deal         @relation(fields: [dealId], references: [id])
+  authorOrg  Organisation @relation("ReviewAuthorOrg", fields: [authorOrgId], references: [id])
+  authorUser User         @relation("ReviewAuthor", fields: [authorUserId], references: [id])
+  targetOrg  Organisation @relation("ReviewTargetOrg", fields: [targetOrgId], references: [id])
+
+  @@unique([dealId, authorOrgId])
+  @@index([targetOrgId])
+  @@index([authorOrgId])
+  @@index([authorUserId])
+  @@map("reviews")
+}
+
+// targetId points to a user, org, message, review or file depending on targetType,
+// so it has no foreign key.
+model Report {
+  id             String           @id @default(uuid()) @db.Uuid
+  reporterUserId String           @map("reporter_user_id") @db.Uuid
+  targetType     ReportTargetType @map("target_type")
+  targetId       String           @map("target_id") @db.Uuid
+  reason         ReportReason
+  details        String?
+  status         ReportStatus     @default(OPEN)
+  handledBy      String?          @map("handled_by") @db.Uuid
+  handledAt      DateTime?        @map("handled_at")
+  outcomeNote    String?          @map("outcome_note")
+  createdAt      DateTime         @default(now()) @map("created_at")
+
+  reporter User  @relation("ReportReporter", fields: [reporterUserId], references: [id])
+  handler  User? @relation("ReportHandler", fields: [handledBy], references: [id])
+
+  moderationActions ModerationAction[]
+
+  @@index([status, createdAt])
+  @@index([targetType, targetId])
+  @@index([reporterUserId])
+  @@index([handledBy])
+  @@map("reports")
+}
+
+model ModerationAction {
+  id           String               @id @default(uuid()) @db.Uuid
+  adminId      String               @map("admin_id") @db.Uuid
+  targetUserId String?              @map("target_user_id") @db.Uuid
+  targetOrgId  String?              @map("target_org_id") @db.Uuid
+  action       ModerationActionType
+  reason       String?
+  until        DateTime?
+  reportId     String?              @map("report_id") @db.Uuid
+  createdAt    DateTime             @default(now()) @map("created_at")
+
+  admin      User          @relation("ModerationAdmin", fields: [adminId], references: [id])
+  targetUser User?         @relation("ModerationTargetUser", fields: [targetUserId], references: [id])
+  targetOrg  Organisation? @relation("ModerationTargetOrg", fields: [targetOrgId], references: [id])
+  report     Report?       @relation(fields: [reportId], references: [id], onDelete: SetNull)
+
+  @@index([adminId])
+  @@index([targetUserId])
+  @@index([targetOrgId])
+  @@index([reportId])
+  @@map("moderation_actions")
+}

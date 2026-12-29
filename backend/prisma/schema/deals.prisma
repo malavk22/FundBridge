@@ -1,0 +1,119 @@
+// docs/04-database.md section 11: deals and due diligence
+// A deal is CLOSED_WON only when both sides confirm; until then the stage is CLOSE_PENDING.
+
+model Deal {
+  id                   String    @id @default(uuid()) @db.Uuid
+  startupOrgId         String    @map("startup_org_id") @db.Uuid
+  investorOrgId        String    @map("investor_org_id") @db.Uuid
+  roundId              String?   @map("round_id") @db.Uuid
+  stage                DealStage @default(INTERESTED)
+  closeProposedByOrgId String?   @map("close_proposed_by_org_id") @db.Uuid
+  lostReason           String?   @map("lost_reason")
+  createdAt            DateTime  @default(now()) @map("created_at")
+  updatedAt            DateTime  @updatedAt @map("updated_at")
+
+  startupOrg         Organisation  @relation("DealStartup", fields: [startupOrgId], references: [id])
+  investorOrg        Organisation  @relation("DealInvestor", fields: [investorOrgId], references: [id])
+  round              FundingRound? @relation(fields: [roundId], references: [id], onDelete: SetNull)
+  closeProposedByOrg Organisation? @relation("DealCloseProposer", fields: [closeProposedByOrgId], references: [id])
+
+  // Made NULLS NOT DISTINCT in the search_and_audit migration (roundId can be null)
+
+  dealStageHistories DealStageHistory[]
+  dealNotes          DealNote[]
+  ddItems            DdItem[]
+  meetings           Meeting[]
+  reviews            Review[]
+
+  @@unique([startupOrgId, investorOrgId, roundId])
+  @@index([investorOrgId, stage])
+  @@index([startupOrgId, stage])
+  @@index([roundId])
+  @@index([closeProposedByOrgId])
+  @@map("deals")
+}
+
+model DealStageHistory {
+  id        String     @id @default(uuid()) @db.Uuid
+  dealId    String     @map("deal_id") @db.Uuid
+  fromStage DealStage? @map("from_stage")
+  toStage   DealStage  @map("to_stage")
+  changedBy String     @map("changed_by") @db.Uuid
+  note      String?
+  createdAt DateTime   @default(now()) @map("created_at")
+
+  deal    Deal @relation(fields: [dealId], references: [id], onDelete: Cascade)
+  changer User @relation("StageChanger", fields: [changedBy], references: [id])
+
+  @@index([dealId, createdAt])
+  @@index([changedBy])
+  @@map("deal_stage_history")
+}
+
+// Private to the org that wrote it
+model DealNote {
+  id        String   @id @default(uuid()) @db.Uuid
+  dealId    String   @map("deal_id") @db.Uuid
+  orgId     String   @map("org_id") @db.Uuid
+  authorId  String   @map("author_id") @db.Uuid
+  body      String
+  createdAt DateTime @default(now()) @map("created_at")
+
+  deal   Deal         @relation(fields: [dealId], references: [id], onDelete: Cascade)
+  org    Organisation @relation("DealNoteOrg", fields: [orgId], references: [id])
+  author User         @relation("DealNoteAuthor", fields: [authorId], references: [id])
+
+  @@index([dealId, orgId])
+  @@index([orgId])
+  @@index([authorId])
+  @@map("deal_notes")
+}
+
+// ownerOrgId is null for the platform default templates
+model DdTemplate {
+  id         String   @id @default(uuid()) @db.Uuid
+  name       String
+  ownerOrgId String?  @map("owner_org_id") @db.Uuid
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  ownerOrg Organisation? @relation("DdTemplateOwner", fields: [ownerOrgId], references: [id], onDelete: Cascade)
+
+  ddTemplateItems DdTemplateItem[]
+
+  @@index([ownerOrgId])
+  @@map("dd_templates")
+}
+
+model DdTemplateItem {
+  id          String   @id @default(uuid()) @db.Uuid
+  templateId  String   @map("template_id") @db.Uuid
+  category    String
+  title       String
+  description String?
+  sortOrder   Int      @default(0) @map("sort_order")
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  template DdTemplate @relation(fields: [templateId], references: [id], onDelete: Cascade)
+
+  @@index([templateId])
+  @@map("dd_template_items")
+}
+
+model DdItem {
+  id        String       @id @default(uuid()) @db.Uuid
+  dealId    String       @map("deal_id") @db.Uuid
+  title     String
+  category  String
+  status    DdItemStatus @default(REQUESTED)
+  fileId    String?      @map("file_id") @db.Uuid
+  comment   String?
+  createdAt DateTime     @default(now()) @map("created_at")
+  updatedAt DateTime     @updatedAt @map("updated_at")
+
+  deal Deal  @relation(fields: [dealId], references: [id], onDelete: Cascade)
+  file File? @relation(fields: [fileId], references: [id], onDelete: SetNull)
+
+  @@index([dealId])
+  @@index([fileId])
+  @@map("dd_items")
+}

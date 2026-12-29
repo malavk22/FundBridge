@@ -1,0 +1,63 @@
+// docs/04-database.md section 9: meetings
+
+model AvailabilitySlot {
+  id             String      @id @default(uuid()) @db.Uuid
+  ownerUserId    String      @map("owner_user_id") @db.Uuid
+  startsAt       DateTime    @map("starts_at")
+  endsAt         DateTime    @map("ends_at")
+  timezone       String
+  mode           MeetingMode
+  locationOrLink String?     @map("location_or_link")
+  isBooked       Boolean     @default(false) @map("is_booked")
+  createdAt      DateTime    @default(now()) @map("created_at")
+
+  owner User @relation("SlotOwner", fields: [ownerUserId], references: [id], onDelete: Cascade)
+
+  meetings Meeting[]
+
+  @@index([ownerUserId, startsAt])
+  @@map("availability_slots")
+}
+
+model Meeting {
+  id              String        @id @default(uuid()) @db.Uuid
+  slotId          String?       @map("slot_id") @db.Uuid
+  dealId          String        @map("deal_id") @db.Uuid
+  organizerUserId String        @map("organizer_user_id") @db.Uuid
+  title           String
+  agenda          String?
+  startsAt        DateTime      @map("starts_at")
+  endsAt          DateTime      @map("ends_at")
+  mode            MeetingMode
+  locationOrLink  String?       @map("location_or_link")
+  status          MeetingStatus @default(SCHEDULED)
+  cancelReason    String?       @map("cancel_reason")
+  createdAt       DateTime      @default(now()) @map("created_at")
+
+  slot      AvailabilitySlot? @relation(fields: [slotId], references: [id], onDelete: SetNull)
+  deal      Deal              @relation(fields: [dealId], references: [id])
+  organizer User              @relation("MeetingOrganizer", fields: [organizerUserId], references: [id])
+
+  meetingAttendees MeetingAttendee[]
+
+  @@index([slotId])
+  @@index([dealId])
+  @@index([organizerUserId])
+  @@index([status, startsAt])
+  @@map("meetings")
+}
+
+model MeetingAttendee {
+  id        String           @id @default(uuid()) @db.Uuid
+  meetingId String           @map("meeting_id") @db.Uuid
+  userId    String           @map("user_id") @db.Uuid
+  response  AttendeeResponse @default(PENDING)
+  createdAt DateTime         @default(now()) @map("created_at")
+
+  meeting Meeting @relation(fields: [meetingId], references: [id], onDelete: Cascade)
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([meetingId, userId])
+  @@index([userId])
+  @@map("meeting_attendees")
+}

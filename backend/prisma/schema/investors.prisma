@@ -1,0 +1,102 @@
+// docs/04-database.md section 5: investor profile
+
+model InvestorProfile {
+  id                  String                   @id @default(uuid()) @db.Uuid
+  orgId               String                   @unique @map("org_id") @db.Uuid
+  investorType        InvestorType             @map("investor_type")
+  sebiRegNumber       String?                  @map("sebi_reg_number")
+  aifCategory         AifCategory?             @map("aif_category")
+  isAccredited        Boolean                  @default(false) @map("is_accredited")
+  yearsInvesting      Int?                     @map("years_investing")
+  thesis              String?
+  mustHaves           String?                  @map("must_haves")
+  ticketMinPaise      BigInt?                  @map("ticket_min_paise")
+  ticketMaxPaise      BigInt?                  @map("ticket_max_paise")
+  typicalChequePaise  BigInt?                  @map("typical_cheque_paise")
+  yearlyBudgetBand    BudgetBand?              @map("yearly_budget_band")
+  dealsPerYear        Int?                     @map("deals_per_year")
+  openToInvest        Boolean                  @default(true) @map("open_to_invest")
+  leadsRounds         Boolean                  @default(false) @map("leads_rounds")
+  boardSeat           BoardSeat?               @map("board_seat")
+  followOnPolicy      String?                  @map("follow_on_policy")
+  decisionProcess     String?                  @map("decision_process")
+  typicalTimelineDays Int?                     @map("typical_timeline_days")
+  docsUsuallyNeeded   String?                  @map("docs_usually_needed")
+  typicalTerms        String?                  @map("typical_terms")
+  expertise           String[]
+  // Generated column, created in the search_and_audit migration
+  searchVector        Unsupported("tsvector")? @map("search_vector")
+  completenessPct     Decimal                  @default(0) @map("completeness_pct") @db.Decimal(5, 2)
+  createdAt           DateTime                 @default(now()) @map("created_at")
+  updatedAt           DateTime                 @updatedAt @map("updated_at")
+
+  org Organisation @relation(fields: [orgId], references: [id], onDelete: Cascade)
+
+  investorPreferences InvestorPreference[]
+  portfolioItems      PortfolioItem[]
+  exits               Exit[]
+  matchScores         MatchScore[]
+
+  @@index([investorType])
+  @@index([openToInvest])
+  @@index([isAccredited])
+  @@map("investor_profiles")
+}
+
+// refId points to a sector, stage or location depending on kind, so it has no foreign key.
+model InvestorPreference {
+  id         String           @id @default(uuid()) @db.Uuid
+  investorId String           @map("investor_id") @db.Uuid
+  kind       InvestorPrefKind
+  refId      String?          @map("ref_id") @db.Uuid
+  value      String?
+  createdAt  DateTime         @default(now()) @map("created_at")
+
+  investor InvestorProfile @relation(fields: [investorId], references: [id], onDelete: Cascade)
+
+  // Made NULLS NOT DISTINCT in the search_and_audit migration
+  @@unique([investorId, kind, refId, value])
+  @@map("investor_preferences")
+}
+
+model PortfolioItem {
+  id              String          @id @default(uuid()) @db.Uuid
+  investorId      String          @map("investor_id") @db.Uuid
+  companyName     String          @map("company_name")
+  sectorId        String?         @map("sector_id") @db.Uuid
+  stageAtEntryId  String?         @map("stage_at_entry_id") @db.Uuid
+  year            Int?
+  amountBand      AmountBand?     @map("amount_band")
+  status          PortfolioStatus @default(ACTIVE)
+  isPublic        Boolean         @default(true) @map("is_public")
+  coInvestorsText String?         @map("co_investors_text")
+  createdAt       DateTime        @default(now()) @map("created_at")
+
+  investor     InvestorProfile @relation(fields: [investorId], references: [id], onDelete: Cascade)
+  sector       Sector?         @relation(fields: [sectorId], references: [id])
+  stageAtEntry Stage?          @relation(fields: [stageAtEntryId], references: [id])
+
+  exits Exit[]
+
+  @@index([investorId])
+  @@index([sectorId])
+  @@index([stageAtEntryId])
+  @@map("portfolio_items")
+}
+
+model Exit {
+  id              String   @id @default(uuid()) @db.Uuid
+  investorId      String   @map("investor_id") @db.Uuid
+  portfolioItemId String   @map("portfolio_item_id") @db.Uuid
+  kind            ExitKind
+  year            Int?
+  multiple        Decimal? @db.Decimal(8, 2)
+  createdAt       DateTime @default(now()) @map("created_at")
+
+  investor      InvestorProfile @relation(fields: [investorId], references: [id], onDelete: Cascade)
+  portfolioItem PortfolioItem   @relation(fields: [portfolioItemId], references: [id], onDelete: Cascade)
+
+  @@index([investorId])
+  @@index([portfolioItemId])
+  @@map("exits")
+}

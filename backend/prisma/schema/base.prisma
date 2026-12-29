@@ -1,0 +1,11 @@
+// Schema is split by topic, one file per section of docs/04-database.md.
+// Naming: models are PascalCase, fields are camelCase, and @map/@@map keep the
+// database names identical to the docs (snake_case, plural tables).
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}

@@ -1,0 +1,50 @@
+// docs/04-database.md section 14: notifications
+// "type" is free text on purpose (CONNECTION_REQUEST, MESSAGE, MEETING_BOOKED, ...),
+// because the list in the docs is only examples and grows with the features.
+
+model Notification {
+  id        String    @id @default(uuid()) @db.Uuid
+  userId    String    @map("user_id") @db.Uuid
+  type      String
+  title     String
+  body      String?
+  link      String?
+  readAt    DateTime? @map("read_at")
+  createdAt DateTime  @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt(sort: Desc)])
+  @@index([userId, readAt])
+  @@map("notifications")
+}
+
+model NotificationPref {
+  id           String   @id @default(uuid()) @db.Uuid
+  userId       String   @map("user_id") @db.Uuid
+  type         String
+  emailEnabled Boolean  @default(true) @map("email_enabled")
+  inAppEnabled Boolean  @default(true) @map("in_app_enabled")
+  digest       Boolean  @default(false)
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, type])
+  @@map("notification_prefs")
+}
+
+model EmailOutbox {
+  id        String      @id @default(uuid()) @db.Uuid
+  toEmail   String      @map("to_email")
+  template  String
+  payload   Json
+  status    EmailStatus @default(QUEUED)
+  attempts  Int         @default(0)
+  error     String?
+  sentAt    DateTime?   @map("sent_at")
+  createdAt DateTime    @default(now()) @map("created_at")
+
+  @@index([status, createdAt])
+  @@map("email_outbox")
+}
