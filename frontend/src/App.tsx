@@ -2,6 +2,8 @@ import { Route, Routes } from 'react-router-dom';
 import { useHealth } from './api/health';
 import { PublicLayout } from './layouts/PublicLayout';
 import LandingPage from './pages/landing/LandingPage';
+import PrivacyPage from './pages/legal/PrivacyPage';
+import TermsPage from './pages/legal/TermsPage';
 import { devRoutes } from './pages/dev/devRoutes';
 
 function HomePage() {
@@ -38,6 +40,8 @@ export default function App() {
     <Routes>
       <Route element={<PublicLayout />}>
         <Route path="/" element={<LandingPage />} />
+        <Route path="/terms" element={<TermsPage />} />
+        <Route path="/privacy" element={<PrivacyPage />} />
       </Route>
       <Route path="/status" element={<HomePage />} />
       {import.meta.env.DEV && devRoutes}
