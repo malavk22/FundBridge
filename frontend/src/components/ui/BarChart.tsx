@@ -6,11 +6,8 @@ import {
   ResponsiveContainer,
   XAxis,
 } from 'recharts';
+import { chartColors } from '../../lib/colors';
 
-// Recharts takes colours as values, not classes. These are `field`, `ink` and `muted` from the design tokens.
-const GREY = '#D9DBDF';
-const INK = '#111214';
-const MUTED = '#6B6E76';
 const MONO = '"Geist Mono Variable", "Geist Mono", ui-monospace, monospace';
 
 type BarChartProps = { data: { label: string; value: number }[]; height?: number };
@@ -24,16 +21,19 @@ export function BarChart({ data, height = 210 }: BarChartProps) {
           dataKey="label"
           axisLine={false}
           tickLine={false}
-          tick={{ fontFamily: MONO, fontSize: 10, fill: MUTED }}
+          tick={{ fontFamily: MONO, fontSize: 10, fill: chartColors.axis }}
         />
         <Bar dataKey="value" radius={[4, 4, 0, 0]} isAnimationActive={false}>
           {data.map((point, index) => (
-            <Cell key={point.label} fill={index === data.length - 1 ? INK : GREY} />
+            <Cell
+              key={point.label}
+              fill={index === data.length - 1 ? chartColors.latestBar : chartColors.bar}
+            />
           ))}
           <LabelList
             dataKey="value"
             position="top"
-            style={{ fontFamily: MONO, fontSize: 11, fill: INK }}
+            style={{ fontFamily: MONO, fontSize: 11, fill: chartColors.label }}
           />
         </Bar>
       </RechartsBarChart>

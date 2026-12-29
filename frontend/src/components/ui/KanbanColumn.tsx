@@ -16,7 +16,7 @@ export function KanbanColumn({ title, count, emptyText, children }: KanbanColumn
         <span>{count}</span>
       </div>
       {count === 0 && emptyText ? (
-        <div className="rounded-[10px] border border-dashed border-[#C9CBD0] px-2.5 py-[18px] text-center text-xs text-muted">
+        <div className="rounded-[10px] border border-dashed border-line-dashed px-2.5 py-[18px] text-center text-xs text-muted">
           {emptyText}
         </div>
       ) : (
