@@ -37,6 +37,7 @@ export default {
         'dark-muted': darkGreys.muted,
         'dark-link': darkGreys.link,
         'dark-faint': darkGreys.faint,
+        'dark-rule': darkGreys.rule,
       },
       fontFamily: {
         sans: ['"Geist Variable"', 'Geist', 'system-ui', 'sans-serif'],

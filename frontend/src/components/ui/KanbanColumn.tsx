@@ -26,14 +26,15 @@ export function KanbanColumn({ title, count, emptyText, children }: KanbanColumn
   );
 }
 
-type KanbanCardProps = { title: string; subtitle: string; status: string };
+// subtitle and status are optional: the small picture on the landing page shows names only
+type KanbanCardProps = { title: string; subtitle?: string; status?: string };
 
 export function KanbanCard({ title, subtitle, status }: KanbanCardProps) {
   return (
     <div className="rounded-[10px] border border-line bg-white p-3">
       <p className="text-sm font-semibold text-ink">{title}</p>
-      <p className="mt-[3px] text-xs">{subtitle}</p>
-      <p className="mt-2.5 border-t border-line-soft pt-2 text-xs text-ink">{status}</p>
+      {subtitle && <p className="mt-[3px] text-xs">{subtitle}</p>}
+      {status && <p className="mt-2.5 border-t border-line-soft pt-2 text-xs text-ink">{status}</p>}
     </div>
   );
 }
