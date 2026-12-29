@@ -1,10 +1,17 @@
 import { useState, type ReactNode } from 'react';
+import { Avatar } from '../../components/ui/Avatar';
 import { Badge } from '../../components/ui/Badge';
 import { Button } from '../../components/ui/Button';
 import { Checkbox } from '../../components/ui/Checkbox';
 import { Chip } from '../../components/ui/Chip';
 import { Field } from '../../components/ui/Field';
 import { Input } from '../../components/ui/Input';
+import { KpiTile } from '../../components/ui/KpiTile';
+import { ScoreBar } from '../../components/ui/ScoreBar';
+import { ScoreBreakdown } from '../../components/ui/ScoreBreakdown';
+import { ScoreNumber } from '../../components/ui/ScoreNumber';
+import { SegmentedControl } from '../../components/ui/SegmentedControl';
+import { Tabs } from '../../components/ui/Tabs';
 import { Toggle } from '../../components/ui/Toggle';
 
 // Development only: shows every component next to screen 20 of docs/design so we can compare them.
@@ -94,6 +101,77 @@ function InputsSection() {
   );
 }
 
+const matchRows = [
+  { label: 'Sector', score: 30, max: 30 },
+  { label: 'Stage', score: 20, max: 20 },
+  { label: 'Ticket', score: 22, max: 25 },
+];
+
+function NumbersSection() {
+  return (
+    <Section title="Numbers and scores">
+      <div className="grid grid-cols-[1.2fr_1fr_1fr] items-start gap-3.5">
+        <KpiTile
+          label="New matches"
+          value="14"
+          note="+5 since Monday"
+          bars={[12, 16, 14, 20, 22, 28, 34]}
+        />
+        <ScoreNumber value={92} caption="Match / 100" />
+        <div>
+          <ScoreBreakdown rows={matchRows} />
+          <div className="mt-2">
+            <ScoreBar value={72} tone="green" />
+            <span className="font-mono text-[10px] uppercase tracking-wider text-muted">
+              List bar = green
+            </span>
+          </div>
+        </div>
+      </div>
+      <div className="mt-4 grid grid-cols-2 gap-3.5">
+        <KpiTile label="Requests pending" value="4" note="Oldest 2 days ago" tone="warn" />
+        <KpiTile label="Shortlisted" value="9" note="In 2 lists" tone="neutral" />
+      </div>
+    </Section>
+  );
+}
+
+function TabsSection() {
+  const [tab, setTab] = useState('overview');
+  const [box, setBox] = useState('incoming');
+  const tabs = [
+    { id: 'overview', label: 'Overview' },
+    { id: 'team', label: 'Team' },
+    { id: 'traction', label: 'Traction' },
+  ];
+  const boxes = [
+    { id: 'incoming', label: 'Incoming' },
+    { id: 'outgoing', label: 'Outgoing' },
+  ];
+
+  return (
+    <Section title="Tabs and segments">
+      <Tabs items={tabs} value={tab} onChange={setTab} />
+      <div className="mt-4">
+        <SegmentedControl items={boxes} value={box} onChange={setBox} />
+      </div>
+    </Section>
+  );
+}
+
+function AvatarsSection() {
+  return (
+    <Section title="Avatars">
+      <div className="flex items-center gap-4">
+        <Avatar initials="WS" />
+        <Avatar initials="RS" shape="person" size={32} />
+        <Avatar initials="KG" size={70} />
+      </div>
+      <p className="mt-3.5 text-[13px]">Companies: outlined square. People: solid black circle.</p>
+    </Section>
+  );
+}
+
 export default function ComponentsPage() {
   return (
     <main className="min-h-screen bg-canvas">
@@ -104,6 +182,9 @@ export default function ComponentsPage() {
           <ButtonsSection />
           <BadgesSection />
           <InputsSection />
+          <NumbersSection />
+          <TabsSection />
+          <AvatarsSection />
         </div>
       </div>
     </main>
