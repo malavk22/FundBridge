@@ -19,6 +19,9 @@ model User {
   createdAt        DateTime   @default(now()) @map("created_at")
   updatedAt        DateTime   @updatedAt @map("updated_at")
   deletedAt        DateTime?  @map("deleted_at")
+  // Consent given at sign-up (privacy notice version and time)
+  termsAcceptedAt  DateTime   @map("terms_accepted_at")
+  termsVersion     String     @map("terms_version")
 
   blocksMade               Block[]               @relation("Blocker")
   blocksReceived           Block[]               @relation("Blocked")
@@ -74,6 +77,9 @@ model Session {
   ip               String?
   expiresAt        DateTime  @map("expires_at")
   revokedAt        DateTime? @map("revoked_at")
+  // Set when this token was swapped for a new one. Allows a short grace period (20 s)
+  // so two tabs refreshing together do not look like token theft.
+  rotatedAt        DateTime? @map("rotated_at")
   createdAt        DateTime  @default(now()) @map("created_at")
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
