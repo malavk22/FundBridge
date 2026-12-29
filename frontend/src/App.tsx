@@ -1,5 +1,7 @@
 import { Route, Routes } from 'react-router-dom';
 import { useHealth } from './api/health';
+import { PublicLayout } from './layouts/PublicLayout';
+import LandingPage from './pages/landing/LandingPage';
 import { devRoutes } from './pages/dev/devRoutes';
 
 function HomePage() {
@@ -34,7 +36,10 @@ function HomePage() {
 export default function App() {
   return (
     <Routes>
-      <Route path="/" element={<HomePage />} />
+      <Route element={<PublicLayout />}>
+        <Route path="/" element={<LandingPage />} />
+      </Route>
+      <Route path="/status" element={<HomePage />} />
       {import.meta.env.DEV && devRoutes}
     </Routes>
   );
