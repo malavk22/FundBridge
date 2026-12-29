@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useState } from 'react';
 import { Avatar } from '../../components/ui/Avatar';
 import { Badge } from '../../components/ui/Badge';
 import { Button } from '../../components/ui/Button';
@@ -13,17 +13,10 @@ import { ScoreNumber } from '../../components/ui/ScoreNumber';
 import { SegmentedControl } from '../../components/ui/SegmentedControl';
 import { Tabs } from '../../components/ui/Tabs';
 import { Toggle } from '../../components/ui/Toggle';
+import { BestFitSection, KanbanSection, RoundSection, TableSection } from './CardsSections';
+import { Section } from './Section';
 
 // Development only: shows every component next to screen 20 of docs/design so we can compare them.
-function Section({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <section className="rounded-xl border border-line bg-white p-[22px]">
-      <h2 className="mb-4 font-mono text-label uppercase text-green-ink">{title}</h2>
-      {children}
-    </section>
-  );
-}
-
 function ButtonsSection() {
   return (
     <Section title="Buttons">
@@ -185,6 +178,10 @@ export default function ComponentsPage() {
           <NumbersSection />
           <TabsSection />
           <AvatarsSection />
+          <TableSection />
+          <BestFitSection />
+          <RoundSection />
+          <KanbanSection />
         </div>
       </div>
     </main>
