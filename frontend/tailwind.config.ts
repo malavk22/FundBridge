@@ -1,5 +1,5 @@
 import type { Config } from 'tailwindcss';
-import { dashedBorder } from './src/lib/colors';
+import { dangerLine, dangerWash, dashedBorder } from './src/lib/colors';
 
 // Tokens from docs/design/tailwind.tokens.js (source of truth: docs/12-design.md)
 export default {
@@ -13,6 +13,8 @@ export default {
         line: '#E5E6E8',
         'line-soft': '#F1F2F4',
         'line-dashed': dashedBorder,
+        'danger-line': dangerLine,
+        'danger-wash': dangerWash,
         field: '#D9DBDF',
         placeholder: '#73767D',
         canvas: '#F5F5F6',
