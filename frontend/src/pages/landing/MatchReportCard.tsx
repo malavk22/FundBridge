@@ -22,12 +22,12 @@ export function MatchReportCard() {
         <div className="flex-1">
           <p className="text-[26px] font-medium tracking-[-0.02em] text-ink">Krishi Grid Labs</p>
           <p className="mt-[5px] text-sm">AgriTech · Seed · Ahmedabad · Raising ₹40L</p>
-          <div className="mt-3 flex gap-1.5">
+          <div data-arrow="badges-to" className="mt-3 flex gap-1.5">
             <Badge variant="verified">✓ CIN verified</Badge>
             <Badge variant="verified">✓ DPIIT</Badge>
           </div>
         </div>
-        <div className="text-right">
+        <div data-arrow="score-to" className="text-right">
           <ScoreNumber value={92} caption="Match / 100" size={88} />
         </div>
       </div>
