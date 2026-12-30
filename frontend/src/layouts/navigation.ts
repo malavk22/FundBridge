@@ -5,20 +5,20 @@ import type { NavItem } from '../components/ui/AppHeader';
 export const founderNav: NavItem[] = [
   { to: '/app', label: 'Dashboard' },
   { to: '/app/investors', label: 'Find investors' },
-  { to: '/requests', label: 'Requests' },
-  { to: '/messages', label: 'Messages' },
-  { to: '/pipeline', label: 'Pipeline' },
-  { to: '/meetings', label: 'Meetings' },
+  { to: '/app/requests', label: 'Requests' },
+  { to: '/app/messages', label: 'Messages' },
+  { to: '/app/pipeline', label: 'Pipeline' },
+  { to: '/app/meetings', label: 'Meetings' },
 ];
 
 export const investorNav: NavItem[] = [
   { to: '/app', label: 'Dashboard' },
   { to: '/app/startups', label: 'Discover' },
-  { to: '/shortlists', label: 'Shortlists' },
-  { to: '/requests', label: 'Requests' },
-  { to: '/messages', label: 'Messages' },
-  { to: '/pipeline', label: 'Pipeline' },
-  { to: '/meetings', label: 'Meetings' },
+  { to: '/app/shortlists', label: 'Shortlists' },
+  { to: '/app/requests', label: 'Requests' },
+  { to: '/app/messages', label: 'Messages' },
+  { to: '/app/pipeline', label: 'Pipeline' },
+  { to: '/app/meetings', label: 'Meetings' },
 ];
 
 // Verifiers and admins: the /admin pages are not built yet
