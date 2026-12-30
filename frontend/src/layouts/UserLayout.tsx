@@ -27,13 +27,5 @@ export function UserLayout() {
   const name = org?.name ?? fullName;
   const { label, nav } = roles[role];
 
-  return (
-    <AppLayout
-      nav={nav}
-      initials={initialsOf(name)}
-      userLabel={`${name} · ${label}`}
-      // The live numbers come from the API in a later milestone
-      stripItems={[]}
-    />
-  );
+  return <AppLayout nav={nav} initials={initialsOf(name)} userLabel={`${name} · ${label}`} />;
 }
