@@ -21,6 +21,9 @@ export const investorNav: NavItem[] = [
   { to: '/meetings', label: 'Meetings' },
 ];
 
+// Verifiers and admins: the /admin pages are not built yet
+export const staffNav: NavItem[] = [{ to: '/app', label: 'Dashboard' }];
+
 export const publicLinks = [
   { href: '/#investors', label: 'For investors' },
   { href: '/#founders', label: 'For founders' },

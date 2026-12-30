@@ -1,8 +1,11 @@
 import { Route, Routes } from 'react-router-dom';
 import { useHealth } from './api/health';
+import { RedirectIfLoggedIn } from './auth/RedirectIfLoggedIn';
 import { RequireAuth } from './auth/RequireAuth';
 import { AuthLayout } from './layouts/AuthLayout';
+import { NotFoundLayout } from './layouts/NotFoundLayout';
 import { PublicLayout } from './layouts/PublicLayout';
+import { UserLayout } from './layouts/UserLayout';
 import ForgotPasswordPage from './pages/auth/ForgotPasswordPage';
 import LoginPage from './pages/auth/LoginPage';
 import { LoginPanel } from './pages/auth/LoginPanel';
@@ -56,13 +59,19 @@ export default function App() {
         <Route path="/terms" element={<TermsPage />} />
         <Route path="/privacy" element={<PrivacyPage />} />
         <Route path="/about" element={<AboutPage />} />
+      </Route>
+      <Route element={<NotFoundLayout />}>
         <Route path="*" element={<NotFoundPage />} />
       </Route>
       <Route element={<AuthLayout panel={<SignUpPanel />} />}>
-        <Route path="/register" element={<RegisterPage />} />
+        <Route element={<RedirectIfLoggedIn />}>
+          <Route path="/register" element={<RegisterPage />} />
+        </Route>
       </Route>
       <Route element={<AuthLayout panel={<LoginPanel />} />}>
-        <Route path="/login" element={<LoginPage />} />
+        <Route element={<RedirectIfLoggedIn />}>
+          <Route path="/login" element={<LoginPage />} />
+        </Route>
       </Route>
       <Route element={<AuthLayout panel={<SecurityPanel />} />}>
         <Route path="/verify-email" element={<VerifyEmailPage />} />
@@ -70,7 +79,9 @@ export default function App() {
         <Route path="/reset-password" element={<ResetPasswordPage />} />
       </Route>
       <Route element={<RequireAuth />}>
-        <Route path="/app" element={<AppHomePage />} />
+        <Route element={<UserLayout />}>
+          <Route path="/app" element={<AppHomePage />} />
+        </Route>
       </Route>
       <Route path="/status" element={<HomePage />} />
       {import.meta.env.DEV && devRoutes}

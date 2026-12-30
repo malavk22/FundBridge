@@ -7,6 +7,7 @@ import { setAccessToken } from '../lib/api';
 import AppHomePage from '../pages/app/AppHomePage';
 import LoginPage from '../pages/auth/LoginPage';
 import { AuthProvider } from './AuthContext';
+import { RedirectIfLoggedIn } from './RedirectIfLoggedIn';
 import { RequireAuth } from './RequireAuth';
 
 const fetchMock = vi.fn();
@@ -67,7 +68,9 @@ function renderApp(startAt: string) {
         <MemoryRouter initialEntries={[startAt]}>
           <Where />
           <Routes>
-            <Route path="/login" element={<LoginPage />} />
+            <Route element={<RedirectIfLoggedIn />}>
+              <Route path="/login" element={<LoginPage />} />
+            </Route>
             <Route element={<RequireAuth />}>
               <Route path="/app" element={<AppHomePage />} />
             </Route>

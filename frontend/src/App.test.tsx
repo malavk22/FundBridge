@@ -7,17 +7,35 @@ import App from './App';
 import { AuthProvider } from './auth/AuthContext';
 import { setAccessToken } from './lib/api';
 
+const json = (status: number, body: unknown) => new Response(JSON.stringify(body), { status });
+
 // A visitor who is not logged in: the refresh cookie is refused
 beforeEach(() => {
   setAccessToken(null);
   vi.stubGlobal(
     'fetch',
-    vi.fn(
-      async () =>
-        new Response(JSON.stringify({ error: { code: 'X', message: 'X' } }), { status: 401 }),
-    ),
+    vi.fn(async () => json(401, { error: { code: 'X', message: 'X' } })),
   );
 });
+
+// The refresh cookie works, and /me answers with this user
+function logInAs(role: string, orgName: string | null) {
+  const user = {
+    id: 'u1',
+    email: 'user@demo.fundbridge',
+    fullName: 'Aarav Patel',
+    role,
+    totpEnabled: false,
+    org: orgName ? { id: 'o1', kind: 'STARTUP', name: orgName, slug: 'org' } : null,
+    permission: null,
+  };
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async (url: string) =>
+      json(200, { data: url.endsWith('/me') ? user : { accessToken: 'a1' } }),
+    ),
+  );
+}
 
 afterEach(() => {
   cleanup();
@@ -61,5 +79,54 @@ describe('public routes', () => {
 
     expect(await screen.findByRole('heading', { name: 'Terms of use' })).toBeTruthy();
     expect(screen.queryByText('Page not found')).toBeNull();
+  });
+});
+
+describe('logged-in routes', () => {
+  it('shows /app in the app layout with the founder nav', async () => {
+    logInAs('FOUNDER_OWNER', 'Krishi Grid Labs');
+    renderAt('/app');
+
+    expect(await screen.findByRole('heading', { name: 'Hello, Aarav Patel' })).toBeTruthy();
+    const header = within(screen.getByRole('banner'));
+    expect(header.getByRole('link', { name: 'Find investors' })).toBeTruthy();
+    expect(header.getByText('Krishi Grid Labs · Founder')).toBeTruthy();
+    expect(header.getByText('KG')).toBeTruthy();
+  });
+
+  it('gives an investor the investor nav', async () => {
+    logInAs('INVESTOR_ANALYST', null);
+    renderAt('/app');
+
+    const header = within(await screen.findByRole('banner'));
+    expect(header.getByRole('link', { name: 'Shortlists' })).toBeTruthy();
+    expect(header.queryByRole('link', { name: 'Find investors' })).toBeNull();
+    expect(header.getByText('Aarav Patel · Investor')).toBeTruthy();
+  });
+
+  it('gives an admin only the dashboard link', async () => {
+    logInAs('ADMIN', null);
+    renderAt('/app');
+
+    const nav = within(await screen.findByRole('navigation', { name: 'Main' }));
+    expect(nav.getAllByRole('link').map((link) => link.textContent)).toEqual(['Dashboard']);
+  });
+
+  it('shows an unknown address under the app header, not the public one', async () => {
+    logInAs('FOUNDER_OWNER', null);
+    renderAt('/this-page-does-not-exist');
+
+    expect(await screen.findByRole('heading', { name: 'Page not found' })).toBeTruthy();
+    const header = within(screen.getByRole('banner'));
+    expect(header.getByRole('link', { name: 'Dashboard' })).toBeTruthy();
+    expect(screen.queryByRole('link', { name: 'Log in' })).toBeNull();
+    expect(screen.queryByText(/never handles money/i)).toBeNull(); // no public footer
+  });
+
+  it.each(['/login', '/register'])('sends a logged-in user from %s to /app', async (path) => {
+    logInAs('FOUNDER_OWNER', null);
+    renderAt(path);
+
+    expect(await screen.findByRole('heading', { name: 'Hello, Aarav Patel' })).toBeTruthy();
   });
 });

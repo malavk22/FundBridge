@@ -24,7 +24,7 @@ export default function AppHomePage() {
   }
 
   return (
-    <main className="mx-auto max-w-xl p-8">
+    <div className="max-w-xl">
       <h1 className="text-title text-ink">Hello, {user?.fullName}</h1>
       <p className="mt-2">
         You are logged in as {user?.email} ({user?.role}).
@@ -37,6 +37,6 @@ export default function AppHomePage() {
       <Button type="button" onClick={onLogout} disabled={loggingOut} className="mt-6">
         {loggingOut ? 'Logging out...' : 'Log out'}
       </Button>
-    </main>
+    </div>
   );
 }
