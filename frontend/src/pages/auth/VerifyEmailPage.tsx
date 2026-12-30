@@ -82,7 +82,9 @@ export default function VerifyEmailPage() {
             aria-invalid={!!errors.code}
             aria-describedby={errors.code ? 'code-error' : undefined}
             {...register('code', {
-              // A pasted code with spaces or text around it still works
+              // A pasted code with spaces or text around it still works.
+              // setValueAs cleans the stored value (what is validated and sent); onChange cleans what is shown.
+              setValueAs: sixDigits,
               onChange: (event) => {
                 event.target.value = sixDigits(event.target.value);
               },

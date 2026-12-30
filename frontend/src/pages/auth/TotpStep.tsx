@@ -71,6 +71,8 @@ export function TotpStep({ tempToken, onDone, onStartOver }: TotpStepProps) {
           aria-describedby={errors.code ? 'code-error' : undefined}
           {...register('code', {
             // Only the app code is digits. Backup codes have letters and dashes.
+            // setValueAs cleans the stored value (what is validated and sent); onChange cleans what is shown.
+            setValueAs: (value: string) => (useBackup ? value : sixDigits(value)),
             onChange: (event) => {
               if (!useBackup) event.target.value = sixDigits(event.target.value);
             },
