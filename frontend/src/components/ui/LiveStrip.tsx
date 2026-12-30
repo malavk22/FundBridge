@@ -5,6 +5,8 @@ type LiveStripProps = {
 
 // The thin row of live numbers under the app header.
 export function LiveStrip({ items, title = 'Live for you' }: LiveStripProps) {
+  if (items.length === 0) return null;
+
   return (
     <div className="border-b border-line bg-white font-mono text-xs uppercase">
       <div className="mx-auto flex max-w-app gap-[26px] px-8 py-2 text-body">

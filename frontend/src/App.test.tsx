@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { cleanup, render, screen, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import App from './App';
@@ -94,6 +94,37 @@ describe('logged-in routes', () => {
     expect(header.getByText('KG')).toBeTruthy();
   });
 
+  it('opens and closes the mobile menu', async () => {
+    logInAs('FOUNDER_OWNER', null);
+    renderAt('/app');
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Open menu' }));
+    const links = screen.getAllByRole('link', { name: 'Find investors' });
+    expect(links).toHaveLength(2); // the desktop one and the menu one
+
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(screen.getAllByRole('link', { name: 'Find investors' })).toHaveLength(1);
+  });
+
+  it('keeps a section link active on its sub-pages, but not the Dashboard', async () => {
+    logInAs('FOUNDER_OWNER', null);
+    renderAt('/app/messages/some-thread');
+
+    const header = within(await screen.findByRole('banner'));
+    expect(header.getByRole('link', { name: 'Messages' }).getAttribute('aria-current')).toBe(
+      'page',
+    );
+    expect(header.getByRole('link', { name: 'Dashboard' }).getAttribute('aria-current')).toBeNull();
+  });
+
+  it('shows no live strip while there are no numbers', async () => {
+    logInAs('FOUNDER_OWNER', null);
+    renderAt('/app');
+
+    await screen.findByRole('banner');
+    expect(screen.queryByText(/live for you/i)).toBeNull();
+  });
+
   it('gives an investor the investor nav', async () => {
     logInAs('INVESTOR_ANALYST', null);
     renderAt('/app');
@@ -121,6 +152,10 @@ describe('logged-in routes', () => {
     expect(header.getByRole('link', { name: 'Dashboard' })).toBeTruthy();
     expect(screen.queryByRole('link', { name: 'Log in' })).toBeNull();
     expect(screen.queryByText(/never handles money/i)).toBeNull(); // no public footer
+    expect(header.getByRole('link', { name: 'FundBridge' }).getAttribute('href')).toBe('/app');
+    expect(screen.getByRole('link', { name: 'Go to the home page' }).getAttribute('href')).toBe(
+      '/app',
+    );
   });
 
   it.each(['/login', '/register'])('sends a logged-in user from %s to /app', async (path) => {
