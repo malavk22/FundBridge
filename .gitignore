@@ -9,3 +9,8 @@ backend/prisma/seed/data/
 CLAUDE.md
 START_HERE.md
 docs/
+
+# Claude Code settings and Docker files, kept on this machine only
+.claude/
+docker-compose.yml
+docker/
