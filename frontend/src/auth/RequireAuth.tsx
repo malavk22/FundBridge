@@ -13,6 +13,8 @@ export function RequireAuth() {
       </p>
     );
   }
-  if (!user) return <Navigate to="/login" replace state={{ from: location.pathname }} />;
+  // Keep the query string and the hash too, so a link like /app?tab=team#invites survives the login
+  const from = location.pathname + location.search + location.hash;
+  if (!user) return <Navigate to="/login" replace state={{ from }} />;
   return <Outlet />;
 }

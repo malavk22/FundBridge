@@ -1,7 +1,14 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
-import { apiFetch, postJson, refreshAccessToken, setAccessToken, setOnLoggedOut } from '../lib/api';
+import {
+  ApiError,
+  apiFetch,
+  postJson,
+  refreshAccessToken,
+  setAccessToken,
+  setOnLoggedOut,
+} from '../lib/api';
 
 export type CurrentUser = {
   id: string;
@@ -90,8 +97,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const logout = useCallback(async () => {
     try {
       await apiFetch('/auth/logout', { method: 'POST' });
-    } catch {
-      // The session may already be gone. Either way this browser is logged out now.
+    } catch (error) {
+      // A 401 means the server no longer knows this session, so there is nothing left to end.
+      // Any other failure (no network, server error) is passed on: the session may still be
+      // alive on the server, so the user stays logged in and the caller shows an error.
+      if (!(error instanceof ApiError && error.status === 401)) throw error;
     }
     endSession();
   }, [endSession]);
