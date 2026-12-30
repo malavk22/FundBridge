@@ -6,6 +6,7 @@ import { Button } from '../../components/ui/Button';
 import { Field } from '../../components/ui/Field';
 import { FormError } from '../../components/ui/FormError';
 import { Input } from '../../components/ui/Input';
+import { PasswordInput } from '../../components/ui/PasswordInput';
 import { ApiError, postJson } from '../../lib/api';
 import { AuthHeading } from './AuthHeading';
 import { loginSchema, type LoginForm } from './authSchemas';
@@ -90,9 +91,8 @@ export default function LoginPage() {
           />
         </Field>
         <Field label="Password" htmlFor="password" error={errors.password?.message}>
-          <Input
+          <PasswordInput
             id="password"
-            type="password"
             autoComplete="current-password"
             aria-invalid={!!errors.password}
             aria-describedby={errors.password ? 'password-error' : undefined}

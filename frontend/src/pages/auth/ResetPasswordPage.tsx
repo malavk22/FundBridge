@@ -4,7 +4,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Button } from '../../components/ui/Button';
 import { Field } from '../../components/ui/Field';
 import { FormError } from '../../components/ui/FormError';
-import { Input } from '../../components/ui/Input';
+import { PasswordInput } from '../../components/ui/PasswordInput';
 import { PasswordMeter } from '../../components/ui/PasswordMeter';
 import { ApiError, postJson } from '../../lib/api';
 import { AuthHeading } from './AuthHeading';
@@ -60,9 +60,8 @@ export default function ResetPasswordPage() {
       <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col gap-3.5">
         <div>
           <Field label="New password" htmlFor="newPassword" error={errors.newPassword?.message}>
-            <Input
+            <PasswordInput
               id="newPassword"
-              type="password"
               autoComplete="new-password"
               aria-invalid={!!errors.newPassword}
               aria-describedby={errors.newPassword ? 'newPassword-error' : undefined}

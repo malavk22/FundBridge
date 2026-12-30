@@ -5,6 +5,7 @@ import { Button } from '../../components/ui/Button';
 import { Field } from '../../components/ui/Field';
 import { FormError } from '../../components/ui/FormError';
 import { Input } from '../../components/ui/Input';
+import { sixDigits } from '../../lib/digits';
 import { ApiError, postJson } from '../../lib/api';
 import { backupCodeSchema, sixDigitCodeSchema, type CodeForm } from './authSchemas';
 
@@ -68,7 +69,12 @@ export function TotpStep({ tempToken, onDone, onStartOver }: TotpStepProps) {
           inputMode={useBackup ? 'text' : 'numeric'}
           aria-invalid={!!errors.code}
           aria-describedby={errors.code ? 'code-error' : undefined}
-          {...register('code')}
+          {...register('code', {
+            // Only the app code is digits. Backup codes have letters and dashes.
+            onChange: (event) => {
+              if (!useBackup) event.target.value = sixDigits(event.target.value);
+            },
+          })}
         />
       </Field>
       <FormError message={errors.root?.message} />

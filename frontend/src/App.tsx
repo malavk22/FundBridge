@@ -4,8 +4,10 @@ import { AuthLayout } from './layouts/AuthLayout';
 import { PublicLayout } from './layouts/PublicLayout';
 import ForgotPasswordPage from './pages/auth/ForgotPasswordPage';
 import LoginPage from './pages/auth/LoginPage';
+import { LoginPanel } from './pages/auth/LoginPanel';
 import RegisterPage from './pages/auth/RegisterPage';
 import ResetPasswordPage from './pages/auth/ResetPasswordPage';
+import { SecurityPanel } from './pages/auth/SecurityPanel';
 import { SignUpPanel } from './pages/auth/SignUpPanel';
 import VerifyEmailPage from './pages/auth/VerifyEmailPage';
 import LandingPage from './pages/landing/LandingPage';
@@ -53,8 +55,10 @@ export default function App() {
       <Route element={<AuthLayout panel={<SignUpPanel />} />}>
         <Route path="/register" element={<RegisterPage />} />
       </Route>
-      <Route element={<AuthLayout />}>
+      <Route element={<AuthLayout panel={<LoginPanel />} />}>
         <Route path="/login" element={<LoginPage />} />
+      </Route>
+      <Route element={<AuthLayout panel={<SecurityPanel />} />}>
         <Route path="/verify-email" element={<VerifyEmailPage />} />
         <Route path="/forgot-password" element={<ForgotPasswordPage />} />
         <Route path="/reset-password" element={<ResetPasswordPage />} />

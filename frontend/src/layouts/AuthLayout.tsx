@@ -9,9 +9,6 @@ export function AuthLayout({ panel }: { panel?: ReactNode }) {
     <div className="min-h-screen bg-white">
       <header className="flex items-center justify-between gap-4 border-b border-line px-6 py-4 sm:px-10">
         <Logo size="lg" />
-        <span className="hidden font-mono text-label uppercase tracking-[0.06em] text-muted sm:inline">
-          Need help? support@fundbridge.app
-        </span>
       </header>
       <div className="flex min-h-[calc(100vh-69px)]">
         <main

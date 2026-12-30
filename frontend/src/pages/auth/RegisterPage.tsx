@@ -5,6 +5,7 @@ import { Button } from '../../components/ui/Button';
 import { Checkbox } from '../../components/ui/Checkbox';
 import { Field } from '../../components/ui/Field';
 import { Input } from '../../components/ui/Input';
+import { PasswordInput } from '../../components/ui/PasswordInput';
 import { PasswordMeter } from '../../components/ui/PasswordMeter';
 import { ApiError, postJson } from '../../lib/api';
 import { RolePicker } from './RolePicker';
@@ -34,7 +35,7 @@ export default function RegisterPage() {
     try {
       const parsed = registerSchema.parse(values);
       await postJson('/auth/register', parsed);
-      navigate('/verify-email', { state: { email: parsed.email } });
+      navigate('/verify-email', { state: { email: parsed.email, codeSent: true } });
     } catch (error) {
       if (error instanceof ApiError && error.code === 'EMAIL_TAKEN') {
         setError('email', {
@@ -86,9 +87,8 @@ export default function RegisterPage() {
         </Field>
         <div>
           <Field label="Password" htmlFor="password" error={errors.password?.message}>
-            <Input
+            <PasswordInput
               id="password"
-              type="password"
               autoComplete="new-password"
               aria-invalid={!!errors.password}
               aria-describedby={errors.password ? 'password-error' : undefined}
