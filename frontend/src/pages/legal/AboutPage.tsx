@@ -24,5 +24,5 @@ const sections = [
 ];
 
 export default function AboutPage() {
-  return <LegalPage title="About FundBridge" sections={sections} />;
+  return <LegalPage title="About FundBridge" label="About" sections={sections} />;
 }

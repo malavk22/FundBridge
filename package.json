@@ -15,7 +15,7 @@
     "lint": "eslint .",
     "format": "prettier --write .",
     "typecheck": "npm run typecheck -w backend && npm run typecheck -w frontend",
-    "test": "npm test -w backend",
+    "test": "npm test -w backend && npm test -w frontend",
     "db:migrate": "npm run db:migrate -w backend",
     "db:seed": "npm run db:seed -w backend"
   },
