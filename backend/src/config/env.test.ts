@@ -15,6 +15,13 @@ describe('parseEnv', () => {
     expect(() => parseEnv(broken)).toThrow(/DATABASE_URL[\s\S]*REDIS_URL/);
   });
 
+  it('allows an empty SMTP_HOST in development but not in production', () => {
+    expect(parseEnv({ ...process.env, SMTP_HOST: '' }).SMTP_HOST).toBe('');
+    expect(() => parseEnv({ ...process.env, NODE_ENV: 'production', SMTP_HOST: '' })).toThrow(
+      /SMTP_HOST/,
+    );
+  });
+
   it('rejects a short TOTP key', () => {
     expect(() => parseEnv({ ...process.env, TOTP_ENCRYPTION_KEY: 'abc' })).toThrow(
       /TOTP_ENCRYPTION_KEY/,
