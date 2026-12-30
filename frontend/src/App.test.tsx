@@ -5,13 +5,14 @@ import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import App from './App';
 import { AuthProvider } from './auth/AuthContext';
-import { setAccessToken } from './lib/api';
+import { setAccessToken, setCurrentUserId } from './lib/api';
 
 const json = (status: number, body: unknown) => new Response(JSON.stringify(body), { status });
 
 // A visitor who is not logged in: the refresh cookie is refused
 beforeEach(() => {
   setAccessToken(null);
+  setCurrentUserId(null);
   vi.stubGlobal(
     'fetch',
     vi.fn(async () => json(401, { error: { code: 'X', message: 'X' } })),
@@ -163,5 +164,57 @@ describe('logged-in routes', () => {
     renderAt(path);
 
     expect(await screen.findByRole('heading', { name: 'Hello, Aarav Patel' })).toBeTruthy();
+  });
+});
+
+describe('every /app page needs a login', () => {
+  it('sends a logged-out visitor from an unknown /app address to /login', async () => {
+    renderAt('/app/does-not-exist?x=1#top');
+
+    expect(await screen.findByRole('button', { name: 'Log in' })).toBeTruthy();
+    expect(screen.queryByRole('heading', { name: 'Page not found' })).toBeNull();
+  });
+
+  it('brings the visitor back to that address after logging in', async () => {
+    const user = {
+      id: 'u1',
+      email: 'user@demo.fundbridge',
+      fullName: 'Aarav Patel',
+      role: 'FOUNDER_OWNER',
+      totpEnabled: false,
+      org: null,
+      permission: null,
+    };
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string) => {
+        if (url.endsWith('/auth/login')) return json(200, { data: { accessToken: 'a1', user } });
+        if (url.endsWith('/me')) return json(200, { data: user });
+        return json(401, { error: { code: 'X', message: 'X' } });
+      }),
+    );
+    renderAt('/app/does-not-exist');
+    await screen.findByRole('button', { name: 'Log in' });
+
+    fireEvent.change(screen.getByLabelText('Email'), { target: { value: user.email } });
+    fireEvent.change(screen.getByLabelText('Password'), { target: { value: 'Demo@12345' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Log in' }));
+
+    // back on the address they asked for, which is an unknown /app page: the app 404
+    expect(await screen.findByRole('heading', { name: 'Page not found' })).toBeTruthy();
+    expect(
+      within(screen.getByRole('banner')).getByRole('link', { name: 'Dashboard' }),
+    ).toBeTruthy();
+  });
+
+  it('shows the app 404, with the app header, to a logged-in user', async () => {
+    logInAs('FOUNDER_OWNER', null);
+    renderAt('/app/does-not-exist');
+
+    expect(await screen.findByRole('heading', { name: 'Page not found' })).toBeTruthy();
+    expect(
+      within(screen.getByRole('banner')).getByRole('link', { name: 'Dashboard' }),
+    ).toBeTruthy();
+    expect(screen.queryByText(/never handles money/i)).toBeNull(); // no public footer
   });
 });

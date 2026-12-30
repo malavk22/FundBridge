@@ -78,9 +78,10 @@ export default function App() {
         <Route path="/forgot-password" element={<ForgotPasswordPage />} />
         <Route path="/reset-password" element={<ResetPasswordPage />} />
       </Route>
-      <Route element={<RequireAuth />}>
+      <Route path="/app" element={<RequireAuth />}>
         <Route element={<UserLayout />}>
-          <Route path="/app" element={<AppHomePage />} />
+          <Route index element={<AppHomePage />} />
+          <Route path="*" element={<NotFoundPage />} />
         </Route>
       </Route>
       <Route path="/status" element={<HomePage />} />

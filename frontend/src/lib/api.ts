@@ -14,6 +14,9 @@ export class ApiError extends Error {
 
 let accessToken: string | null = null;
 let onLoggedOut: () => void = () => {};
+// The user this tab is showing. The refresh cookie is shared by all tabs, so another tab can swap it.
+let currentUserId: string | null = null;
+let onUserChanged: () => void = () => {};
 
 export function setAccessToken(token: string | null) {
   accessToken = token;
@@ -22,6 +25,25 @@ export function setAccessToken(token: string | null) {
 // The auth context uses this to find out when the refresh cookie no longer works.
 export function setOnLoggedOut(callback: () => void) {
   onLoggedOut = callback;
+}
+
+export function setCurrentUserId(id: string | null) {
+  currentUserId = id;
+}
+
+// The auth context uses this to clear the screen and reload when a refresh is for another user.
+export function setOnUserChanged(callback: () => void) {
+  onUserChanged = callback;
+}
+
+// The user id ("sub") inside an access token. Only read here, the server checks the signature.
+function userIdOf(token: string): string | null {
+  try {
+    const payload = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+    return JSON.parse(atob(payload)).sub ?? null;
+  } catch {
+    return null;
+  }
 }
 
 // The backend wants this header on every request that changes data (docs/06-security.md)
@@ -81,6 +103,16 @@ async function doRefresh(): Promise<boolean> {
     return false;
   }
   const data = await readData<{ accessToken: string }>(response);
+  if (currentUserId && userIdOf(data.accessToken) !== currentUserId) {
+    // Someone else logged in from another tab. Never carry on as that person: the request is not retried.
+    accessToken = null;
+    onUserChanged();
+    throw new ApiError(
+      401,
+      'USER_CHANGED',
+      'This account was changed in another tab. Reloading the page.',
+    );
+  }
   accessToken = data.accessToken;
   return true;
 }

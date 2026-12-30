@@ -1,14 +1,23 @@
 // @vitest-environment jsdom
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { setAccessToken } from '../lib/api';
+import { apiFetch, setAccessToken, setCurrentUserId } from '../lib/api';
+import { reloadPage } from '../lib/reload';
 import AppHomePage from '../pages/app/AppHomePage';
 import LoginPage from '../pages/auth/LoginPage';
-import { AuthProvider } from './AuthContext';
+import ResetPasswordPage from '../pages/auth/ResetPasswordPage';
+import { AuthProvider, useAuth } from './AuthContext';
 import { RedirectIfLoggedIn } from './RedirectIfLoggedIn';
 import { RequireAuth } from './RequireAuth';
+
+// jsdom cannot reload a page, so the tests only check that a reload was asked for
+vi.mock('../lib/reload', () => ({ reloadPage: vi.fn() }));
+
+// An access token has three parts; the middle one holds the user id ("sub")
+const jwtFor = (sub: string) =>
+  `header.${btoa(JSON.stringify({ sub })).replace(/=+$/, '').replace(/\+/g, '-').replace(/\//g, '_')}.signature`;
 
 const fetchMock = vi.fn();
 const routes = new Map<string, () => Response>();
@@ -42,6 +51,8 @@ const loggedOut = () => route('POST /auth/refresh', () => fail(401, 'INVALID_REF
 beforeEach(() => {
   routes.clear();
   setAccessToken(null);
+  setCurrentUserId(null);
+  vi.mocked(reloadPage).mockClear();
   fetchMock.mockReset();
   fetchMock.mockImplementation(async (url: string, init?: RequestInit) => {
     const answer = routes.get(`${init?.method ?? 'GET'} ${url}`);
@@ -61,16 +72,24 @@ function Where() {
   return <p data-testid="where">{pathname + search + hash}</p>;
 }
 
+// Shows who this tab thinks is logged in
+function Who() {
+  const { user } = useAuth();
+  return <p data-testid="who">{user ? user.email : 'nobody'}</p>;
+}
+
 function renderApp(startAt: string) {
   return render(
     <QueryClientProvider client={new QueryClient()}>
       <AuthProvider>
         <MemoryRouter initialEntries={[startAt]}>
           <Where />
+          <Who />
           <Routes>
             <Route element={<RedirectIfLoggedIn />}>
               <Route path="/login" element={<LoginPage />} />
             </Route>
+            <Route path="/reset-password" element={<ResetPasswordPage />} />
             <Route element={<RequireAuth />}>
               <Route path="/app" element={<AppHomePage />} />
             </Route>
@@ -222,5 +241,89 @@ describe('protected page', () => {
 
     expect(await screen.findByText('Hello, Aarav Patel')).toBeTruthy();
     expect(where()).toBe('/app?tab=team#invites');
+  });
+});
+
+describe('login when the profile cannot be read', () => {
+  it('tries /me once more and then logs in', async () => {
+    loggedOut();
+    route('POST /auth/login', () => ok({ accessToken: 'a1', user: founder }));
+    let meCalls = 0;
+    route('GET /me', () => {
+      meCalls += 1;
+      return meCalls === 1 ? fail(500, 'INTERNAL_ERROR') : ok(founder);
+    });
+    renderApp('/login');
+    await screen.findByText('Welcome back');
+
+    logIn();
+
+    expect(await screen.findByText('Hello, Aarav Patel')).toBeTruthy();
+    expect(meCalls).toBe(2);
+  });
+
+  it('ends the session and shows an error when it fails twice, never looking logged in', async () => {
+    loggedOut();
+    route('POST /auth/login', () => ok({ accessToken: 'a1', user: founder }));
+    let meCalls = 0;
+    route('GET /me', () => {
+      meCalls += 1;
+      return fail(500, 'INTERNAL_ERROR');
+    });
+    route('POST /auth/logout', () => ok({}));
+    renderApp('/login');
+    await screen.findByText('Welcome back');
+
+    logIn();
+
+    expect((await screen.findByRole('alert')).textContent).toBeTruthy();
+    expect(meCalls).toBe(2);
+    expect(where()).toBe('/login');
+    expect(screen.getByTestId('who').textContent).toBe('nobody');
+    expect(screen.queryByText('Hello, Aarav Patel')).toBeNull();
+    // the server session is ended too, so a reload does not log the person in
+    expect(fetchMock.mock.calls.some(([url]) => url === '/api/v1/auth/logout')).toBe(true);
+  });
+});
+
+describe('another tab logged in as someone else', () => {
+  it('clears this tab and reloads, instead of acting as the other user', async () => {
+    let refreshes = 0;
+    let expired = false;
+    route('POST /auth/refresh', () => {
+      refreshes += 1;
+      return ok({ accessToken: jwtFor(refreshes === 1 ? 'u1' : 'someone-else') });
+    });
+    route('GET /me', () => (expired ? fail(401, 'INVALID_TOKEN') : ok(founder)));
+    renderApp('/app');
+    await screen.findByText('Hello, Aarav Patel');
+
+    expired = true;
+    await expect(apiFetch('/me')).rejects.toMatchObject({ code: 'USER_CHANGED' });
+
+    expect(reloadPage).toHaveBeenCalledTimes(1);
+    expect(await screen.findByText('Welcome back')).toBeTruthy(); // nobody is shown any more
+    expect(screen.getByTestId('who').textContent).toBe('nobody');
+  });
+});
+
+describe('password reset', () => {
+  it('forgets the logged-in user and goes to /login with the "Password changed" message', async () => {
+    loggedIn();
+    route('POST /auth/reset-password', () => ok({}));
+    renderApp('/reset-password?token=abc');
+    await screen.findByText('Choose a new password');
+    await waitFor(() =>
+      expect(screen.getByTestId('who').textContent).toBe('founder@demo.fundbridge'),
+    );
+
+    fireEvent.change(screen.getByLabelText('New password'), {
+      target: { value: 'Another-Pass-123' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Change password' }));
+
+    expect((await screen.findByRole('status')).textContent).toContain('Password changed');
+    expect(where()).toBe('/login'); // not sent on to /app
+    expect(screen.getByTestId('who').textContent).toBe('nobody');
   });
 });

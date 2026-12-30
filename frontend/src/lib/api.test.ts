@@ -1,11 +1,22 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { ApiError, apiFetch, setAccessToken, setOnLoggedOut } from './api';
+import {
+  ApiError,
+  apiFetch,
+  setAccessToken,
+  setCurrentUserId,
+  setOnLoggedOut,
+  setOnUserChanged,
+} from './api';
 
 const fetchMock = vi.fn();
 
 function reply(status: number, body: unknown) {
   return new Response(JSON.stringify(body), { status });
 }
+// An access token has three parts; the middle one holds the user id ("sub")
+const jwtFor = (sub: string) =>
+  `header.${btoa(JSON.stringify({ sub })).replace(/=+$/, '').replace(/\+/g, '-').replace(/\//g, '_')}.signature`;
+
 const ok = (data: unknown) => reply(200, { data });
 const fail = (status: number, code: string) => reply(status, { error: { code, message: code } });
 
@@ -17,7 +28,9 @@ beforeEach(() => {
   fetchMock.mockReset();
   vi.stubGlobal('fetch', fetchMock);
   setAccessToken(null);
+  setCurrentUserId(null);
   setOnLoggedOut(() => {});
+  setOnUserChanged(() => {});
 });
 
 afterEach(() => {
@@ -150,5 +163,60 @@ describe('apiFetch', () => {
 
     expect(paths().filter((path) => path === '/api/v1/auth/refresh')).toHaveLength(2);
     expect(tokenSentOn(5)).toBe('Bearer two');
+  });
+});
+
+describe('a refresh for a different user (another tab logged in as someone else)', () => {
+  it('does not retry the request, drops the token and tells the app', async () => {
+    const changed = vi.fn();
+    setOnUserChanged(changed);
+    setCurrentUserId('u1');
+    setAccessToken(jwtFor('u1'));
+    fetchMock
+      .mockResolvedValueOnce(fail(401, 'INVALID_TOKEN'))
+      .mockResolvedValueOnce(ok({ accessToken: jwtFor('u2') }));
+
+    await expect(apiFetch('/me')).rejects.toMatchObject({ status: 401, code: 'USER_CHANGED' });
+
+    expect(fetchMock).toHaveBeenCalledTimes(2); // the request and the refresh, no retry
+    expect(changed).toHaveBeenCalledTimes(1);
+    // the other person's token was not kept
+    fetchMock.mockResolvedValueOnce(ok({}));
+    await apiFetch('/x');
+    expect(tokenSentOn(2)).toBeUndefined();
+  });
+
+  it('stops every request that was waiting for that refresh, and tells the app once', async () => {
+    const changed = vi.fn();
+    setOnUserChanged(changed);
+    setCurrentUserId('u1');
+    setAccessToken(jwtFor('u1'));
+    fetchMock.mockImplementation(async (url: string) =>
+      url === '/api/v1/auth/refresh'
+        ? ok({ accessToken: jwtFor('u2') })
+        : fail(401, 'INVALID_TOKEN'),
+    );
+
+    const results = await Promise.allSettled([apiFetch('/a'), apiFetch('/b')]);
+
+    expect(results.map((result) => result.status)).toEqual(['rejected', 'rejected']);
+    expect(changed).toHaveBeenCalledTimes(1);
+    expect(paths().filter((path) => path !== '/api/v1/auth/refresh')).toEqual([
+      '/api/v1/a',
+      '/api/v1/b',
+    ]);
+  });
+
+  it('carries on as usual when the refresh is for the same user', async () => {
+    const changed = vi.fn();
+    setOnUserChanged(changed);
+    setCurrentUserId('u1');
+    fetchMock
+      .mockResolvedValueOnce(fail(401, 'INVALID_TOKEN'))
+      .mockResolvedValueOnce(ok({ accessToken: jwtFor('u1') }))
+      .mockResolvedValueOnce(ok({ id: 'u1' }));
+
+    expect(await apiFetch('/me')).toEqual({ id: 'u1' });
+    expect(changed).not.toHaveBeenCalled();
   });
 });

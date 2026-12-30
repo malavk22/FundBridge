@@ -7,8 +7,11 @@ import {
   postJson,
   refreshAccessToken,
   setAccessToken,
+  setCurrentUserId,
   setOnLoggedOut,
+  setOnUserChanged,
 } from '../lib/api';
+import { reloadPage } from '../lib/reload';
 
 export type CurrentUser = {
   id: string;
@@ -30,6 +33,8 @@ type AuthValue = {
   login: (email: string, password: string) => Promise<LoginResult>;
   loginWithTotp: (tempToken: string, code: string, isBackupCode: boolean) => Promise<void>;
   logout: () => Promise<void>;
+  // Forget the user in this browser without calling the server (the server ended the session already)
+  clearSession: () => void;
 };
 
 const AuthContext = createContext<AuthValue | null>(null);
@@ -42,13 +47,23 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const endSession = useCallback(() => {
     setAccessToken(null);
+    setCurrentUserId(null);
     setUser(null);
     queryClient.clear();
   }, [queryClient]);
 
   useEffect(() => {
     setOnLoggedOut(endSession);
+    setOnUserChanged(() => {
+      endSession();
+      reloadPage(); // the page starts again and shows whoever the cookie belongs to now
+    });
   }, [endSession]);
+
+  const showUser = useCallback((me: CurrentUser) => {
+    setCurrentUserId(me.id);
+    setUser(me);
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -56,7 +71,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       try {
         if (await refreshAccessToken()) {
           const me = await apiFetch<CurrentUser>('/me');
-          if (!cancelled) setUser(me);
+          if (!cancelled) showUser(me);
         }
       } catch {
         // Server not reachable: stay logged out, the login page shows its own errors
@@ -70,10 +85,25 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  const finishLogin = useCallback(async (accessToken: string) => {
-    setAccessToken(accessToken);
-    setUser(await apiFetch<CurrentUser>('/me'));
-  }, []);
+  // The login worked, now read the profile. One more try if that fails. If it still fails, end the
+  // session again: the person must never be half logged in, or see "failed" while logged in.
+  const finishLogin = useCallback(
+    async (accessToken: string) => {
+      setAccessToken(accessToken);
+      try {
+        try {
+          showUser(await apiFetch<CurrentUser>('/me'));
+        } catch {
+          showUser(await apiFetch<CurrentUser>('/me'));
+        }
+      } catch (error) {
+        await apiFetch('/auth/logout', { method: 'POST' }).catch(() => {});
+        endSession();
+        throw error;
+      }
+    },
+    [showUser, endSession],
+  );
 
   const login = useCallback(
     async (email: string, password: string): Promise<LoginResult> => {
@@ -107,8 +137,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [endSession]);
 
   const value = useMemo(
-    () => ({ user, loading, login, loginWithTotp, logout }),
-    [user, loading, login, loginWithTotp, logout],
+    () => ({ user, loading, login, loginWithTotp, logout, clearSession: endSession }),
+    [user, loading, login, loginWithTotp, logout, endSession],
   );
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
