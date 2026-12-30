@@ -1,15 +1,16 @@
 type LegalPageProps = {
   title: string;
-  updated: string;
+  // Left out for pages that are not dated, such as About
+  updated?: string;
   sections: { heading: string; paragraphs: string[] }[];
 };
 
-// Plain text page for the terms and the privacy notice.
+// Plain text page for the terms, the privacy notice and the About page.
 export function LegalPage({ title, updated, sections }: LegalPageProps) {
   return (
     <div className="mx-auto max-w-[760px] px-8 py-16">
       <p className="font-mono text-label uppercase tracking-[0.08em] text-muted">
-        Last updated {updated}
+        {updated ? `Last updated ${updated}` : 'About'}
       </p>
       <h1 className="mt-2.5 text-[44px] font-medium leading-[1.1] tracking-[-0.045em] text-ink">
         {title}

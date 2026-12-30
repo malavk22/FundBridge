@@ -13,9 +13,11 @@ import { SignUpPanel } from './pages/auth/SignUpPanel';
 import VerifyEmailPage from './pages/auth/VerifyEmailPage';
 import AppHomePage from './pages/app/AppHomePage';
 import LandingPage from './pages/landing/LandingPage';
+import AboutPage from './pages/legal/AboutPage';
 import PrivacyPage from './pages/legal/PrivacyPage';
 import TermsPage from './pages/legal/TermsPage';
 import { devRoutes } from './pages/dev/devRoutes';
+import NotFoundPage from './pages/NotFoundPage';
 
 function HomePage() {
   const { data, isLoading, isError } = useHealth();
@@ -53,6 +55,8 @@ export default function App() {
         <Route path="/" element={<LandingPage />} />
         <Route path="/terms" element={<TermsPage />} />
         <Route path="/privacy" element={<PrivacyPage />} />
+        <Route path="/about" element={<AboutPage />} />
+        <Route path="*" element={<NotFoundPage />} />
       </Route>
       <Route element={<AuthLayout panel={<SignUpPanel />} />}>
         <Route path="/register" element={<RegisterPage />} />
