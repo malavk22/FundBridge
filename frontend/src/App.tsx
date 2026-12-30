@@ -1,5 +1,6 @@
 import { Route, Routes } from 'react-router-dom';
 import { useHealth } from './api/health';
+import { RequireAuth } from './auth/RequireAuth';
 import { AuthLayout } from './layouts/AuthLayout';
 import { PublicLayout } from './layouts/PublicLayout';
 import ForgotPasswordPage from './pages/auth/ForgotPasswordPage';
@@ -10,6 +11,7 @@ import ResetPasswordPage from './pages/auth/ResetPasswordPage';
 import { SecurityPanel } from './pages/auth/SecurityPanel';
 import { SignUpPanel } from './pages/auth/SignUpPanel';
 import VerifyEmailPage from './pages/auth/VerifyEmailPage';
+import AppHomePage from './pages/app/AppHomePage';
 import LandingPage from './pages/landing/LandingPage';
 import PrivacyPage from './pages/legal/PrivacyPage';
 import TermsPage from './pages/legal/TermsPage';
@@ -62,6 +64,9 @@ export default function App() {
         <Route path="/verify-email" element={<VerifyEmailPage />} />
         <Route path="/forgot-password" element={<ForgotPasswordPage />} />
         <Route path="/reset-password" element={<ResetPasswordPage />} />
+      </Route>
+      <Route element={<RequireAuth />}>
+        <Route path="/app" element={<AppHomePage />} />
       </Route>
       <Route path="/status" element={<HomePage />} />
       {import.meta.env.DEV && devRoutes}

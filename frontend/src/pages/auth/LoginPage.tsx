@@ -7,17 +7,19 @@ import { Field } from '../../components/ui/Field';
 import { FormError } from '../../components/ui/FormError';
 import { Input } from '../../components/ui/Input';
 import { PasswordInput } from '../../components/ui/PasswordInput';
-import { ApiError, postJson } from '../../lib/api';
+import { useAuth } from '../../auth/AuthContext';
+import { ApiError } from '../../lib/api';
 import { AuthHeading } from './AuthHeading';
 import { loginSchema, type LoginForm } from './authSchemas';
 import { TotpStep } from './TotpStep';
 
-type LoginResult = { needsTotp: true; tempToken: string } | { accessToken: string };
-
 export default function LoginPage() {
   const navigate = useNavigate();
-  // Set by the verify-email and reset-password pages, to say what just happened
-  const notice = (useLocation().state as { notice?: string } | null)?.notice;
+  const { login } = useAuth();
+  // notice: set by the verify-email and reset-password pages, to say what just happened.
+  // from: set by RequireAuth, the page the person wanted before being sent here.
+  const state = useLocation().state as { notice?: string; from?: string } | null;
+  const notice = state?.notice;
   const [tempToken, setTempToken] = useState<string | null>(null);
   const [unverifiedEmail, setUnverifiedEmail] = useState<string | null>(null);
   const {
@@ -30,16 +32,15 @@ export default function LoginPage() {
     defaultValues: { email: '', password: '' },
   });
 
-  // The session is kept by the refresh cookie the server just set. The auth context (next part) picks it up.
   function goToApp() {
-    navigate('/app');
+    navigate(state?.from ?? '/app', { replace: true });
   }
 
   async function onSubmit(values: LoginForm) {
     setUnverifiedEmail(null);
     try {
-      const result = await postJson<LoginResult>('/auth/login', values);
-      if ('needsTotp' in result) setTempToken(result.tempToken);
+      const result = await login(values.email, values.password);
+      if (result.needsTotp) setTempToken(result.tempToken);
       else goToApp();
     } catch (error) {
       if (error instanceof ApiError && error.code === 'EMAIL_NOT_VERIFIED') {

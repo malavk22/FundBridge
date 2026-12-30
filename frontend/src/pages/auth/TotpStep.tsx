@@ -6,7 +6,8 @@ import { Field } from '../../components/ui/Field';
 import { FormError } from '../../components/ui/FormError';
 import { Input } from '../../components/ui/Input';
 import { sixDigits } from '../../lib/digits';
-import { ApiError, postJson } from '../../lib/api';
+import { useAuth } from '../../auth/AuthContext';
+import { ApiError } from '../../lib/api';
 import { backupCodeSchema, sixDigitCodeSchema, type CodeForm } from './authSchemas';
 
 type TotpStepProps = {
@@ -18,6 +19,7 @@ type TotpStepProps = {
 
 // Second step of login for accounts with two-factor on: the app code, or one backup code.
 export function TotpStep({ tempToken, onDone, onStartOver }: TotpStepProps) {
+  const { loginWithTotp } = useAuth();
   const [useBackup, setUseBackup] = useState(false);
   const {
     register,
@@ -37,10 +39,7 @@ export function TotpStep({ tempToken, onDone, onStartOver }: TotpStepProps) {
 
   async function onSubmit(values: CodeForm) {
     try {
-      const body = useBackup
-        ? { tempToken, backupCode: values.code }
-        : { tempToken, code: values.code };
-      await postJson('/auth/login/totp', body);
+      await loginWithTotp(tempToken, values.code, useBackup);
       onDone();
     } catch (error) {
       if (error instanceof ApiError && error.code === 'INVALID_TOKEN') {
