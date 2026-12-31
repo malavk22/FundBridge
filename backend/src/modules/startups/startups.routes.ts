@@ -3,6 +3,7 @@ import { generalLimit } from '../../middleware/rateLimit.js';
 import { requireAuth } from '../../middleware/requireAuth.js';
 import { requireOrgPermission } from '../../middleware/requireOrgPermission.js';
 import { validate } from '../../middleware/validate.js';
+import { listsRouter } from './lists.routes.js';
 import * as controller from './startups.controller.js';
 import * as schema from './startups.schema.js';
 
@@ -12,6 +13,7 @@ startupsRouter.use(requireAuth, generalLimit);
 
 // Any logged-in user may open a profile, but the answer only has the sections they may see
 startupsRouter.get('/:id', controller.get);
+startupsRouter.use('/:id', listsRouter);
 
 const editor = requireOrgPermission('EDITOR');
 startupsRouter.put(

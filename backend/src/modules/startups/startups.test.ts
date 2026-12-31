@@ -264,6 +264,47 @@ describe('PUT /startups/:id/product and /market', () => {
     expect(version.changes).toMatchObject({ tamPaise: { from: null, to: '9007199254740993' } });
   });
 
+  it('check that TAM >= SAM >= SOM, with a clear message', async () => {
+    const { org, editor } = await setup();
+    await put(org.id, 'basics', editor, basics());
+    const message = async (body: object) => {
+      const res = await put(org.id, 'market', editor, body);
+      expect(res.status).toBe(400);
+      expect(res.body.error.code).toBe('VALIDATION_ERROR');
+      return res.body.error.details[0] as { path: string[]; message: string };
+    };
+
+    expect(await message({ tamPaise: '100', samPaise: '200' })).toMatchObject({
+      path: ['samPaise'],
+      message: 'SAM (market you can serve) cannot be more than TAM (total market)',
+    });
+    expect(await message({ samPaise: '100', somPaise: '101' })).toMatchObject({
+      path: ['somPaise'],
+      message: 'SOM (market you can win) cannot be more than SAM (market you can serve)',
+    });
+    expect(await message({ tamPaise: '100', somPaise: '101' })).toMatchObject({
+      path: ['somPaise'],
+      message: 'SOM (market you can win) cannot be more than TAM (total market)',
+    });
+    expect(await prisma.profileVersion.count()).toBe(1); // only the basics were saved
+  });
+
+  it('accept equal sizes, sizes in order, and sizes that are left empty', async () => {
+    const { org, editor } = await setup();
+    await put(org.id, 'basics', editor, basics());
+
+    for (const body of [
+      { tamPaise: '500', samPaise: '500', somPaise: '500' },
+      { tamPaise: '9007199254740993', samPaise: '9007199254740992', somPaise: '1' },
+      { tamPaise: '100' },
+      { samPaise: '100', somPaise: '100' },
+      { somPaise: '5' },
+      {},
+    ]) {
+      expect((await put(org.id, 'market', editor, body)).status, JSON.stringify(body)).toBe(200);
+    }
+  });
+
   it('refuse money that is not a string of digits', async () => {
     const { org, editor } = await setup();
     await put(org.id, 'basics', editor, basics());

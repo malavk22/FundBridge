@@ -17,7 +17,7 @@ function pick(profile: StartupProfile, fields: string[]) {
   return Object.fromEntries(fields.map((field) => [field, source[field]]));
 }
 
-async function getStartupOrg(orgId: string) {
+export async function getStartupOrg(orgId: string) {
   const org = await getPublicOrg(orgId);
   if (org.kind !== 'STARTUP') throw new AppError(404, 'NOT_FOUND', 'Startup not found');
   return org;

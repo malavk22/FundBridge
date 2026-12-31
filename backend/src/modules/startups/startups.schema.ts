@@ -70,13 +70,40 @@ export const productSchema = z.strictObject({
   trl: whole(1, 9),
 });
 
-export const marketSchema = z.strictObject({
-  tamPaise: paise,
-  samPaise: paise,
-  somPaise: paise,
-  marketSources: text(5000),
-  competitors: text(5000),
-});
+// TAM (total market) >= SAM (part you can serve) >= SOM (part you can win). Empty sizes are not compared.
+export const marketSchema = z
+  .strictObject({
+    tamPaise: paise,
+    samPaise: paise,
+    somPaise: paise,
+    marketSources: text(5000),
+    competitors: text(5000),
+  })
+  .superRefine((market, ctx) => {
+    const { tamPaise: tam, samPaise: sam, somPaise: som } = market;
+    if (sam !== null && tam !== null && sam > tam) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['samPaise'],
+        message: 'SAM (market you can serve) cannot be more than TAM (total market)',
+      });
+    }
+    if (som !== null && sam !== null && som > sam) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['somPaise'],
+        message: 'SOM (market you can win) cannot be more than SAM (market you can serve)',
+      });
+    }
+    // Only when SAM is empty: with SAM filled, the two checks above already cover it
+    if (som !== null && sam === null && tam !== null && som > tam) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['somPaise'],
+        message: 'SOM (market you can win) cannot be more than TAM (total market)',
+      });
+    }
+  });
 
 // Financial details stay hidden until a connection is accepted (hard rule in CLAUDE.md),
 // so financials cannot be made more open than CONNECTIONS_ONLY.

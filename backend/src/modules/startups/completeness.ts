@@ -66,6 +66,13 @@ export function startupCompleteness(profile: StartupProfile, counts: RowCounts) 
   return Math.round(total * 100) / 100;
 }
 
+// After a row was added or removed in another table: work the percentage out again and store it
+export async function refreshCompleteness(tx: Prisma.TransactionClient, profile: StartupProfile) {
+  const pct = startupCompleteness(profile, await loadRowCounts(tx, profile.id));
+  if (pct === Number(profile.completenessPct)) return;
+  await tx.startupProfile.update({ where: { id: profile.id }, data: { completenessPct: pct } });
+}
+
 export async function loadRowCounts(
   tx: Prisma.TransactionClient,
   startupId: string,
