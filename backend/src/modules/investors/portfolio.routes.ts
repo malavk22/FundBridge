@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { requireOrgPermission } from '../../middleware/requireOrgPermission.js';
+import { INVESTOR_ROLES, requireRole } from '../../middleware/requireRole.js';
 import { validate } from '../../middleware/validate.js';
 import { childResources } from './portfolio.config.js';
 import * as controller from './portfolio.controller.js';
@@ -7,7 +8,7 @@ import * as controller from './portfolio.controller.js';
 // Mounted at /:id inside investors.routes.ts, after the login check and the rate limit
 export const portfolioRouter = Router({ mergeParams: true });
 
-const editor = requireOrgPermission('EDITOR');
+const editor = [requireRole(INVESTOR_ROLES), requireOrgPermission('EDITOR')];
 const notEmpty = (body: object) => Object.keys(body).length > 0;
 
 // Any logged-in user may read (the service hides private rows). Changing needs EDITOR.

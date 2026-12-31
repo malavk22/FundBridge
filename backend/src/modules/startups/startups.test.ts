@@ -1,6 +1,14 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { prisma } from '../../lib/prisma.js';
-import { addMember, api, bearer, createOrg, loginAs, resetDatabase } from '../../test/helpers.js';
+import {
+  addMember,
+  api,
+  bearer,
+  createOrg,
+  createUser,
+  loginAs,
+  resetDatabase,
+} from '../../test/helpers.js';
 
 let sectorId: string;
 let subSectorId: string;
@@ -126,13 +134,20 @@ describe('PUT /startups/:id/basics', () => {
     expect((await put(org.id, 'basics', owner, basics())).status).toBe(200);
   });
 
-  it('is 404 for an investor organisation even for its own owner', async () => {
+  it('is 404 for an investor organisation, and 403 for its own investor-side owner', async () => {
     const { org, owner: ownerUser } = await createOrg('INVESTOR');
-    const auth = await token(ownerUser.email);
 
-    const res = await put(org.id, 'basics', auth, basics());
+    // wrong side: the role check stops them first
+    const investorSide = await token(ownerUser.email);
+    expect((await put(org.id, 'basics', investorSide, basics())).status).toBe(403);
 
-    expect(res.status).toBe(404);
+    // a founder-side user with OWNER permission passes the role and permission checks, then the service says 404
+    const { user } = await createUser({ role: 'FOUNDER_OWNER' });
+    await prisma.orgMember.create({
+      data: { orgId: org.id, userId: user.id, permission: 'OWNER' },
+    });
+    const founderSide = await token(user.email);
+    expect((await put(org.id, 'basics', founderSide, basics())).status).toBe(404);
   });
 
   it('creates the profile, a version row, an audit event and the completeness', async () => {

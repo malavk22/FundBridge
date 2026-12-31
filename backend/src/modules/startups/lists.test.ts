@@ -350,6 +350,65 @@ describe('metrics', () => {
   });
 });
 
+describe('metrics privacy', () => {
+  const money = ['mrrPaise', 'revenuePaise', 'cacPaise', 'ltvPaise', 'burnPaise', 'cashPaise'];
+  const plain = ['customers', 'activeUsers', 'churnPct', 'grossMarginPct'];
+  const row = {
+    month: '2026-03',
+    mrrPaise: '32000000',
+    revenuePaise: '96000000',
+    cacPaise: '150000',
+    ltvPaise: '900000',
+    burnPaise: '12000000',
+    cashPaise: '480000000',
+    customers: 40,
+    activeUsers: 300,
+    churnPct: 2.5,
+    grossMarginPct: 71,
+  };
+  const everythingPublic = {
+    privacyBasics: 'PUBLIC',
+    privacyTeam: 'PUBLIC',
+    privacyTraction: 'PUBLIC',
+    privacyFinancials: 'CONNECTIONS_ONLY',
+  };
+
+  it('keeps every money field for connections, even when the traction section is public', async () => {
+    const { org, owner, editor, viewer, stranger } = await setupStartup();
+    await putSection(org.id, 'basics', editor, basics);
+    await call('post', org.id, 'metrics', editor, row);
+    await putSection(org.id, 'privacy', owner, everythingPublic);
+
+    const seen = (await call('get', org.id, 'metrics', stranger)).body.data;
+    expect(seen).toHaveLength(1);
+    for (const field of plain) expect(seen[0][field], field).toBe(row[field as keyof typeof row]);
+    expect(seen[0].month).toBe('2026-03-01');
+    for (const field of money) expect(seen[0], field).not.toHaveProperty(field);
+    expect(Object.keys(seen[0]).filter((key) => key.endsWith('Paise'))).toEqual([]);
+
+    // the own team, viewers included, still sees everything
+    for (const auth of [editor, viewer]) {
+      const own = (await call('get', org.id, 'metrics', auth)).body.data[0];
+      for (const field of money) expect(own[field], field).toBe(row[field as keyof typeof row]);
+    }
+  });
+
+  it('follows the traction setting for the other figures', async () => {
+    const { org, owner, editor, stranger } = await setupStartup();
+    await putSection(org.id, 'basics', editor, basics);
+    await call('post', org.id, 'metrics', editor, row);
+
+    // traction is not public: locked as a whole
+    await putSection(org.id, 'privacy', owner, {
+      ...everythingPublic,
+      privacyTraction: 'CONNECTIONS_ONLY',
+    });
+    const locked = await call('get', org.id, 'metrics', stranger);
+    expect(locked.status).toBe(403);
+    expect(locked.body.error.code).toBe('SECTION_LOCKED');
+  });
+});
+
 describe('financials', () => {
   it('give the financials 10 points with the first statement', async () => {
     const { org, editor } = await setupStartup();

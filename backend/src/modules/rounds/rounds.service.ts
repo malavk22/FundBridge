@@ -1,5 +1,6 @@
 import type { FundingRound, FundUsage, Prisma } from '@prisma/client';
 import { AppError } from '../../lib/errors.js';
+import { lockRound } from '../../lib/lock.js';
 import { prisma } from '../../lib/prisma.js';
 import { assertOrgPermission } from '../../middleware/requireOrgPermission.js';
 import type { AuthUser } from '../../types/express.js';
@@ -15,12 +16,12 @@ export const DISCLAIMER =
   'FundBridge is a discovery and collaboration platform only. It does not handle money, issue securities or give investment advice. Any investment happens privately between the parties.';
 
 export const roundInclude = {
-  startup: { select: { orgId: true } },
+  startup: { select: { orgId: true, org: { select: { deletedAt: true } } } },
   fundUsages: { select: { category: true, pct: true } },
 } satisfies Prisma.FundingRoundInclude;
 
 export type RoundRow = FundingRound & {
-  startup: { orgId: string };
+  startup: { orgId: string; org: { deletedAt: Date | null } };
   fundUsages: Pick<FundUsage, 'category' | 'pct'>[];
 };
 
@@ -49,18 +50,21 @@ export function shapeRound(round: RoundRow) {
   };
 }
 
-// A draft is private to the own team: for everyone else it does not exist
+// A round of a deleted org does not exist. A draft is private to the own team: for everyone else it does not exist.
 export async function loadRound(db: Prisma.TransactionClient, user: AuthUser, id: string) {
   const round = await db.fundingRound.findUnique({ where: { id }, include: roundInclude });
-  if (!round || (round.status === 'DRAFT' && user.orgId !== round.startup.orgId)) {
+  const hidden = round?.status === 'DRAFT' && user.orgId !== round.startup.orgId;
+  if (!round || round.startup.org.deletedAt || hidden) {
     throw new AppError(404, 'NOT_FOUND', 'Round not found');
   }
   return round;
 }
 
 // The round must be in the user's own org, and the user must be allowed to edit
-export async function loadRoundForEdit(db: Prisma.TransactionClient, user: AuthUser, id: string) {
-  const round = await loadRound(db, user, id);
+// The round is locked until the transaction ends, so two edits, or an edit and an open or close, run one after the other
+export async function loadRoundForEdit(tx: Prisma.TransactionClient, user: AuthUser, id: string) {
+  await lockRound(tx, id);
+  const round = await loadRound(tx, user, id);
   assertOrgPermission(user, round.startup.orgId, 'EDITOR');
   return round;
 }

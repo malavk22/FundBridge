@@ -393,7 +393,7 @@ describe('open and close', () => {
     const asViewer = await call('post', `/${id}/open`, viewer);
     expect(asViewer.body.error.code).toBe('INSUFFICIENT_PERMISSION');
     expect((await call('post', `/${id}/open`, stranger)).status).toBe(404); // a draft is invisible
-    expect((await call('post', `/${id}/open`, investor)).status).toBe(404);
+    expect((await call('post', `/${id}/open`, investor)).status).toBe(403); // wrong side: the role check comes first
     expect((await call('post', `/${id}/open`)).status).toBe(401);
 
     await call('post', `/${id}/open`, editor);
@@ -473,5 +473,54 @@ describe('GET /startups/:id/rounds', () => {
     expect((await list(investorOrg.org.id, editor)).status).toBe(404);
     expect((await list('not-a-uuid', investor)).status).toBe(404);
     expect((await list(org.id, editor)).body.data).toEqual([]);
+  });
+});
+
+describe('fund usage decimals and deleted orgs', () => {
+  it('allows at most 2 decimal places in a percentage', async () => {
+    const { editor } = await setup();
+    const { id } = await create(editor);
+    const send = (items: object[]) => call('put', `/${id}/fund-usage`, editor, { items });
+
+    const res = await send([
+      { category: 'PRODUCT', pct: 50.005 },
+      { category: 'HIRING', pct: 49.995 },
+    ]);
+    expect(res.status).toBe(400);
+    expect(res.body.error.details[0].message).toBe('Use at most 2 decimal places');
+    expect(
+      (
+        await send([
+          { category: 'PRODUCT', pct: 99.999 },
+          { category: 'HIRING', pct: 0.01 },
+        ])
+      ).status,
+    ).toBe(400);
+    expect(await prisma.fundUsage.count()).toBe(0);
+
+    const ok = await send([
+      { category: 'PRODUCT', pct: 50.05 },
+      { category: 'HIRING', pct: 49.95 },
+    ]);
+    expect(ok.status).toBe(200);
+  });
+
+  it('answers 404 for a round whose org was deleted, like the list route', async () => {
+    const { org, editor, stranger, investor } = await setup();
+    const id = await readyRound(editor);
+    await call('post', `/${id}/open`, editor);
+    const list = (auth: string) =>
+      api().get(`/api/v1/startups/${org.id}/rounds`).set('Authorization', auth);
+    expect((await call('get', `/${id}`, stranger)).status).toBe(200);
+
+    await prisma.organisation.update({ where: { id: org.id }, data: { deletedAt: new Date() } });
+
+    for (const auth of [stranger, investor, editor]) {
+      expect((await call('get', `/${id}`, auth)).status).toBe(404);
+      expect((await list(auth)).status).toBe(404);
+    }
+    expect((await call('patch', `/${id}`, editor, { milestones: 'x' })).status).toBe(404);
+    expect((await call('post', `/${id}/close`, editor)).status).toBe(404);
+    expect((await call('put', `/${id}/fund-usage`, editor, usage)).status).toBe(404);
   });
 });

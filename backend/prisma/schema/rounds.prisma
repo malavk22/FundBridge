@@ -44,6 +44,7 @@ model FundUsage {
 
   round FundingRound @relation(fields: [roundId], references: [id], onDelete: Cascade)
 
+  @@unique([roundId, category])
   @@index([roundId])
   @@map("fund_usage")
 }

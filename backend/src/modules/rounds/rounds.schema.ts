@@ -45,7 +45,13 @@ export const fundUsageSchema = z
       .array(
         z.strictObject({
           category: z.enum(fundUsageCategories),
-          pct: z.number().min(0.01).max(100),
+          pct: z
+            .number()
+            .min(0.01)
+            .max(100)
+            .refine((pct) => Math.abs(pct * 100 - Math.round(pct * 100)) < 1e-6, {
+              message: 'Use at most 2 decimal places',
+            }),
         }),
       )
       .min(1)

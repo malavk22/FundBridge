@@ -1,5 +1,6 @@
 import { Prisma } from '@prisma/client';
 import { AppError } from '../../lib/errors.js';
+import { lockStartup } from '../../lib/lock.js';
 import { prisma } from '../../lib/prisma.js';
 import type { AuthUser } from '../../types/express.js';
 import { recordAudit } from '../audit/audit.service.js';
@@ -7,7 +8,7 @@ import type { RequestContext } from '../auth/auth.types.js';
 import { refreshCompleteness } from './completeness.js';
 import { checkFounderEquity } from './equity.js';
 import { tableOf, type ListResource, type ListRow } from './lists.config.js';
-import { lockedSections } from './privacy.js';
+import { canSee, lockedSections } from './privacy.js';
 import { getStartupOrg } from './startups.service.js';
 import { diffFields } from './versions.js';
 
@@ -42,7 +43,14 @@ export async function listItems(user: AuthUser, orgId: string, resource: ListRes
     where: { startupId: profile.id },
     orderBy: resource.orderBy,
   });
-  return rows.map(plainRow);
+  // Money in the monthly figures (every field ending in "Paise") is financial information: it needs
+  // a connection whatever the traction setting says. The other figures follow the traction setting.
+  const hideMoney = resource.path === 'metrics' && !canSee('CONNECTIONS_ONLY', viewer);
+  return rows.map((row) => (hideMoney ? withoutMoney(plainRow(row)) : plainRow(row)));
+}
+
+function withoutMoney(row: Record<string, unknown>) {
+  return Object.fromEntries(Object.entries(row).filter(([key]) => !key.endsWith('Paise')));
 }
 
 // Every field set to null, to record what a deleted row held
@@ -60,6 +68,8 @@ async function applyChange(
   const profile = await tx.startupProfile.findUnique({ where: { orgId } });
   if (!profile) throw new AppError(409, 'PROFILE_NOT_STARTED', 'Fill in the basics first');
   const table = tableOf(tx, resource);
+  // The equity rule reads the other founders and then writes: one request at a time per startup
+  if (resource.path === 'founders') await lockStartup(tx, profile.id);
 
   // The row must belong to this startup, so an id from another startup is a plain 404
   let before: ListRow | null = null;
