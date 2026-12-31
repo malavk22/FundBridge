@@ -2,7 +2,7 @@ import type { Request, Response } from 'express';
 import { currentUser } from '../../lib/currentUser.js';
 import { uuidParam } from '../../lib/params.js';
 import { contextFrom } from '../auth/auth.types.js';
-import { createRound, getRound, updateRound } from './rounds.service.js';
+import { createRound, getRound, listRounds, updateRound } from './rounds.service.js';
 import { closeRound, openRound } from './rounds.status.js';
 import { replaceFundUsage } from './rounds.usage.js';
 
@@ -12,6 +12,10 @@ import { replaceFundUsage } from './rounds.usage.js';
 export async function create(req: Request, res: Response) {
   const data = await createRound(currentUser(req), req.body, contextFrom(req));
   res.status(201).json({ data });
+}
+
+export async function listForStartup(req: Request, res: Response) {
+  res.json({ data: await listRounds(currentUser(req), uuidParam(req.params.id)) });
 }
 
 export async function get(req: Request, res: Response) {

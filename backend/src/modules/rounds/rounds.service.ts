@@ -6,6 +6,7 @@ import type { AuthUser } from '../../types/express.js';
 import { recordAudit } from '../audit/audit.service.js';
 import type { RequestContext } from '../auth/auth.types.js';
 import { refreshCompleteness } from '../startups/completeness.js';
+import { getStartupOrg } from '../startups/startups.service.js';
 import { diffFields } from '../startups/versions.js';
 import { fundUsageCategories, type RoundInput } from './rounds.schema.js';
 
@@ -66,6 +67,20 @@ export async function loadRoundForEdit(db: Prisma.TransactionClient, user: AuthU
 
 export async function getRound(user: AuthUser, id: string) {
   return shapeRound(await loadRound(prisma, user, id));
+}
+
+// The rounds of one startup, newest first. The own team also gets its drafts.
+export async function listRounds(user: AuthUser, orgId: string) {
+  await getStartupOrg(orgId);
+  const profile = await prisma.startupProfile.findUnique({ where: { orgId } });
+  if (!profile) return [];
+
+  const rounds = await prisma.fundingRound.findMany({
+    where: { startupId: profile.id, ...(user.orgId === orgId ? {} : { status: { not: 'DRAFT' } }) },
+    include: roundInclude,
+    orderBy: { createdAt: 'desc' },
+  });
+  return rounds.map(shapeRound);
 }
 
 function badAmounts() {

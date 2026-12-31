@@ -418,3 +418,60 @@ describe('open and close', () => {
     expect((error as Prisma.PrismaClientKnownRequestError).code).toBe('P2002');
   });
 });
+
+describe('GET /startups/:id/rounds', () => {
+  const list = (orgId: string, auth?: string) => {
+    const request = api().get(`/api/v1/startups/${orgId}/rounds`);
+    return auth ? request.set('Authorization', auth) : request;
+  };
+
+  it('gives the own team every round including drafts, newest first', async () => {
+    const { org, editor, viewer } = await setup();
+    const draft = (await create(editor)).id;
+    const open = await readyRound(editor);
+    await call('post', `/${open}/open`, editor);
+    const closed = await readyRound(editor);
+    // the open round must be closed before another can be opened
+    await call('post', `/${open}/close`, editor);
+    await call('post', `/${closed}/open`, editor);
+    await call('post', `/${closed}/close`, editor);
+
+    for (const auth of [editor, viewer]) {
+      const res = await list(org.id, auth);
+      expect(res.status).toBe(200);
+      expect(res.body.data.map((r: { id: string }) => r.id)).toEqual([closed, open, draft]);
+      expect(res.body.data[0]).toMatchObject({ status: 'CLOSED', orgId: org.id });
+      expect(res.body.data[0].disclaimer).toContain('does not handle money');
+    }
+  });
+
+  it('gives everyone else only the open and closed rounds', async () => {
+    const { org, editor, stranger, investor } = await setup();
+    const draft = (await create(editor)).id;
+    const open = await readyRound(editor);
+    await call('post', `/${open}/open`, editor);
+    const closed = await readyRound(editor);
+    await call('post', `/${open}/close`, editor);
+    await call('post', `/${closed}/open`, editor);
+
+    for (const auth of [stranger, investor]) {
+      const res = await list(org.id, auth);
+      expect(res.status).toBe(200);
+      const ids = res.body.data.map((r: { id: string }) => r.id);
+      expect(ids).toEqual([closed, open]);
+      expect(ids).not.toContain(draft);
+    }
+  });
+
+  it('needs a login, is empty before the profile is saved, and only works for a startup org', async () => {
+    const { org, editor, investor } = await setup();
+    const fresh = await setupStartup(); // no basics saved
+    const investorOrg = await createOrg('INVESTOR');
+
+    expect((await list(org.id)).status).toBe(401);
+    expect((await list(fresh.org.id, fresh.editor)).body.data).toEqual([]);
+    expect((await list(investorOrg.org.id, editor)).status).toBe(404);
+    expect((await list('not-a-uuid', investor)).status).toBe(404);
+    expect((await list(org.id, editor)).body.data).toEqual([]);
+  });
+});
