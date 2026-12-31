@@ -23,7 +23,6 @@ enum UserStatus {
 
 enum OtpPurpose {
   EMAIL_VERIFY
-  PHONE_VERIFY
   LOGIN
 
   @@map("otp_purpose")

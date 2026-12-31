@@ -9,7 +9,6 @@ model User {
   avatarKey        String?    @map("avatar_key")
   role             UserRole
   emailVerifiedAt  DateTime?  @map("email_verified_at")
-  phoneVerifiedAt  DateTime?  @map("phone_verified_at")
   totpEnabled      Boolean    @default(false) @map("totp_enabled")
   totpSecretEnc    String?    @map("totp_secret_enc")
   status           UserStatus @default(ACTIVE)
