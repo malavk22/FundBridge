@@ -12,6 +12,7 @@ import { meRouter } from './modules/me/me.routes.js';
 import { invitesRouter, orgsRouter } from './modules/orgs/orgs.routes.js';
 import { startupsRouter } from './modules/startups/startups.routes.js';
 import { investorsRouter } from './modules/investors/investors.routes.js';
+import { roundsRouter } from './modules/rounds/rounds.routes.js';
 
 export function createApp() {
   const app = express();
@@ -30,6 +31,7 @@ export function createApp() {
   app.use('/api/v1/invites', invitesRouter);
   app.use('/api/v1/startups', startupsRouter);
   app.use('/api/v1/investors', investorsRouter);
+  app.use('/api/v1/rounds', roundsRouter);
 
   app.use(notFound);
   app.use(errorHandler);
