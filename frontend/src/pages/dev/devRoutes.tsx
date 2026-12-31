@@ -4,6 +4,7 @@ import { AuthLayout } from '../../layouts/AuthLayout';
 import { PublicLayout } from '../../layouts/PublicLayout';
 import { founderNav } from '../../layouts/navigation';
 import ComponentsPage from './ComponentsPage';
+import StatusPage from './StatusPage';
 
 function Placeholder({ title }: { title: string }) {
   return (
@@ -22,6 +23,7 @@ const strip = [
 // Development only: these routes let us look at each layout before the real pages exist.
 export const devRoutes = (
   <>
+    <Route path="/status" element={<StatusPage />} />
     <Route path="/dev/components" element={<ComponentsPage />} />
     <Route element={<PublicLayout />}>
       <Route path="/dev/layout-public" element={<Placeholder title="Public layout" />} />

@@ -2,12 +2,13 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
+import { resendVerificationCode, verifyEmail } from '../../api/auth';
 import { Button } from '../../components/ui/Button';
 import { Field } from '../../components/ui/Field';
 import { FormError } from '../../components/ui/FormError';
 import { Input } from '../../components/ui/Input';
 import { sixDigits } from '../../lib/digits';
-import { ApiError, postJson } from '../../lib/api';
+import { ApiError } from '../../lib/api';
 import { AuthHeading } from './AuthHeading';
 import { sixDigitCodeSchema, type CodeForm } from './authSchemas';
 
@@ -36,10 +37,11 @@ export default function VerifyEmailPage() {
   } = useForm<CodeForm>({ resolver: zodResolver(sixDigitCodeSchema), defaultValues: { code: '' } });
 
   if (!email) return <Navigate to="/login" replace />;
+  const address = email; // a const keeps the type "string" inside the functions below
 
   async function onSubmit(values: CodeForm) {
     try {
-      await postJson('/auth/verify-email', { email, code: values.code });
+      await verifyEmail(address, values.code);
       navigate('/login', { state: { notice: 'Email verified. You can log in now.' } });
     } catch (error) {
       if (error instanceof ApiError && error.code === 'INVALID_CODE') {
@@ -57,7 +59,7 @@ export default function VerifyEmailPage() {
   async function resend() {
     setResendMessage('');
     try {
-      await postJson('/auth/resend-otp', { email });
+      await resendVerificationCode(address);
       setResendMessage('A new code is on its way.');
       setSecondsLeft(RESEND_WAIT_SECONDS);
     } catch (error) {

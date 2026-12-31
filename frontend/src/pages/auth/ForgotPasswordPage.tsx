@@ -6,7 +6,8 @@ import { Button } from '../../components/ui/Button';
 import { Field } from '../../components/ui/Field';
 import { FormError } from '../../components/ui/FormError';
 import { Input } from '../../components/ui/Input';
-import { ApiError, postJson } from '../../lib/api';
+import { requestPasswordReset } from '../../api/auth';
+import { ApiError } from '../../lib/api';
 import { AuthHeading } from './AuthHeading';
 import { forgotPasswordSchema, type ForgotPasswordForm } from './authSchemas';
 
@@ -24,7 +25,7 @@ export default function ForgotPasswordPage() {
 
   async function onSubmit(values: ForgotPasswordForm) {
     try {
-      await postJson('/auth/forgot-password', values);
+      await requestPasswordReset(values.email);
       setSentTo(values.email);
     } catch (error) {
       setError('root', {

@@ -1,0 +1,31 @@
+import { useHealth } from '../../api/health';
+
+// Development only (route /status): shows which backend services are up.
+export default function StatusPage() {
+  const { data, isLoading, isError } = useHealth();
+
+  return (
+    <main className="mx-auto max-w-xl p-8">
+      <h1 className="text-title text-ink">FundBridge</h1>
+      <p className="mt-2">Verified platform for fundraisers and investors.</p>
+
+      <section className="mt-6 rounded-2xl border border-line bg-white p-6">
+        <h2 className="text-base font-semibold text-ink">API status</h2>
+        {isLoading && <p className="mt-2">Checking...</p>}
+        {isError && <p className="mt-2 text-danger">Error: cannot reach the API.</p>}
+        {data && (
+          <ul className="mt-2">
+            {Object.entries(data.data.services).map(([name, status]) => (
+              <li key={name}>
+                {name}:{' '}
+                <strong className={status === 'up' ? 'text-green-ink' : 'text-danger'}>
+                  {status}
+                </strong>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+    </main>
+  );
+}

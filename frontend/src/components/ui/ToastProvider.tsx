@@ -48,7 +48,7 @@ function ToastItem({ toast, onClose }: { toast: ShownToast; onClose: () => void 
   return (
     <div
       className={`flex items-center gap-2.5 rounded-[10px] px-3.5 py-3 text-sm ${
-        isError ? 'border border-danger-line bg-white text-danger' : 'bg-ink text-white'
+        isError ? 'border border-danger-line bg-danger-wash text-danger' : 'bg-ink text-white'
       }`}
     >
       <span aria-hidden="true" className={isError ? '' : 'text-green-on-dark'}>

@@ -218,3 +218,13 @@ describe('every /app page needs a login', () => {
     expect(screen.queryByText(/never handles money/i)).toBeNull(); // no public footer
   });
 });
+
+describe('app header', () => {
+  it('has no notifications button until notifications exist', async () => {
+    logInAs('FOUNDER_OWNER', null);
+    renderAt('/app');
+
+    await screen.findByRole('heading', { name: 'Hello, Aarav Patel' });
+    expect(screen.queryByRole('button', { name: /notifications/i })).toBeNull();
+  });
+});

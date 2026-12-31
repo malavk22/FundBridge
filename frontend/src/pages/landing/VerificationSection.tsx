@@ -5,15 +5,15 @@ import { SectionHeading } from './SectionHeading';
 const levels = [
   {
     level: 'L1',
-    title: 'Email and phone',
-    text: 'Confirmed by code on sign-up.',
+    title: 'Identity check',
+    text: 'LinkedIn profile and photo ID, reviewed by an officer.',
     who: 'Everyone',
     percent: 25,
   },
   {
     level: 'L2',
     title: 'Company check',
-    text: 'CIN format and officer review against company documents.',
+    text: 'Company number format checks, certificate upload and officer review.',
     who: 'Startups',
     percent: 50,
   },
@@ -27,7 +27,7 @@ const levels = [
   {
     level: 'L4',
     title: 'CA-certified revenue',
-    text: 'A chartered accountant signs off the revenue numbers.',
+    text: 'Audited statements or a CA certificate, reviewed by an officer.',
     who: 'Startups',
     percent: 100,
   },

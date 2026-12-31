@@ -1,5 +1,4 @@
 import { Route, Routes } from 'react-router-dom';
-import { useHealth } from './api/health';
 import { RedirectIfLoggedIn } from './auth/RedirectIfLoggedIn';
 import { RequireAuth } from './auth/RequireAuth';
 import { AuthLayout } from './layouts/AuthLayout';
@@ -21,35 +20,6 @@ import PrivacyPage from './pages/legal/PrivacyPage';
 import TermsPage from './pages/legal/TermsPage';
 import { devRoutes } from './pages/dev/devRoutes';
 import NotFoundPage from './pages/NotFoundPage';
-
-function HomePage() {
-  const { data, isLoading, isError } = useHealth();
-
-  return (
-    <main className="mx-auto max-w-xl p-8">
-      <h1 className="text-title text-ink">FundBridge</h1>
-      <p className="mt-2">Verified platform for fundraisers and investors.</p>
-
-      <section className="mt-6 rounded-2xl border border-line bg-white p-6">
-        <h2 className="text-base font-semibold text-ink">API status</h2>
-        {isLoading && <p className="mt-2">Checking...</p>}
-        {isError && <p className="mt-2 text-danger">Error: cannot reach the API.</p>}
-        {data && (
-          <ul className="mt-2">
-            {Object.entries(data.data.services).map(([name, status]) => (
-              <li key={name}>
-                {name}:{' '}
-                <strong className={status === 'up' ? 'text-green-ink' : 'text-danger'}>
-                  {status}
-                </strong>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
-    </main>
-  );
-}
 
 export default function App() {
   return (
@@ -84,7 +54,6 @@ export default function App() {
           <Route path="*" element={<NotFoundPage />} />
         </Route>
       </Route>
-      <Route path="/status" element={<HomePage />} />
       {import.meta.env.DEV && devRoutes}
     </Routes>
   );

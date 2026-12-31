@@ -40,7 +40,10 @@ const points = [
   },
   { title: 'Share folder by folder', text: 'Pick which investor sees what, and for how long.' },
   { title: 'Every view is logged', text: 'A hash-chained audit log that cannot be edited.' },
-  { title: 'Two-factor login', text: 'Authenticator app codes for every account.' },
+  {
+    title: 'Two-factor login',
+    text: 'Available for every account, and required for admins and verifiers.',
+  },
 ];
 
 export function DataRoomSection() {

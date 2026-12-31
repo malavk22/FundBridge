@@ -30,7 +30,7 @@ export function SignUpPanel() {
       <h2 className="mb-6 mt-3 text-[40px] font-normal leading-[1.1] tracking-[-0.04em] text-ink">
         Investors who fit your round, <CurveUnderline>verified.</CurveUnderline>
       </h2>
-      <div className="rounded-[14px] border border-line bg-white p-5">
+      <div className="rounded-xl border border-line bg-white p-5">
         <div className="flex justify-between font-mono text-label uppercase tracking-[0.08em] text-muted">
           <span>Your first matches</span>
           <span>Sample</span>

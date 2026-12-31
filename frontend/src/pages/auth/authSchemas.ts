@@ -4,7 +4,7 @@ import { MIN_PASSWORD_LENGTH } from '../../lib/passwordStrength';
 // Same rules as backend/src/modules/auth/auth.schema.ts. The server checks again.
 const email = z.string().trim().toLowerCase().pipe(z.email('Enter a valid email address'));
 
-const newPassword = z
+export const newPassword = z
   .string()
   .min(MIN_PASSWORD_LENGTH, `Use at least ${MIN_PASSWORD_LENGTH} characters`)
   .max(128, 'Password is too long');

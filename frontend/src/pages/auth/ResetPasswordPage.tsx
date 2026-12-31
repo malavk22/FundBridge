@@ -1,13 +1,14 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { resetPassword } from '../../api/auth';
 import { Button } from '../../components/ui/Button';
 import { Field } from '../../components/ui/Field';
 import { FormError } from '../../components/ui/FormError';
 import { PasswordInput } from '../../components/ui/PasswordInput';
 import { PasswordMeter } from '../../components/ui/PasswordMeter';
 import { useAuth } from '../../auth/AuthContext';
-import { ApiError, postJson } from '../../lib/api';
+import { ApiError } from '../../lib/api';
 import { AuthHeading } from './AuthHeading';
 import { resetPasswordSchema, type ResetPasswordForm } from './authSchemas';
 
@@ -28,7 +29,7 @@ export default function ResetPasswordPage() {
 
   async function onSubmit(values: ResetPasswordForm) {
     try {
-      await postJson('/auth/reset-password', { token, newPassword: values.newPassword });
+      await resetPassword(token ?? '', values.newPassword);
       // The server ended every session. Without this a logged-in tab would be sent straight back to /app.
       clearSession();
       navigate('/login', { state: { notice: 'Password changed. Log in with your new password.' } });

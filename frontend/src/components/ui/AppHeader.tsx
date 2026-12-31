@@ -11,10 +11,11 @@ type AppHeaderProps = {
   initials: string;
   // "Krishi Grid Labs · Founder"
   userLabel: string;
+  // Left out until notifications exist: without this prop there is no bell button
   hasUnread?: boolean;
 };
 
-export function AppHeader({ nav, initials, userLabel, hasUnread = false }: AppHeaderProps) {
+export function AppHeader({ nav, initials, userLabel, hasUnread }: AppHeaderProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   const menuButton = useRef<HTMLButtonElement>(null);
 
@@ -46,16 +47,18 @@ export function AppHeader({ nav, initials, userLabel, hasUnread = false }: AppHe
           ))}
         </nav>
         <div className="flex items-center gap-3.5">
-          <button
-            type="button"
-            aria-label={hasUnread ? 'Notifications, you have unread ones' : 'Notifications'}
-            className="relative inline-flex h-[34px] w-[34px] items-center justify-center rounded-md border border-field text-ink"
-          >
-            <Bell size={16} strokeWidth={1.75} aria-hidden="true" />
-            {hasUnread && (
-              <span className="absolute right-[7px] top-1.5 h-[7px] w-[7px] rounded-full bg-green" />
-            )}
-          </button>
+          {hasUnread !== undefined && (
+            <button
+              type="button"
+              aria-label={hasUnread ? 'Notifications, you have unread ones' : 'Notifications'}
+              className="relative inline-flex h-[34px] w-[34px] items-center justify-center rounded-md border border-field text-ink"
+            >
+              <Bell size={16} strokeWidth={1.75} aria-hidden="true" />
+              {hasUnread && (
+                <span className="absolute right-[7px] top-1.5 h-[7px] w-[7px] rounded-full bg-green" />
+              )}
+            </button>
+          )}
           <div className="hidden items-center gap-3.5 lg:flex">
             <Avatar initials={initials} size={32} />
             <span className="text-sm">{userLabel}</span>

@@ -1,4 +1,31 @@
-// Colours that are used outside the normal Tailwind tokens. Change them here only.
+// Every colour of the site. This is the only file with raw hex values. Change them here only.
+// Source: docs/12-design.md. tailwind.config.ts turns these into class names (bg-ink, text-body ...).
+
+export const palette = {
+  ink: '#111214',
+  body: '#4A4D55',
+  muted: '#6B6E76',
+  line: '#E5E6E8',
+  lineSoft: '#F1F2F4',
+  field: '#D9DBDF',
+  placeholder: '#73767D',
+  canvas: '#F5F5F6',
+  kanban: '#EDEEF0',
+  green: '#14A06A',
+  greenInk: '#0E7A4F',
+  greenTint: '#E4F4EC',
+  greenOnDark: '#4FD69A',
+  amberInk: '#8A5A00',
+  amberTint: '#FDF1D6',
+  danger: '#B42318',
+  // Not in tailwind.tokens.js: the pale red behind USER.BAN badges and error boxes in screen 20
+  dangerTint: '#FDECEA',
+  darkLine: '#2A2C31',
+  // Dots of the dotted background
+  dot: '#DADCE0',
+};
+
+// Colours that are used outside the normal Tailwind tokens.
 
 // Dashed border of locked cards and empty Kanban columns. Tailwind gets it as `line-dashed`.
 export const dashedBorder = '#C9CBD0';

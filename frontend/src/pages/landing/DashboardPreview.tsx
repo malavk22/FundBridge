@@ -64,7 +64,7 @@ const notes = [
 export function DashboardPreview() {
   return (
     <div className="mx-auto mt-11 max-w-[1100px] text-left">
-      <div className="hidden lg:flex" aria-hidden="false">
+      <div className="hidden lg:flex">
         {notes.map((note) => (
           <div key={note.label} className={`flex flex-col items-center text-center ${note.width}`}>
             <p className="font-mono text-label uppercase text-green-ink">{note.label}</p>
