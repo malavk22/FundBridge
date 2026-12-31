@@ -5,6 +5,7 @@ import type { AuthUser } from '../../types/express.js';
 import { recordAudit } from '../audit/audit.service.js';
 import type { RequestContext } from '../auth/auth.types.js';
 import { refreshCompleteness } from './completeness.js';
+import { checkFounderEquity } from './equity.js';
 import { tableOf, type ListResource, type ListRow } from './lists.config.js';
 import { lockedSections } from './privacy.js';
 import { getStartupOrg } from './startups.service.js';
@@ -65,6 +66,11 @@ async function applyChange(
   if (change.action !== 'CREATE') {
     before = await table.findFirst({ where: { id: change.id, startupId: profile.id } });
     if (!before) throw new AppError(404, 'NOT_FOUND', 'Not found');
+  }
+
+  if (resource.path === 'founders' && change.action !== 'DELETE') {
+    const ignoreId = change.action === 'UPDATE' ? change.id : null;
+    await checkFounderEquity(tx, profile.id, ignoreId, change.data.equityPct);
   }
 
   let row: ListRow;

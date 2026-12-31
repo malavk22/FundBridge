@@ -250,6 +250,43 @@ describe('founders', () => {
     await call('delete', org.id, `founders/${id}`, editor);
     expect(await pct()).toBe(20);
   });
+
+  it('cannot hold more than 100% equity together', async () => {
+    const { org, editor } = await setupStartup();
+    await putSection(org.id, 'basics', editor, basics);
+    const add = (name: string, equityPct: number) =>
+      call('post', org.id, 'founders', editor, { fullName: name, roleTitle: 'Founder', equityPct });
+
+    const first = await add('Aarav', 60);
+    expect(first.status).toBe(201);
+    const second = await add('Diya', 40.5);
+    expect(second.status).toBe(400);
+    expect(second.body.error.code).toBe('VALIDATION_ERROR');
+    expect(second.body.error.message).toBe(
+      'Founder equity cannot add up to more than 100% (the other founders already hold 60%)',
+    );
+    expect(second.body.error.details[0].path).toEqual(['equityPct']);
+
+    // exactly 100 is fine, and a row may be edited up to the room that is left
+    const diya = await add('Diya', 40);
+    expect(diya.status).toBe(201);
+    const tooMuch = await call('patch', org.id, `founders/${first.body.data.id}`, editor, {
+      equityPct: 61,
+    });
+    expect(tooMuch.status).toBe(400);
+    const sameValue = await call('patch', org.id, `founders/${first.body.data.id}`, editor, {
+      equityPct: 60,
+    });
+    expect(sameValue.status).toBe(200);
+    // an edit that does not touch equity is never blocked, and room frees up when a founder is removed
+    const rename = await call('patch', org.id, `founders/${diya.body.data.id}`, editor, {
+      roleTitle: 'COO',
+    });
+    expect(rename.status).toBe(200);
+    await call('delete', org.id, `founders/${diya.body.data.id}`, editor);
+    expect((await add('Kabir', 40)).status).toBe(201);
+    expect(await prisma.founder.count()).toBe(2);
+  });
 });
 
 describe('metrics', () => {
