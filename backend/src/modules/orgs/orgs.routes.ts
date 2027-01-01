@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { generalLimit, rateLimit } from '../../middleware/rateLimit.js';
+import { clientIp, generalLimit, rateLimit } from '../../middleware/rateLimit.js';
 import { requireAuth } from '../../middleware/requireAuth.js';
 import { requireOrgPermission } from '../../middleware/requireOrgPermission.js';
 import { validate } from '../../middleware/validate.js';
@@ -15,6 +15,14 @@ const inviteLimit = rateLimit({
   limit: 20,
   windowSeconds: 60 * 60,
   keys: (req) => [String(req.params.id)],
+});
+
+// The preview needs no login, so it is limited by IP: 30 per 5 minutes stops token guessing
+const previewLimit = rateLimit({
+  name: 'invite-preview',
+  limit: 30,
+  windowSeconds: 5 * 60,
+  keys: (req) => [clientIp(req)],
 });
 
 orgsRouter.use(requireAuth, generalLimit);
@@ -44,4 +52,5 @@ orgsRouter.patch(
 );
 orgsRouter.delete('/:id/members/:memberId', requireOrgPermission('OWNER'), controller.deleteMember);
 
+invitesRouter.get('/:token/preview', previewLimit, controller.previewInviteLink);
 invitesRouter.post('/:token/accept', requireAuth, generalLimit, controller.accept);

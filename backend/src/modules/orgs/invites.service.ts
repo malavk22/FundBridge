@@ -62,6 +62,24 @@ export async function createInvite(
   };
 }
 
+// For the invite page before login: only the organisation name and the role on offer.
+// The answer is the same 404 for an unknown, used, expired or deleted-organisation token.
+export async function previewInvite(token: string) {
+  const invite = await prisma.orgInvite.findUnique({
+    where: { tokenHash: sha256(token) },
+    select: {
+      permission: true,
+      acceptedAt: true,
+      expiresAt: true,
+      org: { select: { name: true, deletedAt: true } },
+    },
+  });
+  if (!invite || invite.acceptedAt || invite.expiresAt <= new Date() || invite.org.deletedAt) {
+    throw new AppError(404, 'NOT_FOUND', 'This invite is invalid or has expired');
+  }
+  return { orgName: invite.org.name, permission: invite.permission };
+}
+
 export async function acceptInvite(actor: AuthUser, token: string, ctx: RequestContext) {
   const invalid = () => new AppError(400, 'INVALID_TOKEN', 'This invite is invalid or has expired');
 

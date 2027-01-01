@@ -88,6 +88,58 @@ describe('POST /orgs/:id/invites', () => {
   });
 });
 
+describe('GET /invites/:token/preview', () => {
+  async function invited(permission = 'VIEWER') {
+    const { org, owner } = await createOrg();
+    await invite(org.id, owner.email, 'invitee@example.com', permission);
+    return { org, token: inviteTokenFromMail(lastMailTo('invitee@example.com'))! };
+  }
+  const preview = (token: string) => api().get(`/api/v1/invites/${token}/preview`);
+
+  it('needs no login and returns only the organisation name and the role on offer', async () => {
+    const { org, token } = await invited('EDITOR');
+    const res = await preview(token);
+    expect(res.status).toBe(200);
+    expect(res.body.data).toEqual({ orgName: org.name, permission: 'EDITOR' });
+  });
+
+  it('does not use up the invite: it can still be accepted afterwards', async () => {
+    const { token } = await invited();
+    await createUser({ role: 'FOUNDER_OWNER', email: 'invitee@example.com' });
+    await preview(token);
+    expect((await accept(token, 'invitee@example.com')).status).toBe(200);
+  });
+
+  it('is the same 404 for a made-up, used, expired or replaced token', async () => {
+    const { token } = await invited();
+    expect((await preview('x'.repeat(40))).status).toBe(404);
+
+    await createUser({ role: 'FOUNDER_OWNER', email: 'invitee@example.com' });
+    await accept(token, 'invitee@example.com');
+    const used = await preview(token);
+    expect(used.status).toBe(404);
+    expect(used.body.error.code).toBe('NOT_FOUND');
+
+    const other = await invited();
+    await prisma.orgInvite.updateMany({
+      where: { acceptedAt: null },
+      data: { expiresAt: new Date(Date.now() - 1000) },
+    });
+    expect((await preview(other.token)).status).toBe(404);
+  });
+
+  it('is 404 when the organisation was deleted', async () => {
+    const { org, token } = await invited();
+    await prisma.organisation.update({ where: { id: org.id }, data: { deletedAt: new Date() } });
+    expect((await preview(token)).status).toBe(404);
+  });
+
+  it('is limited to 30 requests per 5 minutes per address', async () => {
+    for (let i = 0; i < 30; i += 1) expect((await preview('y'.repeat(40))).status).toBe(404);
+    expect((await preview('y'.repeat(40))).status).toBe(429);
+  });
+});
+
 describe('POST /invites/:token/accept', () => {
   async function invited(kind: 'STARTUP' | 'INVESTOR' = 'STARTUP', permission = 'EDITOR') {
     const { org, owner } = await createOrg(kind);

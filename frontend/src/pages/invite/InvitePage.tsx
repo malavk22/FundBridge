@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { useAcceptInvite } from '../../api/orgs';
+import { useAcceptInvite, useInvitePreview } from '../../api/orgs';
 import { useAuth } from '../../auth/AuthContext';
 import { Button, buttonClass } from '../../components/ui/Button';
 import { FormError } from '../../components/ui/FormError';
@@ -17,12 +17,19 @@ const problems: Record<string, string> = {
   ALREADY_IN_ORG: 'You already belong to an organisation, so you cannot join another one.',
 };
 
+const roleText = {
+  OWNER: 'full control (owner)',
+  EDITOR: 'permission to edit',
+  VIEWER: 'view-only access',
+};
+
 // /invite/:token, the link in the invite email. Joining needs a login with the invited address.
 export default function InvitePage() {
   const { token = '' } = useParams();
   const navigate = useNavigate();
   const { user, loading, refreshUser } = useAuth();
   const accept = useAcceptInvite();
+  const preview = useInvitePreview(token);
   const [problem, setProblem] = useState<string>();
 
   async function onAccept() {
@@ -47,10 +54,28 @@ export default function InvitePage() {
     );
   }
 
+  // The server answers 404 for a token that is wrong, used or expired
+  if (preview.isError) {
+    return (
+      <>
+        <AuthHeading label="Team invite" title="Invite not valid" />
+        <p className="text-sm">{problems.INVALID_TOKEN}</p>
+      </>
+    );
+  }
+  if (!preview.data) {
+    return (
+      <p role="status" className="text-sm text-muted">
+        Loading...
+      </p>
+    );
+  }
+
   return (
     <>
-      <AuthHeading label="Team invite" title="Join a team">
-        You were invited to join an organisation on FundBridge.
+      <AuthHeading label="Team invite" title={`Join ${preview.data.orgName}`}>
+        You were invited to join {preview.data.orgName} on FundBridge, with{' '}
+        {roleText[preview.data.permission]}.
       </AuthHeading>
       {user ? (
         <div className="flex flex-col gap-4">
@@ -78,7 +103,11 @@ export default function InvitePage() {
             <Link to="/login" state={{ from: `/invite/${token}` }} className={buttonClass()}>
               Log in
             </Link>
-            <Link to="/register" className={buttonClass('ghost')}>
+            <Link
+              to="/register"
+              state={{ from: `/invite/${token}` }}
+              className={buttonClass('ghost')}
+            >
               Create account
             </Link>
           </div>

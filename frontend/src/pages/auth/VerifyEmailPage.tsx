@@ -17,7 +17,11 @@ const RESEND_WAIT_SECONDS = 60;
 // The sign-up page sends the email here in the router state. Without it we do not know whose code this is.
 // codeSent is true when the sign-up page has just sent a code, so the wait for a new one starts at once.
 export default function VerifyEmailPage() {
-  const state = useLocation().state as { email?: string; codeSent?: boolean } | null;
+  const state = useLocation().state as {
+    email?: string;
+    codeSent?: boolean;
+    from?: string;
+  } | null;
   const email = state?.email;
   const navigate = useNavigate();
   const [resendMessage, setResendMessage] = useState('');
@@ -42,7 +46,9 @@ export default function VerifyEmailPage() {
   async function onSubmit(values: CodeForm) {
     try {
       await verifyEmail(address, values.code);
-      navigate('/login', { state: { notice: 'Email verified. You can log in now.' } });
+      navigate('/login', {
+        state: { notice: 'Email verified. You can log in now.', from: state?.from },
+      });
     } catch (error) {
       if (error instanceof ApiError && error.code === 'INVALID_CODE') {
         setError('code', {
@@ -116,7 +122,7 @@ export default function VerifyEmailPage() {
       </p>
       <p className="mt-3 text-sm">
         Wrong email?{' '}
-        <Link to="/register" className="underline">
+        <Link to="/register" state={{ from: state?.from }} className="underline">
           Start again
         </Link>
       </p>

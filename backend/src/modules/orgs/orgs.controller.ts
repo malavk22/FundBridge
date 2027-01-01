@@ -2,7 +2,7 @@ import type { Request, Response } from 'express';
 import { currentUser } from '../../lib/currentUser.js';
 import { uuidParam } from '../../lib/params.js';
 import { contextFrom } from '../auth/auth.types.js';
-import { acceptInvite, createInvite } from './invites.service.js';
+import { acceptInvite, createInvite, previewInvite } from './invites.service.js';
 import { listMembers, removeMember, updateMember } from './members.service.js';
 import { createOrg, getPublicOrg, updateOrg } from './orgs.service.js';
 
@@ -45,6 +45,11 @@ export async function deleteMember(req: Request, res: Response) {
   const memberId = uuidParam(req.params.memberId);
   await removeMember(currentUser(req), orgId, memberId, contextFrom(req));
   res.status(204).end();
+}
+
+export async function previewInviteLink(req: Request, res: Response) {
+  const token = String(req.params.token).slice(0, 200);
+  res.json({ data: await previewInvite(token) });
 }
 
 export async function accept(req: Request, res: Response) {

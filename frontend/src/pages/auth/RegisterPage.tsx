@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { registerAccount } from '../../api/auth';
 import { Button } from '../../components/ui/Button';
 import { Checkbox } from '../../components/ui/Checkbox';
@@ -17,6 +17,8 @@ import { registerSchema, type RegisterForm } from './registerSchema';
 export default function RegisterPage() {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
+  // from: the page the person wanted (an invite link), kept through verify-email and login
+  const from = (useLocation().state as { from?: string } | null)?.from;
   const {
     register,
     handleSubmit,
@@ -38,7 +40,7 @@ export default function RegisterPage() {
     try {
       // values is already cleaned by the schema (email trimmed and lower case)
       await registerAccount(values);
-      navigate('/verify-email', { state: { email: values.email, codeSent: true } });
+      navigate('/verify-email', { state: { email: values.email, codeSent: true, from } });
     } catch (error) {
       if (error instanceof ApiError && error.code === 'EMAIL_TAKEN') {
         setError('email', {
@@ -56,7 +58,7 @@ export default function RegisterPage() {
     <>
       <AuthHeading label="Create account · Step 1 of 2" title="Join FundBridge">
         Already have an account?{' '}
-        <Link to="/login" className="underline">
+        <Link to="/login" state={{ from }} className="underline">
           Log in
         </Link>
       </AuthHeading>

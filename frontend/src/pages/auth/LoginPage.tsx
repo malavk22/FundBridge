@@ -68,7 +68,7 @@ export default function LoginPage() {
     <>
       <AuthHeading label="Log in" title="Welcome back">
         New here?{' '}
-        <Link to="/register" className="underline">
+        <Link to="/register" state={{ from: state?.from }} className="underline">
           Create an account
         </Link>
       </AuthHeading>
@@ -110,7 +110,11 @@ export default function LoginPage() {
             className="rounded-md border border-danger-line bg-danger-wash px-3 py-2.5 text-sm text-danger"
           >
             Your email is not verified yet.{' '}
-            <Link to="/verify-email" state={{ email: unverifiedEmail }} className="underline">
+            <Link
+              to="/verify-email"
+              state={{ email: unverifiedEmail, from: state?.from }}
+              className="underline"
+            >
               Enter your code
             </Link>
           </p>
