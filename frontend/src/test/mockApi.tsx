@@ -1,6 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { cleanup, render } from '@testing-library/react';
-import { MemoryRouter } from 'react-router-dom';
+import { createMemoryRouter, RouterProvider } from 'react-router-dom';
 import { afterEach, beforeEach, vi } from 'vitest';
 import App from '../App';
 import { AuthProvider } from '../auth/AuthContext';
@@ -82,9 +82,9 @@ export function renderApp(path: string) {
       client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
     >
       <AuthProvider>
-        <MemoryRouter initialEntries={[path]}>
-          <App />
-        </MemoryRouter>
+        <RouterProvider
+          router={createMemoryRouter([{ path: '*', element: <App /> }], { initialEntries: [path] })}
+        />
       </AuthProvider>
     </QueryClientProvider>,
   );

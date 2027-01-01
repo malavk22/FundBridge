@@ -53,16 +53,27 @@ function filledShare(profile: StartupProfile, fields: readonly (keyof StartupPro
   return filled.length / fields.length;
 }
 
+// How much of each section is filled, from 0 to 1. Row sections are 0 or 1.
+// Achievements, risks and privacy are not part of the score (docs/07-scoring.md), so they are not here.
+export function sectionShares(profile: StartupProfile, counts: RowCounts) {
+  return {
+    basics: filledShare(profile, BASICS_FIELDS),
+    team: counts.founders >= 1 ? 1 : 0,
+    product: filledShare(profile, PRODUCT_FIELDS),
+    market: filledShare(profile, MARKET_FIELDS),
+    traction: counts.metricMonths >= 3 ? 1 : 0,
+    financials: counts.financials >= 1 ? 1 : 0,
+    round: counts.rounds >= 1 ? 1 : 0,
+  };
+}
+
 // 0 to 100, two decimals
 export function startupCompleteness(profile: StartupProfile, counts: RowCounts) {
-  const total =
-    WEIGHTS.basics * filledShare(profile, BASICS_FIELDS) +
-    WEIGHTS.product * filledShare(profile, PRODUCT_FIELDS) +
-    WEIGHTS.market * filledShare(profile, MARKET_FIELDS) +
-    (counts.founders >= 1 ? WEIGHTS.team : 0) +
-    (counts.metricMonths >= 3 ? WEIGHTS.traction : 0) +
-    (counts.financials >= 1 ? WEIGHTS.financials : 0) +
-    (counts.rounds >= 1 ? WEIGHTS.round : 0);
+  const shares = sectionShares(profile, counts);
+  const total = (Object.keys(WEIGHTS) as (keyof typeof WEIGHTS)[]).reduce(
+    (sum, section) => sum + WEIGHTS[section] * shares[section],
+    0,
+  );
   return Math.round(total * 100) / 100;
 }
 

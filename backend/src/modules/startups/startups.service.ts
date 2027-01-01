@@ -5,7 +5,7 @@ import type { AuthUser } from '../../types/express.js';
 import { recordAudit } from '../audit/audit.service.js';
 import type { RequestContext } from '../auth/auth.types.js';
 import { getPublicOrg } from '../orgs/orgs.service.js';
-import { loadRowCounts, startupCompleteness } from './completeness.js';
+import { loadRowCounts, sectionShares, startupCompleteness } from './completeness.js';
 import { canSee, lockedSections, type Viewer } from './privacy.js';
 import { basicsFields, marketFields, productFields, type BasicsInput } from './startups.schema.js';
 import { diffFields } from './versions.js';
@@ -50,7 +50,12 @@ export async function getStartupProfile(user: AuthUser, orgId: string) {
   const org = await getStartupOrg(orgId);
   const profile = await prisma.startupProfile.findUnique({ where: { orgId } });
   const viewer = { isOwnTeam: user.orgId === orgId };
-  return { org, profile: profile ? shapeProfile(profile, viewer) : null };
+  if (!profile) return { org, profile: null };
+  const shaped = shapeProfile(profile, viewer);
+  // The own team also gets how full each section is, for the marks next to the sections
+  if (viewer.isOwnTeam)
+    shaped.sections = sectionShares(profile, await loadRowCounts(prisma, profile.id));
+  return { org, profile: shaped };
 }
 
 function unknownId(field: string) {

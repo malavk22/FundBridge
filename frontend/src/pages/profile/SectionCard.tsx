@@ -9,12 +9,11 @@ type SectionCardProps = {
   visibility?: ReactNode;
   children: ReactNode;
   error?: string;
-  saved: boolean;
-  saving: boolean;
-  onSave: () => void;
-  canSave: boolean;
-  // A tab that saves each item on its own has no save bar
-  hideSave?: boolean;
+  // A tab that saves each item on its own leaves these out, and has no save bar
+  onSave?: () => void;
+  saved?: boolean;
+  saving?: boolean;
+  canSave?: boolean;
 };
 
 // The white card of every tab: section number and title on top, the form, and the save bar.
@@ -24,11 +23,10 @@ export function SectionCard({
   visibility,
   children,
   error,
-  saved,
-  saving,
   onSave,
-  canSave,
-  hideSave = false,
+  saved = false,
+  saving = false,
+  canSave = true,
 }: SectionCardProps) {
   const index = sections.findIndex((section) => section.id === id);
   const section = sections[index];
@@ -50,7 +48,7 @@ export function SectionCard({
         <FormError message={error} />
         {children}
       </div>
-      {!hideSave && (
+      {onSave && (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-b-xl border-t border-line-soft bg-canvas px-5 py-4 sm:px-6">
           <p
             role="status"

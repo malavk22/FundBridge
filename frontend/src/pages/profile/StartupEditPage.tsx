@@ -1,16 +1,20 @@
-import { useState } from 'react';
-import { Navigate, NavLink, useParams } from 'react-router-dom';
+import { useCallback, useEffect, useState, type ReactNode } from 'react';
+import { Navigate, NavLink, useBlocker, useParams } from 'react-router-dom';
 import { useLocations, useSectors, useStages } from '../../api/lookups';
 import { useStartup } from '../../api/startups';
 import { useAuth } from '../../auth/AuthContext';
+import { ConfirmDialog } from '../../components/ui/ConfirmDialog';
 import { EmptyState } from '../../components/ui/EmptyState';
 import { ErrorState } from '../../components/ui/ErrorState';
 import { BasicsTab } from './BasicsTab';
+import { ListsTab } from './ListsTab';
 import { MarketTab } from './MarketTab';
+import { PrivacyTab } from './PrivacyTab';
 import { ProductTab } from './ProductTab';
 import { sectionPath, sections, type SectionId } from './sections';
 import { CompletenessCard, MrrPreview } from './SidePanels';
 import { TeamTab } from './TeamTab';
+import type { TabProps } from './tabProps';
 import type { Row } from './tractionRows';
 import { TractionTab } from './TractionTab';
 
@@ -22,6 +26,22 @@ export default function StartupEditPage() {
   const startup = useStartup(orgId);
   const lookups = [useLocations(), useSectors(), useStages()];
   const [tractionRows, setTractionRows] = useState<Row[]>([]);
+  // true while the open tab holds changes that are not saved
+  const [dirty, setDirty] = useState(false);
+  const onDirty = useCallback((value: boolean) => setDirty(value), []);
+
+  // Moving to another address with unsaved changes asks first (the back button too)
+  const blocker = useBlocker(
+    ({ currentLocation, nextLocation }) =>
+      dirty && currentLocation.pathname !== nextLocation.pathname,
+  );
+  // Closing or reloading the browser tab is asked by the browser itself
+  useEffect(() => {
+    if (!dirty) return;
+    const warn = (event: BeforeUnloadEvent) => event.preventDefault();
+    window.addEventListener('beforeunload', warn);
+    return () => window.removeEventListener('beforeunload', warn);
+  }, [dirty]);
 
   // Investors have their own edit page. Somebody without an organisation is sent to onboarding first.
   if (!user?.org || user.org.kind !== 'STARTUP') return <Navigate to="/app" replace />;
@@ -44,19 +64,24 @@ export default function StartupEditPage() {
   }
 
   const profile = startup.data.profile;
-  const props = {
+  const props: TabProps = {
     orgId,
     orgName: user.org.name,
     profile,
     canEdit: user.permission === 'OWNER' || user.permission === 'EDITOR',
     isOwner: user.permission === 'OWNER',
+    onDirty,
   };
-  const tabs: Record<SectionId, () => React.ReactNode> = {
+  const tabs: Record<SectionId, () => ReactNode> = {
     basics: () => <BasicsTab {...props} />,
     team: () => <TeamTab {...props} />,
     product: () => <ProductTab {...props} />,
     market: () => <MarketTab {...props} />,
     traction: () => <TractionTab {...props} onRows={setTractionRows} />,
+    financials: () => <ListsTab id="financials" {...props} />,
+    achievements: () => <ListsTab id="achievements" {...props} />,
+    risks: () => <ListsTab id="risks" {...props} />,
+    privacy: () => <PrivacyTab {...props} />,
   };
 
   return (
@@ -73,10 +98,11 @@ export default function StartupEditPage() {
                 <NavLink
                   to={sectionPath(section.id)}
                   className={({ isActive }) =>
-                    `block whitespace-nowrap rounded-md px-3 py-2.5 text-sm ${isActive ? 'bg-line-soft font-medium text-ink' : 'text-body hover:text-ink'}`
+                    `flex items-center justify-between gap-3 whitespace-nowrap rounded-md px-3 py-2.5 text-sm ${isActive ? 'bg-line-soft font-medium text-ink' : 'text-body hover:text-ink'}`
                   }
                 >
                   {section.label}
+                  <Mark share={section.score ? profile?.sections?.[section.score] : undefined} />
                 </NavLink>
               </li>
             ))}
@@ -92,9 +118,32 @@ export default function StartupEditPage() {
         )}
         <div className="flex flex-col gap-5">
           {current.id === 'traction' && <MrrPreview rows={tractionRows} />}
-          <CompletenessCard value={profile?.completenessPct ?? 0} />
+          <CompletenessCard value={profile?.completenessPct ?? 0} sections={profile?.sections} />
         </div>
       </div>
+      <ConfirmDialog
+        open={blocker.state === 'blocked'}
+        title="Leave without saving?"
+        confirmLabel="Leave"
+        onConfirm={() => blocker.proceed?.()}
+        onCancel={() => blocker.reset?.()}
+      >
+        You have changes that are not saved. If you leave now, they are lost.
+      </ConfirmDialog>
     </>
+  );
+}
+
+// A green tick for a finished section, an empty circle for one that is not, nothing for unscored tabs
+function Mark({ share }: { share: number | undefined }) {
+  if (share === undefined) return null;
+  return share >= 1 ? (
+    <span className="text-green-ink" aria-label="Complete">
+      ✓
+    </span>
+  ) : (
+    <span className="text-muted" aria-label="Not complete yet">
+      ○
+    </span>
   );
 }

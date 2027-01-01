@@ -6,6 +6,7 @@ import { Input } from '../../components/ui/Input';
 import { ApiError } from '../../lib/api';
 import { SectionCard } from './SectionCard';
 import type { TabProps } from './tabProps';
+import { useReportDirty } from './useReportDirty';
 import { monthLabel, nextMonth, operationsFor, problemIn, toRows, type Row } from './tractionRows';
 import { VisibilityControl } from './VisibilityControl';
 
@@ -34,7 +35,7 @@ type TableProps = Props & {
   refetch: () => Promise<{ data?: MetricSnapshot[] }>;
 };
 
-function Table({ orgId, profile, canEdit, isOwner, list, refetch, onRows }: TableProps) {
+function Table({ orgId, profile, canEdit, isOwner, list, refetch, onRows, onDirty }: TableProps) {
   const { create, update, remove } = useListChange(orgId, 'metrics');
   const [saved, setSaved] = useState(() => toRows(list));
   const [rows, setRows] = useState(saved);
@@ -44,6 +45,7 @@ function Table({ orgId, profile, canEdit, isOwner, list, refetch, onRows }: Tabl
   const [count, setCount] = useState(0); // for the keys of new rows
 
   useEffect(() => onRows(rows), [rows, onRows]);
+  useReportDirty(onDirty, operationsFor(saved, rows).length > 0);
 
   function change(key: string, field: 'mrr' | 'customers' | 'burn' | 'month', value: string) {
     setJustSaved(false);

@@ -106,6 +106,29 @@ describe('GET /startups/:id', () => {
     expect(profile.visibility.financials).toBe('CONNECTIONS_ONLY');
   });
 
+  it('gives the own team how full each section is, and updates it when a founder is added', async () => {
+    const { org, owner, viewer } = await setup();
+    await put(org.id, 'basics', owner, basics());
+
+    const before = await api().get(`/api/v1/startups/${org.id}`).set('Authorization', viewer);
+    expect(before.body.data.profile.sections).toEqual({
+      basics: 1,
+      team: 0,
+      product: 0,
+      market: 0,
+      traction: 0,
+      financials: 0,
+      round: 0,
+    });
+
+    await api()
+      .post(`/api/v1/startups/${org.id}/founders`)
+      .set('Authorization', owner)
+      .send({ fullName: 'Aarav Patel', roleTitle: 'CEO' });
+    const after = await api().get(`/api/v1/startups/${org.id}`).set('Authorization', viewer);
+    expect(after.body.data.profile.sections.team).toBe(1);
+  });
+
   it('shows other users only the public sections, without completeness or settings', async () => {
     const { org, owner, stranger } = await setup();
     await put(org.id, 'basics', owner, basics());
@@ -116,6 +139,7 @@ describe('GET /startups/:id', () => {
     expect(profile.basics.tagline).toBe('Smart irrigation for small farms');
     expect(profile.locked).toEqual(['team', 'traction', 'financials']);
     expect(profile).not.toHaveProperty('completenessPct');
+    expect(profile).not.toHaveProperty('sections');
     expect(profile).not.toHaveProperty('visibility');
   });
 });

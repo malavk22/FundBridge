@@ -14,10 +14,12 @@ type Props = {
   section: 'basics' | 'team' | 'traction';
   // Only an owner may change who sees what
   isOwner: boolean;
+  // The Privacy tab has its own headings
+  hideLabel?: boolean;
 };
 
 // "Who can see this" for one section. It saves at once, and sends all four settings together.
-export function VisibilityControl({ orgId, profile, section, isOwner }: Props) {
+export function VisibilityControl({ orgId, profile, section, isOwner, hideLabel = false }: Props) {
   const save = useSaveStartupPrivacy(orgId);
   const [error, setError] = useState('');
   const current = profile.visibility;
@@ -40,9 +42,11 @@ export function VisibilityControl({ orgId, profile, section, isOwner }: Props) {
 
   return (
     <div className="flex max-w-full flex-col items-start gap-1.5 sm:items-end">
-      <p className="font-mono text-label uppercase tracking-[0.08em] text-muted">
-        Who can see this
-      </p>
+      {!hideLabel && (
+        <p className="font-mono text-label uppercase tracking-[0.08em] text-muted">
+          Who can see this
+        </p>
+      )}
       {isOwner ? (
         <div className="max-w-full overflow-x-auto">
           <SegmentedControl

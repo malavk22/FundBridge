@@ -10,6 +10,7 @@ import { paiseToUnitText, unitToPaise } from '../../lib/money';
 import { marketSchema, type MarketForm } from './profileSchemas';
 import { SectionCard } from './SectionCard';
 import type { TabProps } from './tabProps';
+import { useReportDirty } from './useReportDirty';
 
 const crore = (paise: string | null) => (paise ? paiseToUnitText(BigInt(paise), 'crore') : '');
 
@@ -24,7 +25,7 @@ const toForm = (market: StartupMarket | null): MarketForm => ({
 // Empty text stays null. Otherwise the amount goes to the API as a paise string.
 const toPaise = (text: string) => (text.trim() ? String(unitToPaise(text, 'crore')) : null);
 
-export function MarketTab({ orgId, profile, canEdit }: TabProps) {
+export function MarketTab({ orgId, profile, canEdit, onDirty }: TabProps) {
   const save = useSaveStartupMarket(orgId);
   const [error, setError] = useState('');
   const [savedOnce, setSavedOnce] = useState(false);
@@ -37,6 +38,8 @@ export function MarketTab({ orgId, profile, canEdit }: TabProps) {
     resolver: zodResolver(marketSchema),
     defaultValues: toForm(profile?.market ?? null),
   });
+
+  useReportDirty(onDirty, isDirty);
 
   async function onSave(values: MarketForm) {
     setError('');

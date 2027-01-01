@@ -83,9 +83,19 @@ describe('the edit page', () => {
     renderApp('/app/profile/edit');
 
     expect(await screen.findByRole('heading', { name: 'Basics' })).toBeTruthy();
-    expect(screen.getByText('Section 1 of 5')).toBeTruthy();
+    expect(screen.getByText('Section 1 of 9')).toBeTruthy();
     const nav = within(screen.getByRole('navigation', { name: 'Profile sections' }));
-    for (const name of ['Basics', 'Team', 'Product', 'Market', 'Traction']) {
+    for (const name of [
+      'Basics',
+      'Team',
+      'Product',
+      'Market',
+      'Traction',
+      'Financials',
+      'Achievements',
+      'Risks',
+      'Privacy',
+    ]) {
       expect(nav.getByRole('link', { name })).toBeTruthy();
     }
     expect(screen.getByText('62')).toBeTruthy(); // completeness, rounded
@@ -100,7 +110,7 @@ describe('the edit page', () => {
   it('redirects an unknown tab to basics', async () => {
     asFounder(profile());
     renderApp('/app/profile/edit/nonsense');
-    expect(await screen.findByText('Section 1 of 5')).toBeTruthy();
+    expect(await screen.findByText('Section 1 of 9')).toBeTruthy();
   });
 
   it('asks for the basics first when the profile does not exist yet', async () => {

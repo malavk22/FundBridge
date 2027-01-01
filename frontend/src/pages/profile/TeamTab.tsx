@@ -12,7 +12,7 @@ import { VisibilityControl } from './VisibilityControl';
 type Editing = { founder: Founder | null } | null; // null: the form is closed
 
 // Each founder is saved on its own, so this card has no save bar of its own: the list is always saved.
-export function TeamTab({ orgId, profile, canEdit, isOwner }: TabProps) {
+export function TeamTab({ orgId, profile, canEdit, isOwner, onDirty }: TabProps) {
   const founders = useStartupList<Founder>(orgId, 'founders');
   const { create, update, remove } = useListChange(orgId, 'founders');
   const [editing, setEditing] = useState<Editing>(null);
@@ -47,11 +47,6 @@ export function TeamTab({ orgId, profile, canEdit, isOwner }: TabProps) {
         <VisibilityControl orgId={orgId} profile={profile!} section="team" isOwner={isOwner} />
       }
       error={error}
-      saved={false}
-      saving={false}
-      canSave={false}
-      onSave={() => undefined}
-      hideSave
     >
       {founders.isError && (
         <ErrorState title="Could not load the team">Reload the page to try again.</ErrorState>
@@ -63,7 +58,12 @@ export function TeamTab({ orgId, profile, canEdit, isOwner }: TabProps) {
         {founders.data?.map((founder) =>
           editing?.founder?.id === founder.id ? (
             <li key={founder.id}>
-              <FounderFormCard founder={founder} onSave={save} onCancel={() => setEditing(null)} />
+              <FounderFormCard
+                founder={founder}
+                onSave={save}
+                onCancel={() => setEditing(null)}
+                onDirty={onDirty}
+              />
             </li>
           ) : (
             <li
@@ -77,6 +77,19 @@ export function TeamTab({ orgId, profile, canEdit, isOwner }: TabProps) {
                   {founder.equityPct !== null && ` · ${founder.equityPct}% equity`}
                   {!founder.isFullTime && ' · part time'}
                 </p>
+                {founder.education?.length ? (
+                  <p className="text-[13px]">
+                    {founder.education
+                      .map((row) => `${row.degree}, ${row.institution} ${row.year}`)
+                      .join(' · ')}
+                  </p>
+                ) : null}
+                {founder.pastRoles?.length ? (
+                  <p className="text-[13px]">
+                    Before:{' '}
+                    {founder.pastRoles.map((row) => `${row.title} at ${row.company}`).join(' · ')}
+                  </p>
+                ) : null}
               </div>
               {canEdit && (
                 <div className="flex gap-2">
@@ -93,7 +106,12 @@ export function TeamTab({ orgId, profile, canEdit, isOwner }: TabProps) {
         )}
       </ul>
       {editing && !editing.founder && (
-        <FounderFormCard founder={null} onSave={save} onCancel={() => setEditing(null)} />
+        <FounderFormCard
+          founder={null}
+          onSave={save}
+          onCancel={() => setEditing(null)}
+          onDirty={onDirty}
+        />
       )}
       {founders.data && founders.data.length > 0 && (
         <p className="text-[13px] text-muted">

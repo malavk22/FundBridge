@@ -1,6 +1,6 @@
 import type { StartupProfile } from '@prisma/client';
 import { describe, expect, it } from 'vitest';
-import { startupCompleteness, type RowCounts } from './completeness.js';
+import { sectionShares, startupCompleteness, type RowCounts } from './completeness.js';
 
 const emptyProfile = {
   legalName: 'Krishi Grid Labs',
@@ -87,5 +87,52 @@ describe('startupCompleteness', () => {
     const blank = { ...fullProfile, description: '' } as StartupProfile;
 
     expect(startupCompleteness(blank, noRows)).toBe(43); // 9 of 10 basics fields = 18
+  });
+});
+
+describe('sectionShares', () => {
+  it('is 0 for the row sections and the field share for the others when nothing is filled', () => {
+    expect(sectionShares(emptyProfile, noRows)).toEqual({
+      basics: 0.1, // only the legal name, 1 of 10 fields
+      team: 0,
+      product: 0,
+      market: 0,
+      traction: 0,
+      financials: 0,
+      round: 0,
+    });
+  });
+
+  it('is 1 for every section that is complete, and traction needs 3 months', () => {
+    expect(sectionShares(fullProfile, allRows)).toEqual({
+      basics: 1,
+      team: 1,
+      product: 1,
+      market: 1,
+      traction: 1,
+      financials: 1,
+      round: 1,
+    });
+    expect(sectionShares(fullProfile, { ...allRows, metricMonths: 2 }).traction).toBe(0);
+  });
+
+  it('adds up to the same total as startupCompleteness', () => {
+    const weights = {
+      basics: 20,
+      team: 20,
+      product: 15,
+      market: 10,
+      traction: 15,
+      financials: 10,
+      round: 10,
+    };
+    const shares = sectionShares(emptyProfile, { ...noRows, founders: 2 });
+    const total = Object.entries(weights).reduce(
+      (sum, [name, weight]) => sum + weight * shares[name as keyof typeof shares],
+      0,
+    );
+    expect(Math.round(total * 100) / 100).toBe(
+      startupCompleteness(emptyProfile, { ...noRows, founders: 2 }),
+    );
   });
 });

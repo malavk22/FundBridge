@@ -58,7 +58,13 @@ export type StartupProfile = {
   // Only the own team gets these
   completenessPct?: number;
   visibility?: VisibilitySettings;
+  // How full each section is, from 0 to 1. Only the sections that count in the score.
+  sections?: SectionShares;
 };
+
+export type ScoreSection =
+  'basics' | 'team' | 'product' | 'market' | 'traction' | 'financials' | 'round';
+export type SectionShares = Record<ScoreSection, number>;
 
 // profile is null until the basics are saved for the first time
 export type StartupAnswer = { profile: StartupProfile | null };
@@ -97,7 +103,8 @@ export const useSaveStartupPrivacy = (orgId: string) =>
   }>(orgId, 'privacy');
 
 // The lists of a startup (founders, metrics ...): GET, POST, PATCH /:id and DELETE /:id
-export type ListPath = 'founders' | 'metrics';
+export type ListPath =
+  'founders' | 'metrics' | 'financials' | 'prior-funding' | 'achievements' | 'ip' | 'risks';
 
 const listKey = (orgId: string, path: ListPath) => ['startup', orgId, path];
 
@@ -140,6 +147,8 @@ export type Founder = {
   isFullTime: boolean;
   yearsExperience: number | null;
   domainYears: number | null;
+  education: { degree: string; institution: string; year: number }[] | null;
+  pastRoles: { company: string; title: string }[] | null;
   pastStartupsCount: number;
   pastExitsCount: number;
   linkedinUrl: string | null;

@@ -2,84 +2,21 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useLocations, useSectors, useStages } from '../../api/lookups';
-import { useSaveStartupBasics, type StartupBasics } from '../../api/startups';
-import { Chip } from '../../components/ui/Chip';
+import { useSaveStartupBasics } from '../../api/startups';
 import { Field } from '../../components/ui/Field';
 import { Input } from '../../components/ui/Input';
 import { Select } from '../../components/ui/Select';
 import { Textarea } from '../../components/ui/Textarea';
 import { ApiError } from '../../lib/api';
-import { normaliseWebsite } from '../../lib/url';
+import { businessTypes, entityTypes, toBody, toForm } from './basicsMapping';
 import { basicsTabSchema, type BasicsTabForm } from './profileSchemas';
 import { SectionCard } from './SectionCard';
+import { SectorStageChips } from './SectorStageChips';
 import type { TabProps } from './tabProps';
+import { useReportDirty } from './useReportDirty';
 import { VisibilityControl } from './VisibilityControl';
 
-const entityTypes = [
-  ['PVT_LTD', 'Private limited'],
-  ['LLP', 'LLP'],
-  ['PARTNERSHIP', 'Partnership'],
-  ['PROPRIETORSHIP', 'Proprietorship'],
-  ['SECTION_8', 'Section 8 company'],
-  ['TRUST_SOCIETY', 'Trust or society'],
-  ['INDIVIDUAL', 'Individual'],
-];
-const businessTypes = [
-  ['B2B', 'B2B'],
-  ['B2C', 'B2C'],
-  ['B2B2C', 'B2B2C'],
-  ['D2C', 'D2C'],
-  ['MARKETPLACE', 'Marketplace'],
-  ['SAAS', 'SaaS'],
-  ['OTHER', 'Other'],
-];
-
-const toForm = (basics: StartupBasics | null, fallbackName: string): BasicsTabForm => ({
-  legalName: basics?.legalName ?? fallbackName,
-  entityType: basics?.entityType ?? '',
-  cinOrLlpin: basics?.cinOrLlpin ?? '',
-  gstin: basics?.gstin ?? '',
-  dpiitNumber: basics?.dpiitNumber ?? '',
-  udyamNumber: basics?.udyamNumber ?? '',
-  foundedYear: basics?.foundedYear ? String(basics.foundedYear) : '',
-  tagline: basics?.tagline ?? '',
-  description: basics?.description ?? '',
-  sectorId: basics?.sectorId ?? '',
-  subSectorId: basics?.subSectorId ?? '',
-  businessType: basics?.businessType ?? '',
-  stageId: basics?.stageId ?? '',
-  locationId: basics?.locationId ?? '',
-  teamSize: basics?.teamSize ? String(basics.teamSize) : '',
-  website: basics?.website ?? '',
-  demoVideoUrl: basics?.demoVideoUrl ?? '',
-});
-
-const orNull = (value: string) => value.trim() || null;
-
-// The whole section: PUT replaces it, and this form shows every field of it
-function toBody(form: BasicsTabForm): StartupBasics {
-  return {
-    legalName: form.legalName.trim(),
-    entityType: orNull(form.entityType),
-    cinOrLlpin: orNull(form.cinOrLlpin),
-    gstin: orNull(form.gstin),
-    dpiitNumber: orNull(form.dpiitNumber),
-    udyamNumber: orNull(form.udyamNumber),
-    foundedYear: form.foundedYear.trim() ? Number(form.foundedYear) : null,
-    tagline: orNull(form.tagline),
-    description: orNull(form.description),
-    sectorId: orNull(form.sectorId),
-    subSectorId: orNull(form.subSectorId),
-    businessType: orNull(form.businessType),
-    stageId: orNull(form.stageId),
-    locationId: orNull(form.locationId),
-    teamSize: form.teamSize.trim() ? Number(form.teamSize) : null,
-    website: normaliseWebsite(form.website) || null,
-    demoVideoUrl: normaliseWebsite(form.demoVideoUrl) || null,
-  };
-}
-
-export function BasicsTab({ orgId, orgName, profile, canEdit, isOwner }: TabProps) {
+export function BasicsTab({ orgId, orgName, profile, canEdit, isOwner, onDirty }: TabProps) {
   const sectors = useSectors().data ?? [];
   const stages = useStages().data ?? [];
   const locations = useLocations().data ?? [];
@@ -97,6 +34,7 @@ export function BasicsTab({ orgId, orgName, profile, canEdit, isOwner }: TabProp
     defaultValues: toForm(profile?.basics ?? null, orgName),
   });
   const [savedOnce, setSavedOnce] = useState(false);
+  useReportDirty(onDirty, isDirty);
   const sectorId = watch('sectorId');
   const stageId = watch('stageId');
   const mainSectors = sectors.filter((sector) => sector.parentId === null);
@@ -184,52 +122,28 @@ export function BasicsTab({ orgId, orgName, profile, canEdit, isOwner }: TabProp
             </div>
           </div>
 
-          <div role="group" aria-labelledby="sector-label">
-            <p id="sector-label" className="mb-2 text-[13px] font-medium text-ink">
-              Sector
-            </p>
-            <div className="flex flex-wrap gap-1.5">
-              {mainSectors.map((sector) => (
-                <Chip
-                  key={sector.id}
-                  selected={sectorId === sector.id}
-                  onClick={() => chooseSector(sector.id)}
-                >
-                  {sector.name}
-                </Chip>
-              ))}
-            </div>
-          </div>
-          {subSectors.length > 0 && (
-            <Field label="Sub-sector" htmlFor="subSectorId">
-              <Select id="subSectorId" {...register('subSectorId')}>
-                <option value="">Choose one</option>
-                {subSectors.map((sector) => (
-                  <option key={sector.id} value={sector.id}>
-                    {sector.name}
-                  </option>
-                ))}
-              </Select>
-            </Field>
-          )}
-
-          <div role="group" aria-labelledby="stage-label">
-            <p id="stage-label" className="mb-2 text-[13px] font-medium text-ink">
-              Stage
-            </p>
-            <div className="flex flex-wrap gap-1.5">
-              {stages.map((stage) => (
-                <Chip
-                  key={stage.id}
-                  selected={stageId === stage.id}
-                  onClick={() => setValue('stageId', stage.id, { shouldDirty: true })}
-                >
-                  {stage.label}
-                </Chip>
-              ))}
-            </div>
-          </div>
-
+          <SectorStageChips
+            sectors={mainSectors}
+            stages={stages}
+            sectorId={sectorId}
+            stageId={stageId}
+            onSector={chooseSector}
+            onStage={(id) => setValue('stageId', id, { shouldDirty: true })}
+            subSector={
+              subSectors.length > 0 && (
+                <Field label="Sub-sector" htmlFor="subSectorId">
+                  <Select id="subSectorId" {...register('subSectorId')}>
+                    <option value="">Choose one</option>
+                    {subSectors.map((sector) => (
+                      <option key={sector.id} value={sector.id}>
+                        {sector.name}
+                      </option>
+                    ))}
+                  </Select>
+                </Field>
+              )
+            }
+          />
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label="Business model" htmlFor="businessType">
               <Select id="businessType" {...register('businessType')}>

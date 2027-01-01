@@ -9,4 +9,6 @@ export type TabProps = {
   // false for a VIEWER: the fields are locked and there is no save
   canEdit: boolean;
   isOwner: boolean;
+  // The tab reports unsaved changes, so the page can warn before they are lost
+  onDirty: (dirty: boolean) => void;
 };

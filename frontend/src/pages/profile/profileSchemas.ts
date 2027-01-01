@@ -116,6 +116,41 @@ export const founderSchema = z.object({
   pastStartupsCount: wholeNumber(0, 100),
   pastExitsCount: wholeNumber(0, 100),
   linkedinUrl: optionalUrl,
+  education: z
+    .array(
+      z.object({
+        degree: z
+          .string()
+          .trim()
+          .min(1, 'Enter the degree')
+          .max(100, 'Use 100 characters or fewer'),
+        institution: z
+          .string()
+          .trim()
+          .min(1, 'Enter the institution')
+          .max(100, 'Use 100 characters or fewer'),
+        year: z
+          .string()
+          .trim()
+          .regex(/^\d{4}$/, 'Enter a year like 2016')
+          .refine((year) => Number(year) >= 1950 && Number(year) <= 2100, {
+            message: 'Enter a year from 1950 to 2100',
+          }),
+      }),
+    )
+    .max(10, 'At most 10 rows'),
+  pastRoles: z
+    .array(
+      z.object({
+        company: z
+          .string()
+          .trim()
+          .min(1, 'Enter the company')
+          .max(100, 'Use 100 characters or fewer'),
+        title: z.string().trim().min(1, 'Enter the role').max(100, 'Use 100 characters or fewer'),
+      }),
+    )
+    .max(10, 'At most 10 rows'),
   equityPct: z
     .string()
     .trim()

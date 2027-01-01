@@ -9,6 +9,7 @@ import { ApiError } from '../../lib/api';
 import { productSchema, type ProductForm } from './profileSchemas';
 import { SectionCard } from './SectionCard';
 import type { TabProps } from './tabProps';
+import { useReportDirty } from './useReportDirty';
 
 const texts = [
   ['problem', 'The problem'],
@@ -43,7 +44,7 @@ const trlLevels = [
   'Proven in real use',
 ];
 
-export function ProductTab({ orgId, profile, canEdit }: TabProps) {
+export function ProductTab({ orgId, profile, canEdit, onDirty }: TabProps) {
   const save = useSaveStartupProduct(orgId);
   const [error, setError] = useState('');
   const [savedOnce, setSavedOnce] = useState(false);
@@ -56,6 +57,8 @@ export function ProductTab({ orgId, profile, canEdit }: TabProps) {
     resolver: zodResolver(productSchema),
     defaultValues: toForm(profile?.product ?? null),
   });
+
+  useReportDirty(onDirty, isDirty);
 
   async function onSave(values: ProductForm) {
     setError('');
