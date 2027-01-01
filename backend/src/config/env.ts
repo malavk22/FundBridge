@@ -30,13 +30,6 @@ const envSchema = z
     SMTP_PASS: z.string().default(''),
     MAIL_FROM: z.string().min(1),
 
-    CLAMAV_HOST: z.string().min(1),
-    CLAMAV_PORT: z.coerce.number().int().positive(),
-    SKIP_VIRUS_SCAN: z
-      .enum(['true', 'false'])
-      .default('false')
-      .transform((value) => value === 'true'),
-
     DATA_GOV_IN_API_KEY: z.string().default(''),
   })
   .superRefine((value, ctx) => {

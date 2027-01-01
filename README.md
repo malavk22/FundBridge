@@ -2,18 +2,30 @@
 
 A verified two-sided platform where fundraisers and investors find each other, check each other and run funding conversations (chat, meetings, data room, deal pipeline) in one place. FundBridge never holds money, sells shares or gives investment advice.
 
-## Requirements
+## What it runs on
 
-- Node.js 22 (20 or newer works), npm 10+
-- Docker Desktop (Postgres, Redis, MinIO, Mailpit)
+Free services only. No paid plans, no card on file, and no Docker.
+
+| Part          | Where                                                                  |
+| ------------- | ---------------------------------------------------------------------- |
+| Frontend      | React + Vite + Tailwind, on your machine (Vercel later)                |
+| Backend       | Node.js 22 + Express + Prisma, on your machine (Render or Koyeb later) |
+| PostgreSQL 16 | Neon (free plan)                                                       |
+| Redis         | Upstash (free plan)                                                    |
+| Email         | Printed in the backend terminal in development                         |
+| Backend tests | In memory (PGlite, fake Redis, fake mailbox), no accounts needed       |
 
 ## First-time setup
 
+1. Install Node.js 22 and npm 10+, then run `npm install` in the project root.
+2. Make a free Neon database and a free Upstash Redis database.
+3. Copy `.env.example` to `backend/.env` and fill in the database and Redis addresses and the secrets. Never commit `backend/.env`. Leave `SMTP_HOST` empty so emails are printed in the terminal.
+4. Create the tables and the lookup data:
+
 ```
-npm install
-cp .env.example .env
 npm run db:generate -w backend
-docker compose up -d
+npm run db:deploy -w backend
+npm run db:seed
 ```
 
 ## Run
@@ -22,33 +34,29 @@ docker compose up -d
 npm run dev
 ```
 
-- Client: http://localhost:5173
-- API health check: http://localhost:4000/api/v1/health (200 when Postgres, Redis and MinIO are all reachable, 503 otherwise)
-- Mailpit (caught emails): http://localhost:8025
-- MinIO console: http://localhost:9001 (minioadmin / minioadmin)
-
-ClamAV (virus scanning) is optional and heavy. Start it with `docker compose --profile scan up -d`, or keep `SKIP_VIRUS_SCAN=true` in `.env`.
+- App: http://localhost:5173
+- API health check: http://localhost:4000/api/v1/health
 
 ## Commands
 
-| Command                | What it does                                                   |
-| ---------------------- | -------------------------------------------------------------- |
-| `npm run dev`          | Run server and client together                                 |
-| `npm run lint`         | ESLint                                                         |
-| `npm run typecheck`    | TypeScript check for server and client                         |
-| `npm test`             | Server tests (Vitest + Supertest)                              |
-| `npm run build`        | Build server and client                                        |
-| `npm run format`       | Prettier                                                       |
-| `npm run db:migrate`   | Apply the Prisma migrations (needs Postgres running)           |
-| `npm run db:seed`      | Fill the lookup tables (sectors, stages, locations, doc types) |
-| `docker compose up -d` | Start Postgres, Redis, MinIO, Mailpit                          |
-
-`db:seed` only fills the lookup tables for now. The full demo data and `db:reset` arrive with the seed data milestone (M6).
+| Command                           | What it does                                                        |
+| --------------------------------- | ------------------------------------------------------------------- |
+| `npm run dev`                     | Run backend and frontend together                                   |
+| `npm run lint`                    | ESLint                                                              |
+| `npm run typecheck`               | TypeScript check for both                                           |
+| `npm test`                        | Backend tests (Vitest + Supertest), then frontend tests             |
+| `npm run build`                   | Build backend and frontend                                          |
+| `npm run format`                  | Prettier                                                            |
+| `npm run db:migrate`              | Make a new Prisma migration (development)                           |
+| `npm run db:deploy -w backend`    | Apply the existing migrations                                       |
+| `npm run db:seed`                 | Fill the lookup tables (sectors, stages, locations, document types) |
+| `npm run db:seed:demo -w backend` | Add demo users for trying the app                                   |
 
 ## Layout
 
 ```
-frontend/   React + Vite + Tailwind
+frontend/   React + Vite + Tailwind (pages, components, api hooks)
 backend/    Express + Prisma (src/modules/<name>/ one folder per feature)
-docker/   Postgres init script
 ```
+
+The data room allows only safe file types (PDF, images, Excel, Word) up to a size limit. There is no virus scanning.

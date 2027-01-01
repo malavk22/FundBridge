@@ -5,7 +5,6 @@ describe('parseEnv', () => {
   it('accepts the example env', () => {
     const env = parseEnv(process.env);
     expect(env.PORT).toBe(4000);
-    expect(env.SKIP_VIRUS_SCAN).toBe(true);
   });
 
   it('names every missing variable', () => {
