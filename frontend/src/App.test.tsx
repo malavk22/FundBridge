@@ -96,7 +96,7 @@ describe('logged-in routes', () => {
   });
 
   it('opens and closes the mobile menu', async () => {
-    logInAs('FOUNDER_OWNER', null);
+    logInAs('FOUNDER_OWNER', 'Krishi Grid Labs');
     renderAt('/app');
 
     fireEvent.click(await screen.findByRole('button', { name: 'Open menu' }));
@@ -108,7 +108,7 @@ describe('logged-in routes', () => {
   });
 
   it('keeps a section link active on its sub-pages, but not the Dashboard', async () => {
-    logInAs('FOUNDER_OWNER', null);
+    logInAs('FOUNDER_OWNER', 'Krishi Grid Labs');
     renderAt('/app/messages/some-thread');
 
     const header = within(await screen.findByRole('banner'));
@@ -119,7 +119,7 @@ describe('logged-in routes', () => {
   });
 
   it('shows no live strip while there are no numbers', async () => {
-    logInAs('FOUNDER_OWNER', null);
+    logInAs('FOUNDER_OWNER', 'Krishi Grid Labs');
     renderAt('/app');
 
     await screen.findByRole('banner');
@@ -127,13 +127,13 @@ describe('logged-in routes', () => {
   });
 
   it('gives an investor the investor nav', async () => {
-    logInAs('INVESTOR_ANALYST', null);
+    logInAs('INVESTOR_ANALYST', 'Krishi Grid Labs');
     renderAt('/app');
 
     const header = within(await screen.findByRole('banner'));
     expect(header.getByRole('link', { name: 'Shortlists' })).toBeTruthy();
     expect(header.queryByRole('link', { name: 'Find investors' })).toBeNull();
-    expect(header.getByText('Aarav Patel · Investor')).toBeTruthy();
+    expect(header.getByText('Krishi Grid Labs · Investor')).toBeTruthy();
   });
 
   it('gives an admin only the dashboard link', async () => {
@@ -145,7 +145,7 @@ describe('logged-in routes', () => {
   });
 
   it('shows an unknown address under the app header, not the public one', async () => {
-    logInAs('FOUNDER_OWNER', null);
+    logInAs('FOUNDER_OWNER', 'Krishi Grid Labs');
     renderAt('/this-page-does-not-exist');
 
     expect(await screen.findByRole('heading', { name: 'Page not found' })).toBeTruthy();
@@ -160,7 +160,7 @@ describe('logged-in routes', () => {
   });
 
   it.each(['/login', '/register'])('sends a logged-in user from %s to /app', async (path) => {
-    logInAs('FOUNDER_OWNER', null);
+    logInAs('FOUNDER_OWNER', 'Krishi Grid Labs');
     renderAt(path);
 
     expect(await screen.findByRole('heading', { name: 'Hello, Aarav Patel' })).toBeTruthy();
@@ -182,8 +182,8 @@ describe('every /app page needs a login', () => {
       fullName: 'Aarav Patel',
       role: 'FOUNDER_OWNER',
       totpEnabled: false,
-      org: null,
-      permission: null,
+      org: { id: 'o1', kind: 'STARTUP', name: 'Krishi Grid Labs', slug: 'org' },
+      permission: 'OWNER',
     };
     vi.stubGlobal(
       'fetch',
@@ -208,7 +208,7 @@ describe('every /app page needs a login', () => {
   });
 
   it('shows the app 404, with the app header, to a logged-in user', async () => {
-    logInAs('FOUNDER_OWNER', null);
+    logInAs('FOUNDER_OWNER', 'Krishi Grid Labs');
     renderAt('/app/does-not-exist');
 
     expect(await screen.findByRole('heading', { name: 'Page not found' })).toBeTruthy();
@@ -221,7 +221,7 @@ describe('every /app page needs a login', () => {
 
 describe('app header', () => {
   it('has no notifications button until notifications exist', async () => {
-    logInAs('FOUNDER_OWNER', null);
+    logInAs('FOUNDER_OWNER', 'Krishi Grid Labs');
     renderAt('/app');
 
     await screen.findByRole('heading', { name: 'Hello, Aarav Patel' });

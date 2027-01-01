@@ -33,6 +33,8 @@ type AuthValue = {
   login: (email: string, password: string) => Promise<LoginResult>;
   loginWithTotp: (tempToken: string, code: string, isBackupCode: boolean) => Promise<void>;
   logout: () => Promise<void>;
+  // Read /me again, after something changed the organisation or the role (creating or joining an org)
+  refreshUser: () => Promise<void>;
   // Forget the user in this browser without calling the server (the server ended the session already)
   clearSession: () => void;
 };
@@ -136,9 +138,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     endSession();
   }, [endSession]);
 
+  const refreshUser = useCallback(async () => {
+    showUser(await apiFetch<CurrentUser>('/me'));
+  }, [showUser]);
+
   const value = useMemo(
-    () => ({ user, loading, login, loginWithTotp, logout, clearSession: endSession }),
-    [user, loading, login, loginWithTotp, logout, endSession],
+    () => ({ user, loading, login, loginWithTotp, logout, refreshUser, clearSession: endSession }),
+    [user, loading, login, loginWithTotp, logout, refreshUser, endSession],
   );
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

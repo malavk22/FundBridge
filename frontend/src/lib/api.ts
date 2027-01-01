@@ -73,6 +73,11 @@ async function readData<T>(response: Response): Promise<T> {
   return json?.data as T;
 }
 
+// The options for a request with a JSON body, for apiFetch
+export function jsonBody(method: 'POST' | 'PUT' | 'PATCH', body: unknown): RequestInit {
+  return { method, body: JSON.stringify(body) };
+}
+
 // For routes that need no login (sign-up, login, reset)
 export async function postJson<T>(path: string, body: unknown): Promise<T> {
   const response = await send(path, {

@@ -1,5 +1,6 @@
-import { Route, Routes } from 'react-router-dom';
+import { Navigate, Route, Routes } from 'react-router-dom';
 import { RedirectIfLoggedIn } from './auth/RedirectIfLoggedIn';
+import { RequireOrganisation } from './auth/RequireOrganisation';
 import { RequireAuth } from './auth/RequireAuth';
 import { AuthLayout } from './layouts/AuthLayout';
 import { NotFoundLayout } from './layouts/NotFoundLayout';
@@ -14,6 +15,8 @@ import { SecurityPanel } from './pages/auth/SecurityPanel';
 import { SignUpPanel } from './pages/auth/SignUpPanel';
 import VerifyEmailPage from './pages/auth/VerifyEmailPage';
 import AppHomePage from './pages/app/AppHomePage';
+import InvitePage from './pages/invite/InvitePage';
+import OnboardingPage from './pages/onboarding/OnboardingPage';
 import LandingPage from './pages/landing/LandingPage';
 import AboutPage from './pages/legal/AboutPage';
 import PrivacyPage from './pages/legal/PrivacyPage';
@@ -48,10 +51,17 @@ export default function App() {
         <Route path="/forgot-password" element={<ForgotPasswordPage />} />
         <Route path="/reset-password" element={<ResetPasswordPage />} />
       </Route>
+      <Route element={<AuthLayout />}>
+        <Route path="/invite/:token" element={<InvitePage />} />
+      </Route>
       <Route path="/app" element={<RequireAuth />}>
-        <Route element={<UserLayout />}>
-          <Route index element={<AppHomePage />} />
-          <Route path="*" element={<NotFoundPage />} />
+        <Route path="onboarding" element={<Navigate to="organisation" replace />} />
+        <Route path="onboarding/:step" element={<OnboardingPage />} />
+        <Route element={<RequireOrganisation />}>
+          <Route element={<UserLayout />}>
+            <Route index element={<AppHomePage />} />
+            <Route path="*" element={<NotFoundPage />} />
+          </Route>
         </Route>
       </Route>
       {import.meta.env.DEV && devRoutes}
