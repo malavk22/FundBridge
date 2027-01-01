@@ -3,8 +3,12 @@ import { Button } from '../../components/ui/Button';
 import { FormError } from '../../components/ui/FormError';
 import { sections, type SectionId } from './sections';
 
+// The title block of a tab. The startup tabs come from sections.ts, the investor tabs bring their own.
+export type SectionInfo = { index: number; total: number; label: string; intro: string };
+
 type SectionCardProps = {
-  id: SectionId;
+  id?: SectionId;
+  info?: SectionInfo;
   // The who-can-see-this switch, for the sections that have one
   visibility?: ReactNode;
   children: ReactNode;
@@ -20,6 +24,7 @@ type SectionCardProps = {
 // Each tab brings its own form, and calls onSave from the button here.
 export function SectionCard({
   id,
+  info,
   visibility,
   children,
   error,
@@ -29,18 +34,18 @@ export function SectionCard({
   canSave = true,
 }: SectionCardProps) {
   const index = sections.findIndex((section) => section.id === id);
-  const section = sections[index];
+  const shown = info ?? { index: index + 1, total: sections.length, ...sections[index] };
   return (
     <section className="min-w-0 rounded-xl border border-line bg-white">
       <div className="flex flex-wrap items-start justify-between gap-4 border-b border-line-soft p-5 sm:p-6">
         <div className="max-w-[460px]">
           <p className="font-mono text-label uppercase tracking-[0.08em] text-muted">
-            Section {index + 1} of {sections.length}
+            Section {shown.index} of {shown.total}
           </p>
           <h1 className="mt-1.5 text-[28px] font-medium tracking-[-0.03em] text-ink">
-            {section.label}
+            {shown.label}
           </h1>
-          <p className="mt-1 text-sm">{section.intro}</p>
+          <p className="mt-1 text-sm">{shown.intro}</p>
         </div>
         {visibility}
       </div>
@@ -57,7 +62,7 @@ export function SectionCard({
             {saved ? '✓ Saved' : ''}
           </p>
           <Button onClick={onSave} disabled={saving || !canSave}>
-            {saving ? 'Saving...' : `Save ${section.label.toLowerCase()}`}
+            {saving ? 'Saving...' : `Save ${shown.label.toLowerCase()}`}
           </Button>
         </div>
       )}

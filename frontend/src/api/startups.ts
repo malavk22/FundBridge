@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { apiFetch, jsonBody } from '../lib/api';
 
 // The basics section of a startup profile (PUT replaces all of it: a field that is left out is cleared)
@@ -104,25 +104,54 @@ export const useSaveStartupPrivacy = (orgId: string) =>
 
 // The lists of a startup (founders, metrics ...): GET, POST, PATCH /:id and DELETE /:id
 export type ListPath =
-  'founders' | 'metrics' | 'financials' | 'prior-funding' | 'achievements' | 'ip' | 'risks';
+  | 'founders'
+  | 'metrics'
+  | 'financials'
+  | 'prior-funding'
+  | 'achievements'
+  | 'ip'
+  | 'risks'
+  | 'portfolio'
+  | 'exits';
+
+// The same list code serves a startup's lists and an investor's portfolio and exits
+export type ListOwner = 'startups' | 'investors';
 
 const listKey = (orgId: string, path: ListPath) => ['startup', orgId, path];
 
-export const useStartupList = <T>(orgId: string, path: ListPath) =>
+// Starts a list request early, so it runs at the same time as the profile request
+export function prefetchStartupList(
+  queryClient: QueryClient,
+  orgId: string,
+  path: ListPath,
+  owner: ListOwner = 'startups',
+) {
+  return queryClient.prefetchQuery({
+    queryKey: listKey(orgId, path),
+    queryFn: () => apiFetch<unknown[]>(`/${owner}/${orgId}/${path}`),
+  });
+}
+
+export const useStartupList = <T>(orgId: string, path: ListPath, owner: ListOwner = 'startups') =>
   useQuery({
     queryKey: listKey(orgId, path),
-    queryFn: () => apiFetch<T[]>(`/startups/${orgId}/${path}`),
+    queryFn: () => apiFetch<T[]>(`/${owner}/${orgId}/${path}`),
+    // an answer from prefetchStartupList is used, not asked for again
+    staleTime: 10_000,
   });
 
 // The lists count in the completeness, so the profile is read again after a change
-export function useListChange(orgId: string, path: ListPath) {
+export function useListChange(orgId: string, path: ListPath, owner: ListOwner = 'startups') {
   const queryClient = useQueryClient();
+  // An investor's exits belong to portfolio items, so all of the lists are read again
+  const lists = owner === 'investors' ? ['startup', orgId] : listKey(orgId, path);
+  const profile = owner === 'investors' ? ['investor', orgId] : key(orgId);
   const refresh = () =>
     Promise.all([
-      queryClient.invalidateQueries({ queryKey: listKey(orgId, path) }),
-      queryClient.invalidateQueries({ queryKey: key(orgId), exact: true }),
+      queryClient.invalidateQueries({ queryKey: lists }),
+      queryClient.invalidateQueries({ queryKey: profile, exact: true }),
     ]);
-  const base = `/startups/${orgId}/${path}`;
+  const base = `/${owner}/${orgId}/${path}`;
   return {
     create: useMutation({
       mutationFn: (body: object) => apiFetch(base, jsonBody('POST', body)),

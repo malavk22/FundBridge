@@ -71,7 +71,9 @@ describe('marks and the "left" sentence', () => {
     asFounder({ ...allDone, market: 0.4, traction: 0 });
     renderApp('/app/profile/edit/basics');
 
-    const nav = within(await screen.findByRole('navigation', { name: 'Profile sections' }));
+    // the page shows its layout first, the marks come with the profile
+    await screen.findByText('Market and Traction are left.');
+    const nav = within(screen.getByRole('navigation', { name: 'Profile sections' }));
     expect(
       within(nav.getByRole('link', { name: /Basics/ })).getByLabelText('Complete'),
     ).toBeTruthy();
@@ -412,5 +414,23 @@ describe('unsaved changes', () => {
     const event = new Event('beforeunload', { cancelable: true });
     window.dispatchEvent(event);
     expect(event.defaultPrevented).toBe(false);
+  });
+});
+
+describe('loading', () => {
+  it('shows the page layout with a placeholder while the profile is coming, and asks for the tab lists at the same time', async () => {
+    asFounder();
+    route('GET /startups/o1/founders', () => ok([]));
+    renderApp('/app/profile/edit/team');
+
+    // the layout is there before the profile is
+    expect(await screen.findByRole('navigation', { name: 'Profile sections' })).toBeTruthy();
+    await screen.findByRole('button', { name: '+ Add founder' });
+    const keys = calls.map((c) => c.key);
+    // asked once, and before the profile answer could start anything
+    expect(keys.filter((key) => key.endsWith('/startups/o1/founders'))).toHaveLength(1);
+    expect(keys.indexOf('GET /api/v1/startups/o1/founders')).toBeLessThan(
+      keys.indexOf('GET /api/v1/lookups/stages') + 2,
+    );
   });
 });

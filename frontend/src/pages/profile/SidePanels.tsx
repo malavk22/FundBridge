@@ -1,4 +1,4 @@
-import type { ScoreSection, SectionShares } from '../../api/startups';
+import type { ScoreSection } from '../../api/startups';
 import { BarChart } from '../../components/ui/BarChart';
 import { ScoreBar } from '../../components/ui/ScoreBar';
 import { paiseToUnitText, unitToPaise } from '../../lib/money';
@@ -46,18 +46,28 @@ const scoreNames: Record<ScoreSection, string> = {
 };
 
 // "Only Market is left." / "Market and Traction are left." / "5 sections are left."
-export function leftSentence(sections: SectionShares | undefined): string {
-  if (!sections) return 'Complete profiles rank higher in investor searches.';
-  const names = (Object.keys(scoreNames) as ScoreSection[])
+// names: the score sections in the order they are listed, with the words to show
+export function leftSentence(
+  sections: Record<string, number> | undefined,
+  names: Record<string, string> = scoreNames,
+): string {
+  if (!sections) return 'Complete profiles rank higher in searches.';
+  const open = Object.keys(names)
     .filter((name) => sections[name] < 1)
-    .map((name) => scoreNames[name]);
-  if (names.length === 0) return 'Every part of the score is complete.';
-  if (names.length === 1) return `Only ${names[0]} is left.`;
-  if (names.length > 3) return `${names.length} sections are left.`;
-  return `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]} are left.`;
+    .map((name) => names[name]);
+  if (open.length === 0) return 'Every part of the score is complete.';
+  if (open.length === 1) return `Only ${open[0]} is left.`;
+  if (open.length > 3) return `${open.length} sections are left.`;
+  return `${open.slice(0, -1).join(', ')} and ${open[open.length - 1]} are left.`;
 }
 
-export function CompletenessCard({ value, sections }: { value: number; sections?: SectionShares }) {
+type CardProps = {
+  value: number;
+  sections?: Record<string, number>;
+  names?: Record<string, string>;
+};
+
+export function CompletenessCard({ value, sections, names }: CardProps) {
   return (
     <div className="rounded-xl border border-line bg-white p-5">
       <p className="font-mono text-label uppercase tracking-[0.08em] text-muted">
@@ -72,7 +82,7 @@ export function CompletenessCard({ value, sections }: { value: number; sections?
       <div className="my-3.5">
         <ScoreBar value={value} tone="green" size="slim" />
       </div>
-      <p className="text-[13px] leading-[1.55]">{leftSentence(sections)}</p>
+      <p className="text-[13px] leading-[1.55]">{leftSentence(sections, names)}</p>
     </div>
   );
 }

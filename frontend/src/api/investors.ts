@@ -14,15 +14,61 @@ export type InvestorType =
 
 // The investor profile as the API returns it. Only the fields that screens use are typed here,
 // the others pass through untouched when the profile is saved again (PUT replaces all of it).
+export type InvestorSections = Record<
+  'basics' | 'thesis' | 'ticket' | 'portfolio' | 'process',
+  number
+>;
+
+// A preference is a sector, stage or city (refId) or an instrument or business model (value)
+export type PreferenceKind =
+  'SECTOR' | 'AVOID_SECTOR' | 'STAGE' | 'LOCATION' | 'INSTRUMENT' | 'BUSINESS_TYPE';
+export type Preference = { kind: PreferenceKind; refId: string | null; value: string | null };
+
 export type InvestorProfile = {
   id: string;
   investorType: InvestorType;
   yearsInvesting: number | null;
   thesis: string | null;
-  preferences: unknown[];
+  preferences: Preference[];
+  // how full each section is (0 to 1), only for the own team
+  sections?: InvestorSections;
   completenessPct?: number;
   [field: string]: unknown;
 };
+
+// The fields PUT /investors/:id takes. It replaces the whole profile, so a tab sends all of them.
+export const investorFields = [
+  'investorType',
+  'sebiRegNumber',
+  'aifCategory',
+  'isAccredited',
+  'yearsInvesting',
+  'thesis',
+  'mustHaves',
+  'ticketMinPaise',
+  'ticketMaxPaise',
+  'typicalChequePaise',
+  'yearlyBudgetBand',
+  'dealsPerYear',
+  'openToInvest',
+  'leadsRounds',
+  'boardSeat',
+  'followOnPolicy',
+  'decisionProcess',
+  'typicalTimelineDays',
+  'docsUsuallyNeeded',
+  'typicalTerms',
+  'expertise',
+] as const;
+
+// What a tab saved, on top of everything else as it was saved before
+export function profileBody(saved: InvestorProfile | null, changes: Record<string, unknown>) {
+  const body: Record<string, unknown> = {};
+  for (const field of investorFields) {
+    if (saved && saved[field] !== undefined) body[field] = saved[field];
+  }
+  return { ...body, ...changes } as Record<string, unknown> & { investorType: InvestorType };
+}
 
 export type InvestorAnswer = { profile: InvestorProfile | null };
 
@@ -40,6 +86,16 @@ export function useSaveInvestorProfile(orgId: string) {
   return useMutation({
     mutationFn: (body: Record<string, unknown> & { investorType: InvestorType }) =>
       apiFetch(`/investors/${orgId}`, jsonBody('PUT', body)),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: key(orgId) }),
+  });
+}
+
+// PUT replaces all the preference rows of the investor
+export function useSavePreferences(orgId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (preferences: Preference[]) =>
+      apiFetch(`/investors/${orgId}/preferences`, jsonBody('PUT', { preferences })),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: key(orgId) }),
   });
 }

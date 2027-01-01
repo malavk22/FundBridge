@@ -50,10 +50,12 @@ describe('GET /investors/:id', () => {
 
     const own = (await get(org.id, editor)).body.data.profile;
     expect(own.completenessPct).toBeGreaterThan(0);
+    expect(own.sections).toMatchObject({ basics: expect.any(Number), portfolio: 0 });
     for (const auth of [founder, stranger]) {
       const seen = (await get(org.id, auth)).body.data.profile;
       expect(seen).toMatchObject({ investorType: 'ANGEL', thesis: profile.thesis });
       expect(seen).not.toHaveProperty('completenessPct');
+      expect(seen).not.toHaveProperty('sections');
       expect(seen).not.toHaveProperty('searchVector');
       expect(seen).not.toHaveProperty('orgId');
     }

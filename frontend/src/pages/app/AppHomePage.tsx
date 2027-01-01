@@ -31,10 +31,10 @@ export default function AppHomePage() {
         {user?.org ? ` Organisation: ${user.org.name}.` : ' You have no organisation yet.'}
       </p>
       <p className="mt-2">The dashboard is not built yet.</p>
-      {user?.org?.kind === 'STARTUP' && (
+      {user?.org && (
         <p className="mt-2">
           <Link to="/app/profile/edit" className="underline">
-            Edit your startup profile
+            Edit your {user.org.kind === 'STARTUP' ? 'startup' : 'investor'} profile
           </Link>
         </p>
       )}

@@ -1,6 +1,6 @@
 import type { InvestorProfile } from '@prisma/client';
 import { describe, expect, it } from 'vitest';
-import { investorCompleteness, type Counts } from './completeness.js';
+import { investorCompleteness, sectionShares, type Counts } from './completeness.js';
 
 const empty = {
   investorType: 'ANGEL',
@@ -75,5 +75,30 @@ describe('investorCompleteness', () => {
       typicalTerms: 'x',
     } as Partial<InvestorProfile>;
     expect(pct(full, { sectorPrefs: 1, stagePrefs: 1, portfolio: 1 })).toBe(100);
+  });
+});
+
+describe('sectionShares', () => {
+  it('gives the share of each section from 0 to 1', () => {
+    expect(sectionShares(empty, noCounts)).toEqual({
+      basics: 0.25,
+      thesis: 0,
+      ticket: 0,
+      portfolio: 0,
+      process: 0,
+    });
+    const shares = sectionShares(
+      { ...empty, dealsPerYear: 4, thesis: 'x' },
+      { ...noCounts, portfolio: 2 },
+    );
+    expect(shares).toMatchObject({ thesis: 0.25, ticket: 0.2, portfolio: 1 });
+  });
+
+  it('adds up to the same total as investorCompleteness', () => {
+    const profile = { ...empty, yearsInvesting: 3, typicalTerms: 'x', dealsPerYear: 1 };
+    const counts = { sectorPrefs: 1, stagePrefs: 0, portfolio: 1 };
+    const s = sectionShares(profile, counts);
+    const total = 25 * s.basics + 25 * s.thesis + 20 * s.ticket + 20 * s.portfolio + 10 * s.process;
+    expect(Math.round(total * 100) / 100).toBe(investorCompleteness(profile, counts));
   });
 });

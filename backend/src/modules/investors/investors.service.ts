@@ -6,7 +6,12 @@ import { recordAudit } from '../audit/audit.service.js';
 import type { RequestContext } from '../auth/auth.types.js';
 import { getPublicOrg } from '../orgs/orgs.service.js';
 import { diffFields } from '../startups/versions.js';
-import { investorCompleteness, loadCounts, refreshCompleteness } from './completeness.js';
+import {
+  investorCompleteness,
+  loadCounts,
+  refreshCompleteness,
+  sectionShares,
+} from './completeness.js';
 import { profileFields, type PreferenceInput } from './investors.schema.js';
 
 export async function getInvestorOrg(orgId: string) {
@@ -38,7 +43,11 @@ async function shapeProfile(profile: InvestorProfile, isOwnTeam: boolean) {
   const shaped: Record<string, unknown> = { id: profile.id };
   for (const field of profileFields) shaped[field] = source[field];
   shaped.preferences = await loadPreferences(profile.id);
-  if (isOwnTeam) shaped.completenessPct = Number(profile.completenessPct);
+  if (isOwnTeam) {
+    shaped.completenessPct = Number(profile.completenessPct);
+    // how full each section is, for the ticks on the edit page
+    shaped.sections = sectionShares(profile, await loadCounts(prisma, profile.id));
+  }
   return shaped;
 }
 

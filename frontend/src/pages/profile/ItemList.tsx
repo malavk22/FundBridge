@@ -1,25 +1,20 @@
 import { useState } from 'react';
 import { useListChange, useStartupList } from '../../api/startups';
 import { Button } from '../../components/ui/Button';
-import { Checkbox } from '../../components/ui/Checkbox';
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog';
 import { ErrorState } from '../../components/ui/ErrorState';
-import { Field } from '../../components/ui/Field';
 import { FormError } from '../../components/ui/FormError';
-import { Input } from '../../components/ui/Input';
-import { Select } from '../../components/ui/Select';
-import { Textarea } from '../../components/ui/Textarea';
 import { ApiError } from '../../lib/api';
 import {
   bodyOf,
   emptyValues,
   problemsIn,
   valuesOf,
-  type FieldSpec,
   type Item,
   type ListConfig,
   type Values,
 } from './itemLists';
+import { FieldInput } from './FieldInput';
 import { useReportDirty } from './useReportDirty';
 
 type Props = {
@@ -31,8 +26,8 @@ type Props = {
 
 // A list of rows with Add, Edit and Remove. Every change is saved at once, like the founders.
 export function ItemList({ orgId, config, canEdit, onDirty }: Props) {
-  const items = useStartupList<Item>(orgId, config.path);
-  const { create, update, remove } = useListChange(orgId, config.path);
+  const items = useStartupList<Item>(orgId, config.path, config.owner);
+  const { create, update, remove } = useListChange(orgId, config.path, config.owner);
   const [editing, setEditing] = useState<{ item: Item | null } | null>(null);
   const [deleting, setDeleting] = useState<Item | null>(null);
   const [error, setError] = useState('');
@@ -86,11 +81,19 @@ export function ItemList({ orgId, config, canEdit, onDirty }: Props) {
               </div>
               {canEdit && (
                 <div className="flex gap-2">
-                  <Button variant="ghost" onClick={() => setEditing({ item })}>
-                    Edit {title}
+                  <Button
+                    variant="ghost"
+                    aria-label={`Edit ${title}`}
+                    onClick={() => setEditing({ item })}
+                  >
+                    Edit
                   </Button>
-                  <Button variant="ghost" onClick={() => setDeleting(item)}>
-                    Remove {title}
+                  <Button
+                    variant="ghost"
+                    aria-label={`Remove ${title}`}
+                    onClick={() => setDeleting(item)}
+                  >
+                    Remove
                   </Button>
                 </div>
               )}
@@ -150,7 +153,7 @@ function ItemForm({ config, item, onSave, onCancel, onDirty }: FormProps) {
     setSaving(true);
     setError('');
     try {
-      await onSave(bodyOf(config.fields, values));
+      await onSave(bodyOf(config.fields, values, item !== null));
     } catch (caught) {
       setError(caught instanceof ApiError ? caught.message : 'Something went wrong. Try again.');
       setSaving(false);
@@ -170,16 +173,19 @@ function ItemForm({ config, item, onSave, onCancel, onDirty }: FormProps) {
     >
       <FormError message={error} />
       <div className="grid gap-4 sm:grid-cols-2">
-        {config.fields.map((field) => (
-          <FieldInput
-            key={field.name}
-            config={config}
-            field={field}
-            value={values[field.name]}
-            problem={problems[field.name]}
-            onChange={set}
-          />
-        ))}
+        {/* a field that only belongs to a new row (createOnly) is not shown when changing a row */}
+        {config.fields
+          .filter((field) => !(item && field.createOnly))
+          .map((field) => (
+            <FieldInput
+              key={field.name}
+              idPrefix={config.path}
+              field={field}
+              value={values[field.name]}
+              problem={problems[field.name]}
+              onChange={set}
+            />
+          ))}
       </div>
       <div className="flex gap-2.5">
         <Button type="submit" disabled={saving}>
@@ -190,53 +196,5 @@ function ItemForm({ config, item, onSave, onCancel, onDirty }: FormProps) {
         </Button>
       </div>
     </form>
-  );
-}
-
-type InputProps = {
-  config: ListConfig;
-  field: FieldSpec;
-  value: string | boolean;
-  problem?: string;
-  onChange: (name: string, value: string | boolean) => void;
-};
-
-function FieldInput({ config, field, value, problem, onChange }: InputProps) {
-  const id = `${config.path}-${field.name}`;
-  if (field.kind === 'checkbox') {
-    return (
-      <Checkbox checked={value === true} onChange={(e) => onChange(field.name, e.target.checked)}>
-        {field.label}
-      </Checkbox>
-    );
-  }
-  const text = String(value);
-  const common = { id, value: text, 'aria-invalid': !!problem };
-  const wide = field.kind === 'textarea' ? 'sm:col-span-2' : '';
-  return (
-    <div className={wide}>
-      <Field label={field.label} htmlFor={id} error={problem}>
-        {field.kind === 'textarea' ? (
-          <Textarea rows={3} {...common} onChange={(e) => onChange(field.name, e.target.value)} />
-        ) : field.kind === 'select' ? (
-          <Select {...common} onChange={(e) => onChange(field.name, e.target.value)}>
-            <option value="">Choose one</option>
-            {field.options?.map(([id2, name]) => (
-              <option key={id2} value={id2}>
-                {name}
-              </option>
-            ))}
-          </Select>
-        ) : (
-          <Input
-            {...common}
-            type={field.kind === 'date' ? 'date' : 'text'}
-            inputMode={field.kind === 'lakh' || field.kind === 'crore' ? 'decimal' : undefined}
-            placeholder={field.placeholder}
-            onChange={(e) => onChange(field.name, e.target.value)}
-          />
-        )}
-      </Field>
-    </div>
   );
 }

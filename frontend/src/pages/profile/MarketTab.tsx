@@ -59,9 +59,9 @@ export function MarketTab({ orgId, profile, canEdit, onDirty }: TabProps) {
   }
 
   const sizes = [
-    ['tam', 'Total market (TAM), ₹ crore'],
-    ['sam', 'Market you can serve (SAM), ₹ crore'],
-    ['som', 'Market you can win (SOM), ₹ crore'],
+    ['tam', 'TAM (₹ crore)', 'Total market'],
+    ['sam', 'SAM (₹ crore)', 'Market you can serve'],
+    ['som', 'SOM (₹ crore)', 'Market you can win'],
   ] as const;
   return (
     <SectionCard
@@ -75,8 +75,14 @@ export function MarketTab({ orgId, profile, canEdit, onDirty }: TabProps) {
       <form onSubmit={handleSubmit(onSave)} noValidate>
         <fieldset disabled={!canEdit} className="flex flex-col gap-5">
           <div className="grid gap-4 sm:grid-cols-3">
-            {sizes.map(([name, label]) => (
-              <Field key={name} label={label} htmlFor={name} error={errors[name]?.message}>
+            {sizes.map(([name, label, hint]) => (
+              <Field
+                key={name}
+                label={label}
+                htmlFor={name}
+                hint={hint}
+                error={errors[name]?.message}
+              >
                 <Input
                   id={name}
                   inputMode="decimal"

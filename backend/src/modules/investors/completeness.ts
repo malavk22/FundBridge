@@ -29,8 +29,9 @@ function share(parts: boolean[]) {
   return parts.filter(Boolean).length / parts.length;
 }
 
-// 0 to 100, two decimals
-export function investorCompleteness(profile: InvestorProfile, counts: Counts) {
+// How much of each section is filled, from 0 to 1. The edit page shows it as ticks.
+// Exits are not part of the score (docs/07-scoring.md), so they are not here.
+export function sectionShares(profile: InvestorProfile, counts: Counts) {
   const basics = share([
     true, // the investor type is required, so it is always filled
     filled(profile.yearsInvesting),
@@ -45,13 +46,16 @@ export function investorCompleteness(profile: InvestorProfile, counts: Counts) {
   ]);
   const ticket = share(TICKET_FIELDS.map((field) => filled(profile[field])));
   const process = share(PROCESS_FIELDS.map((field) => filled(profile[field])));
+  return { basics, thesis, ticket, portfolio: counts.portfolio >= 1 ? 1 : 0, process };
+}
 
-  const total =
-    WEIGHTS.basics * basics +
-    WEIGHTS.thesis * thesis +
-    WEIGHTS.ticket * ticket +
-    (counts.portfolio >= 1 ? WEIGHTS.portfolio : 0) +
-    WEIGHTS.process * process;
+// 0 to 100, two decimals
+export function investorCompleteness(profile: InvestorProfile, counts: Counts) {
+  const shares = sectionShares(profile, counts);
+  const total = (Object.keys(WEIGHTS) as (keyof typeof WEIGHTS)[]).reduce(
+    (sum, section) => sum + WEIGHTS[section] * shares[section],
+    0,
+  );
   return Math.round(total * 100) / 100;
 }
 

@@ -101,12 +101,6 @@ describe('the edit page', () => {
     expect(screen.getByText('62')).toBeTruthy(); // completeness, rounded
   });
 
-  it('sends an investor to the dashboard, and an unknown tab to basics', async () => {
-    logIn(() => userFor('INVESTOR_OWNER', { id: 'o2', kind: 'INVESTOR', name: 'Blume' }));
-    renderApp('/app/profile/edit/basics');
-    expect(await screen.findByText(/Hello, Aarav Patel/)).toBeTruthy();
-  });
-
   it('redirects an unknown tab to basics', async () => {
     asFounder(profile());
     renderApp('/app/profile/edit/nonsense');
@@ -281,7 +275,7 @@ describe('market tab', () => {
     renderApp('/app/profile/edit/market');
 
     expect(await screen.findByDisplayValue('1200')).toBeTruthy(); // 1200 crore
-    fireEvent.change(screen.getByLabelText(/Market you can serve/), { target: { value: '350.5' } });
+    fireEvent.change(screen.getByLabelText(/SAM/), { target: { value: '350.5' } });
     fireEvent.click(screen.getByRole('button', { name: 'Save market' }));
 
     expect(await screen.findByText('✓ Saved')).toBeTruthy();
@@ -298,7 +292,7 @@ describe('market tab', () => {
     asFounder(profile());
     renderApp('/app/profile/edit/market');
 
-    fireEvent.change(await screen.findByLabelText(/Market you can serve/), {
+    fireEvent.change(await screen.findByLabelText(/SAM/), {
       target: { value: '5000' },
     });
     fireEvent.click(screen.getByRole('button', { name: 'Save market' }));

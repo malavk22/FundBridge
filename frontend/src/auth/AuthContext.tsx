@@ -1,5 +1,13 @@
 import { useQueryClient } from '@tanstack/react-query';
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import type { ReactNode } from 'react';
 import {
   ApiError,
@@ -67,25 +75,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(me);
   }, []);
 
+  // Once per page load. The ref also stops the development double-run of effects from asking /me twice.
+  const restoreStarted = useRef(false);
   useEffect(() => {
-    let cancelled = false;
+    if (restoreStarted.current) return;
+    restoreStarted.current = true;
     async function restoreSession() {
       try {
-        if (await refreshAccessToken()) {
-          const me = await apiFetch<CurrentUser>('/me');
-          if (!cancelled) showUser(me);
-        }
+        if (await refreshAccessToken()) showUser(await apiFetch<CurrentUser>('/me'));
       } catch {
         // Server not reachable: stay logged out, the login page shows its own errors
       } finally {
-        if (!cancelled) setLoading(false);
+        setLoading(false);
       }
     }
     restoreSession();
-    return () => {
-      cancelled = true;
-    };
-  }, []);
+  }, [showUser]);
 
   // The login worked, now read the profile. One more try if that fails. If it still fails, end the
   // session again: the person must never be half logged in, or see "failed" while logged in.

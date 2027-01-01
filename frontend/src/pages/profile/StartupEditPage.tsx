@@ -1,11 +1,13 @@
-import { useCallback, useEffect, useState, type ReactNode } from 'react';
-import { Navigate, NavLink, useBlocker, useParams } from 'react-router-dom';
+import { useQueryClient } from '@tanstack/react-query';
+import { useEffect, useState, type ReactNode } from 'react';
+import { Navigate, NavLink, useParams } from 'react-router-dom';
 import { useLocations, useSectors, useStages } from '../../api/lookups';
-import { useStartup } from '../../api/startups';
+import { prefetchStartupList, useStartup, type ListPath } from '../../api/startups';
 import { useAuth } from '../../auth/AuthContext';
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog';
 import { EmptyState } from '../../components/ui/EmptyState';
 import { ErrorState } from '../../components/ui/ErrorState';
+import { Skeleton } from '../../components/ui/Skeleton';
 import { BasicsTab } from './BasicsTab';
 import { ListsTab } from './ListsTab';
 import { MarketTab } from './MarketTab';
@@ -13,57 +15,55 @@ import { PrivacyTab } from './PrivacyTab';
 import { ProductTab } from './ProductTab';
 import { sectionPath, sections, type SectionId } from './sections';
 import { CompletenessCard, MrrPreview } from './SidePanels';
+import { TabPlaceholder } from './TabPlaceholder';
 import { TeamTab } from './TeamTab';
 import type { TabProps } from './tabProps';
 import type { Row } from './tractionRows';
 import { TractionTab } from './TractionTab';
+import { useUnsavedWarning } from './useUnsavedWarning';
+
+// The lists each tab reads, so they can be asked for while the profile is still loading
+const tabLists: Partial<Record<SectionId, ListPath[]>> = {
+  team: ['founders'],
+  traction: ['metrics'],
+  financials: ['financials', 'prior-funding'],
+  achievements: ['achievements', 'ip'],
+  risks: ['risks'],
+};
 
 // /app/profile/edit/:tab, for the team of a startup (screen 15)
 export default function StartupEditPage() {
   const { user } = useAuth();
   const { tab } = useParams();
   const orgId = user?.org?.id ?? '';
+  const queryClient = useQueryClient();
   const startup = useStartup(orgId);
+  // Only the Basics tab needs the lookup lists
   const lookups = [useLocations(), useSectors(), useStages()];
+  const needsLookups = tab === 'basics';
   const [tractionRows, setTractionRows] = useState<Row[]>([]);
-  // true while the open tab holds changes that are not saved
-  const [dirty, setDirty] = useState(false);
-  const onDirty = useCallback((value: boolean) => setDirty(value), []);
-
-  // Moving to another address with unsaved changes asks first (the back button too)
-  const blocker = useBlocker(
-    ({ currentLocation, nextLocation }) =>
-      dirty && currentLocation.pathname !== nextLocation.pathname,
-  );
-  // Closing or reloading the browser tab is asked by the browser itself
+  // Unsaved changes: a tab reports them, and leaving the page asks first
+  const { onDirty, blocker } = useUnsavedWarning();
+  // Ask for the tab's lists now, at the same time as the profile, not after it
   useEffect(() => {
-    if (!dirty) return;
-    const warn = (event: BeforeUnloadEvent) => event.preventDefault();
-    window.addEventListener('beforeunload', warn);
-    return () => window.removeEventListener('beforeunload', warn);
-  }, [dirty]);
-
+    const paths = tabLists[tab as SectionId] ?? [];
+    if (orgId) paths.forEach((path) => prefetchStartupList(queryClient, orgId, path));
+  }, [orgId, tab, queryClient]);
   // Investors have their own edit page. Somebody without an organisation is sent to onboarding first.
   if (!user?.org || user.org.kind !== 'STARTUP') return <Navigate to="/app" replace />;
   const current = sections.find((section) => section.id === tab);
   if (!current) return <Navigate to={sectionPath('basics')} replace />;
 
-  if (startup.isError || lookups.some((query) => query.isError)) {
+  if (startup.isError || (needsLookups && lookups.some((query) => query.isError))) {
     return (
       <ErrorState title="Could not load your profile">
         Check your connection and reload the page.
       </ErrorState>
     );
   }
-  if (!startup.data || lookups.some((query) => !query.data)) {
-    return (
-      <p role="status" className="text-sm text-muted">
-        Loading...
-      </p>
-    );
-  }
-
-  const profile = startup.data.profile;
+  // Until the data is here, the page shows its layout with grey blocks
+  const loaded = Boolean(startup.data) && (!needsLookups || lookups.every((query) => query.data));
+  const profile = startup.data?.profile ?? null;
   const props: TabProps = {
     orgId,
     orgName: user.org.name,
@@ -108,7 +108,9 @@ export default function StartupEditPage() {
             ))}
           </ul>
         </nav>
-        {profile || current.id === 'basics' ? (
+        {!loaded ? (
+          <TabPlaceholder />
+        ) : profile || current.id === 'basics' ? (
           // key: a different tab starts with its own fresh form
           <div key={current.id}>{tabs[current.id]()}</div>
         ) : (
@@ -118,7 +120,11 @@ export default function StartupEditPage() {
         )}
         <div className="flex flex-col gap-5">
           {current.id === 'traction' && <MrrPreview rows={tractionRows} />}
-          <CompletenessCard value={profile?.completenessPct ?? 0} sections={profile?.sections} />
+          {loaded ? (
+            <CompletenessCard value={profile?.completenessPct ?? 0} sections={profile?.sections} />
+          ) : (
+            <Skeleton className="h-36 w-full rounded-xl" />
+          )}
         </div>
       </div>
       <ConfirmDialog
