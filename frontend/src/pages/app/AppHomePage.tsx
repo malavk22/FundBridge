@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../auth/AuthContext';
 import { Button } from '../../components/ui/Button';
 import { FormError } from '../../components/ui/FormError';
@@ -31,6 +31,13 @@ export default function AppHomePage() {
         {user?.org ? ` Organisation: ${user.org.name}.` : ' You have no organisation yet.'}
       </p>
       <p className="mt-2">The dashboard is not built yet.</p>
+      {user?.org?.kind === 'STARTUP' && (
+        <p className="mt-2">
+          <Link to="/app/profile/edit" className="underline">
+            Edit your startup profile
+          </Link>
+        </p>
+      )}
       <div className="mt-4">
         <FormError message={logoutError ?? undefined} />
       </div>

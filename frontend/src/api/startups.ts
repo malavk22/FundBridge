@@ -22,11 +22,42 @@ export type StartupBasics = {
   demoVideoUrl: string | null;
 };
 
+export type StartupProduct = {
+  problem: string | null;
+  solution: string | null;
+  uniqueValue: string | null;
+  revenueModel: string | null;
+  pricing: string | null;
+  targetCustomer: string | null;
+  gtmPlan: string | null;
+  trl: number | null;
+};
+
+// Market sizes are paise strings
+export type StartupMarket = {
+  tamPaise: string | null;
+  samPaise: string | null;
+  somPaise: string | null;
+  marketSources: string | null;
+  competitors: string | null;
+};
+
+export type Visibility = 'PUBLIC' | 'VERIFIED_INVESTORS' | 'CONNECTIONS_ONLY';
+export type VisibilitySettings = {
+  basics: Visibility;
+  team: Visibility;
+  traction: Visibility;
+  financials: Visibility;
+};
+
 export type StartupProfile = {
   id: string;
   basics: StartupBasics | null;
+  product: StartupProduct | null;
+  market: StartupMarket | null;
   // Only the own team gets these
   completenessPct?: number;
+  visibility?: VisibilitySettings;
 };
 
 // profile is null until the basics are saved for the first time
@@ -41,11 +72,87 @@ export const useStartup = (orgId: string | undefined) =>
     enabled: Boolean(orgId),
   });
 
-export function useSaveStartupBasics(orgId: string) {
+// PUT replaces one section and the server recalculates the completeness, so the profile is read again
+function useSaveSection<T>(orgId: string, section: string) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (basics: Partial<StartupBasics> & { legalName: string }) =>
-      apiFetch(`/startups/${orgId}/basics`, jsonBody('PUT', basics)),
+    mutationFn: (body: T) => apiFetch(`/startups/${orgId}/${section}`, jsonBody('PUT', body)),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: key(orgId) }),
   });
 }
+
+export const useSaveStartupBasics = (orgId: string) =>
+  useSaveSection<Partial<StartupBasics> & { legalName: string }>(orgId, 'basics');
+export const useSaveStartupProduct = (orgId: string) =>
+  useSaveSection<Partial<StartupProduct>>(orgId, 'product');
+export const useSaveStartupMarket = (orgId: string) =>
+  useSaveSection<Partial<StartupMarket>>(orgId, 'market');
+// The four settings are always sent together. Financials cannot be opened up.
+export const useSaveStartupPrivacy = (orgId: string) =>
+  useSaveSection<{
+    privacyBasics: Visibility;
+    privacyTeam: Visibility;
+    privacyTraction: Visibility;
+    privacyFinancials: 'CONNECTIONS_ONLY';
+  }>(orgId, 'privacy');
+
+// The lists of a startup (founders, metrics ...): GET, POST, PATCH /:id and DELETE /:id
+export type ListPath = 'founders' | 'metrics';
+
+const listKey = (orgId: string, path: ListPath) => ['startup', orgId, path];
+
+export const useStartupList = <T>(orgId: string, path: ListPath) =>
+  useQuery({
+    queryKey: listKey(orgId, path),
+    queryFn: () => apiFetch<T[]>(`/startups/${orgId}/${path}`),
+  });
+
+// The lists count in the completeness, so the profile is read again after a change
+export function useListChange(orgId: string, path: ListPath) {
+  const queryClient = useQueryClient();
+  const refresh = () =>
+    Promise.all([
+      queryClient.invalidateQueries({ queryKey: listKey(orgId, path) }),
+      queryClient.invalidateQueries({ queryKey: key(orgId), exact: true }),
+    ]);
+  const base = `/startups/${orgId}/${path}`;
+  return {
+    create: useMutation({
+      mutationFn: (body: object) => apiFetch(base, jsonBody('POST', body)),
+      onSuccess: refresh,
+    }),
+    update: useMutation({
+      mutationFn: (args: { id: string; body: object }) =>
+        apiFetch(`${base}/${args.id}`, jsonBody('PATCH', args.body)),
+      onSuccess: refresh,
+    }),
+    remove: useMutation({
+      mutationFn: (id: string) => apiFetch(`${base}/${id}`, { method: 'DELETE' }),
+      onSuccess: refresh,
+    }),
+  };
+}
+
+export type Founder = {
+  id: string;
+  fullName: string;
+  roleTitle: string;
+  isFullTime: boolean;
+  yearsExperience: number | null;
+  domainYears: number | null;
+  pastStartupsCount: number;
+  pastExitsCount: number;
+  linkedinUrl: string | null;
+  equityPct: number | null;
+  sortOrder: number;
+};
+
+// One month of numbers. Money is a paise string, and the month comes as "2026-07-01".
+export type MetricSnapshot = {
+  id: string;
+  month: string;
+  mrrPaise: string | null;
+  customers: number | null;
+  activeUsers: number | null;
+  burnPaise: string | null;
+};

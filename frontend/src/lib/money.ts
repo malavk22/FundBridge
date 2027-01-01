@@ -45,3 +45,31 @@ export function formatRupees(paise: bigint): string {
   if (rupees >= 100_000n) return '₹1 lakh'; // 99,999.995 rounds up to a lakh
   return `₹${rupees.toLocaleString('en-IN')}`;
 }
+
+// The edit forms ask for lakh or crore, because that is how founders think about money.
+// A typed "1.6" lakh is exactly 16,000,000 paise: the text is split at the dot, never turned into a float.
+export type Unit = 'lakh' | 'crore';
+const UNIT_PAISE: Record<Unit, bigint> = { lakh: PAISE_PER_LAKH, crore: PAISE_PER_CRORE };
+const UNIT_DIGITS = 4; // decimals kept: 1 lakh = 10^7 paise, so 4 decimals is always whole paise
+
+// "1.6", "12,50", "" -> paise. Returns null for an empty or invalid text.
+export function unitToPaise(input: string, unit: Unit): bigint | null {
+  const cleaned = input.replace(/[₹,\s]/g, '');
+  const match = /^(\d+)(?:\.(\d{1,4}))?$/.exec(cleaned);
+  if (!match) return null;
+  const fraction = (match[2] ?? '').padEnd(UNIT_DIGITS, '0');
+  const scaled = BigInt(match[1]) * 10n ** BigInt(UNIT_DIGITS) + BigInt(fraction);
+  const paise = (scaled * UNIT_PAISE[unit]) / 10n ** BigInt(UNIT_DIGITS);
+  return paise > MAX_PAISE ? null : paise;
+}
+
+// paise -> "1.6" (up to 4 decimals, no trailing zeros). Exact for anything unitToPaise made.
+export function paiseToUnitText(paise: bigint, unit: Unit): string {
+  const scaled = (paise * 10n ** BigInt(UNIT_DIGITS)) / UNIT_PAISE[unit];
+  const whole = scaled / 10n ** BigInt(UNIT_DIGITS);
+  const fraction = (scaled % 10n ** BigInt(UNIT_DIGITS))
+    .toString()
+    .padStart(UNIT_DIGITS, '0')
+    .replace(/0+$/, '');
+  return fraction ? `${whole}.${fraction}` : whole.toString();
+}

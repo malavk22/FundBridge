@@ -17,6 +17,7 @@ import VerifyEmailPage from './pages/auth/VerifyEmailPage';
 import AppHomePage from './pages/app/AppHomePage';
 import InvitePage from './pages/invite/InvitePage';
 import OnboardingPage from './pages/onboarding/OnboardingPage';
+import StartupEditPage from './pages/profile/StartupEditPage';
 import LandingPage from './pages/landing/LandingPage';
 import AboutPage from './pages/legal/AboutPage';
 import PrivacyPage from './pages/legal/PrivacyPage';
@@ -60,6 +61,8 @@ export default function App() {
         <Route element={<RequireOrganisation />}>
           <Route element={<UserLayout />}>
             <Route index element={<AppHomePage />} />
+            <Route path="profile/edit" element={<Navigate to="basics" replace />} />
+            <Route path="profile/edit/:tab" element={<StartupEditPage />} />
             <Route path="*" element={<NotFoundPage />} />
           </Route>
         </Route>
