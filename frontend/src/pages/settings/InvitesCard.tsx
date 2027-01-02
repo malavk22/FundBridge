@@ -104,7 +104,10 @@ export function InvitesCard({ orgId }: { orgId: string }) {
                   size="sm"
                   disabled={cancel.isPending}
                   aria-label={`Cancel the invite to ${invite.email}`}
-                  onClick={() => cancel.mutate(invite.id)}
+                  onClick={() => {
+                    setSentTo(undefined); // "Invite sent" would be wrong now
+                    cancel.mutate(invite.id);
+                  }}
                 >
                   Cancel
                 </Button>

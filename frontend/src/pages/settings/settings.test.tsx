@@ -125,6 +125,7 @@ describe('settings: security', () => {
       return ok({ backupCodes: ['aaaaa-11111', 'bbbbb-22222'] });
     });
     click('Turn on');
+    expect(await screen.findByTitle('QR code for your authenticator app')).toBeTruthy();
     expect((await screen.findByTestId('totp-key')).textContent).toBe('ABCDEFGH');
     type('2. The 6 digit code it shows', '123 456');
     click('Turn on two-factor');
@@ -250,6 +251,7 @@ describe('settings: team and invites', () => {
     expect(sent('POST /orgs/o1/invites')[1]).toEqual({ email: 'new@x.in', permission: 'VIEWER' });
     fireEvent.click(await screen.findByRole('button', { name: 'Cancel the invite to new@x.in' }));
     expect(await screen.findByText('No open invites.')).toBeTruthy();
+    expect(screen.queryByText(/Invite sent/)).toBeNull();
   });
 
   it('a viewer sees the team, and no buttons or invites', async () => {

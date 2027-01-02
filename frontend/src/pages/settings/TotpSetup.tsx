@@ -1,4 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
+import { QRCodeSVG } from 'qrcode.react';
 import { useForm } from 'react-hook-form';
 import { enableTotp } from '../../api/settings';
 import { Button } from '../../components/ui/Button';
@@ -41,9 +42,14 @@ export function TotpSetup({ otpauthUrl, onEnabled, onCancel }: TotpSetupProps) {
   return (
     <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col gap-4">
       <div className="text-sm">
-        <p>
-          1. In your authenticator app, add an account and choose to enter a setup key. Use the name
-          FundBridge and this key (time based):
+        <p>1. Scan this with your authenticator app.</p>
+        {/* Drawn here in the browser, so the secret is not sent to any other service */}
+        <div className="mt-3 w-fit rounded-md border border-line bg-white p-3">
+          <QRCodeSVG value={otpauthUrl} size={176} title="QR code for your authenticator app" />
+        </div>
+        <p className="mt-4">
+          Cannot scan it? Add an account in the app with the name FundBridge and this setup key
+          (time based):
         </p>
         {/* Groups of four are easier to type. Selecting the text copies it without the gaps. */}
         <p
