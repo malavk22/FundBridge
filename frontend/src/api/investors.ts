@@ -85,8 +85,13 @@ export function useSaveInvestorProfile(orgId: string) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (body: Record<string, unknown> & { investorType: InvestorType }) =>
-      apiFetch(`/investors/${orgId}`, jsonBody('PUT', body)),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: key(orgId) }),
+      apiFetch<InvestorProfile>(`/investors/${orgId}`, jsonBody('PUT', body)),
+    // The answer is the saved profile with its new score and ticks, so it is shown at once
+    // instead of reading the profile again. A read that is still running could be older, so it is stopped.
+    onSuccess: async (profile) => {
+      await queryClient.cancelQueries({ queryKey: key(orgId) });
+      queryClient.setQueryData<InvestorAnswer>(key(orgId), { profile });
+    },
   });
 }
 

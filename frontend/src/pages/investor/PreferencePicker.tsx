@@ -22,7 +22,8 @@ const businessTypes: [string, string][] = [
 
 type Props = {
   value: Preference[];
-  onChange: (next: Preference[]) => void;
+  // Takes a function, so two quick clicks both build on the newest choices
+  onChange: (update: (current: Preference[]) => Preference[]) => void;
   sectors: Sector[]; // the main sectors only
   stages: Stage[];
   locations: Location[];
@@ -32,21 +33,24 @@ type Props = {
 const byLookup: PreferenceKind[] = ['SECTOR', 'AVOID_SECTOR', 'STAGE', 'LOCATION'];
 const keyOf = (row: Preference) => (row.refId ?? row.value) as string;
 
+// The choices after one click on a chip
+function toggled(rows: Preference[], kind: PreferenceKind, key: string): Preference[] {
+  const without = (other: string) => rows.filter((row) => row.kind !== other || keyOf(row) !== key);
+  if (rows.some((row) => row.kind === kind && keyOf(row) === key)) return without(kind);
+  const isLookup = byLookup.includes(kind);
+  const added = { kind, refId: isLookup ? key : null, value: isLookup ? null : key };
+  // A sector is either wanted or avoided (the server refuses both), so the last choice wins
+  if (kind === 'SECTOR') return [...without('AVOID_SECTOR'), added];
+  if (kind === 'AVOID_SECTOR') return [...without('SECTOR'), added];
+  return [...rows, added];
+}
+
 export function PreferencePicker({ value, onChange, sectors, stages, locations }: Props) {
   const has = (kind: PreferenceKind, key: string) =>
     value.some((row) => row.kind === kind && keyOf(row) === key);
 
-  function toggle(kind: PreferenceKind, key: string) {
-    if (has(kind, key)) {
-      onChange(value.filter((row) => !(row.kind === kind && keyOf(row) === key)));
-      return;
-    }
-    const isLookup = byLookup.includes(kind);
-    // A sector is either wanted or avoided (the server refuses both), so the last choice wins
-    const opposite = { SECTOR: 'AVOID_SECTOR', AVOID_SECTOR: 'SECTOR' }[kind as string];
-    const others = value.filter((row) => !(row.kind === opposite && keyOf(row) === key));
-    onChange([...others, { kind, refId: isLookup ? key : null, value: isLookup ? null : key }]);
-  }
+  const toggle = (kind: PreferenceKind, key: string) =>
+    onChange((current) => toggled(current, kind, key));
 
   const groups: { kind: PreferenceKind; label: string; options: [string, string][] }[] = [
     { kind: 'SECTOR', label: 'Sectors you invest in', options: sectors.map((s) => [s.id, s.name]) },

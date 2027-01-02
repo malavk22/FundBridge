@@ -2,6 +2,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import {
+  profileBody,
   useSaveInvestorProfile,
   type InvestorProfile,
   type InvestorType,
@@ -37,18 +38,12 @@ type Props = {
 };
 
 // PUT replaces the whole profile, so what this step does not show is sent back as it was saved.
-// preferences have their own route, the others are answers only.
 function toBody(form: InvestorBasicsForm, saved: InvestorProfile | null) {
-  const rest: Record<string, unknown> = { ...saved };
-  delete rest.id;
-  delete rest.preferences;
-  delete rest.completenessPct;
-  return {
-    ...rest,
+  return profileBody(saved, {
     investorType: form.investorType as InvestorType,
     yearsInvesting: form.yearsInvesting.trim() ? Number(form.yearsInvesting) : null,
     thesis: form.thesis.trim() || null,
-  };
+  });
 }
 
 // Step 2 for an investor: who they are and what they look for. The rest is on the edit page.

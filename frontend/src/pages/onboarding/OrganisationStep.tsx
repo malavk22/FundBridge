@@ -85,7 +85,7 @@ export function OrganisationStep({
           <Field label="Website" htmlFor="org-website" error={errors.website?.message}>
             <Input
               id="org-website"
-              placeholder="krishigrid.in"
+              placeholder={isStartup ? 'krishigrid.in' : 'yourfund.in'}
               aria-invalid={!!errors.website}
               {...register('website')}
             />

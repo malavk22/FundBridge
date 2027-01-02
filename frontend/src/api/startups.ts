@@ -93,14 +93,27 @@ export const useSaveStartupProduct = (orgId: string) =>
   useSaveSection<Partial<StartupProduct>>(orgId, 'product');
 export const useSaveStartupMarket = (orgId: string) =>
   useSaveSection<Partial<StartupMarket>>(orgId, 'market');
-// The four settings are always sent together. Financials cannot be opened up.
-export const useSaveStartupPrivacy = (orgId: string) =>
-  useSaveSection<{
-    privacyBasics: Visibility;
-    privacyTeam: Visibility;
-    privacyTraction: Visibility;
-    privacyFinancials: 'CONNECTIONS_ONLY';
-  }>(orgId, 'privacy');
+
+// Changes one setting. The server wants all four together, so the others are sent as they are now.
+// The scope makes quick changes wait for each other, so a second one never sends an old first one.
+export function useSaveStartupPrivacy(orgId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    scope: { id: `privacy-${orgId}` },
+    mutationFn: (change: Partial<VisibilitySettings>) => {
+      const saved = queryClient.getQueryData<StartupAnswer>(key(orgId))?.profile?.visibility;
+      const now = { ...saved, ...change };
+      const body = {
+        privacyBasics: now.basics,
+        privacyTeam: now.team,
+        privacyTraction: now.traction,
+        privacyFinancials: 'CONNECTIONS_ONLY', // cannot be opened up
+      };
+      return apiFetch(`/startups/${orgId}/privacy`, jsonBody('PUT', body));
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: key(orgId) }),
+  });
+}
 
 // The lists of a startup (founders, metrics ...): GET, POST, PATCH /:id and DELETE /:id
 export type ListPath =

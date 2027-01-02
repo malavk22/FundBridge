@@ -323,6 +323,7 @@ describe('step 2: investor basics', () => {
       isAccredited: true,
       preferences: [{ kind: 'STAGE', refId: ids.st1, value: null }],
       completenessPct: 10,
+      sections: { basics: 0.5, thesis: 0, ticket: 0, portfolio: 0, process: 0 },
     });
     route('PUT /investors/o2', () => ok({}));
     renderApp('/app/onboarding/basics');

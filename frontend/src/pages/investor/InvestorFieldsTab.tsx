@@ -40,8 +40,9 @@ export function InvestorFieldsTab({ id, orgId, profile, canEdit, onDirty, extra 
     setSaving(true);
     setError('');
     try {
-      await save.mutateAsync(profileBody(profile, bodyOf(fields, values)));
+      // The preferences go first: the answer of the profile save then has the score with both in it
       await extra?.save();
+      await save.mutateAsync(profileBody(profile, bodyOf(fields, values)));
       setBaseline(values);
       setSavedOnce(true);
     } catch (caught) {

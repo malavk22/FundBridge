@@ -18,7 +18,7 @@ type Props = {
   hideLabel?: boolean;
 };
 
-// "Who can see this" for one section. It saves at once, and sends all four settings together.
+// "Who can see this" for one section. It saves at once.
 export function VisibilityControl({ orgId, profile, section, isOwner, hideLabel = false }: Props) {
   const save = useSaveStartupPrivacy(orgId);
   const [error, setError] = useState('');
@@ -26,15 +26,9 @@ export function VisibilityControl({ orgId, profile, section, isOwner, hideLabel 
   if (!current) return null;
 
   async function change(value: Visibility) {
-    if (!current) return;
     setError('');
     try {
-      await save.mutateAsync({
-        privacyBasics: section === 'basics' ? value : current.basics,
-        privacyTeam: section === 'team' ? value : current.team,
-        privacyTraction: section === 'traction' ? value : current.traction,
-        privacyFinancials: 'CONNECTIONS_ONLY',
-      });
+      await save.mutateAsync({ [section]: value });
     } catch {
       setError('Could not change this. Try again.');
     }

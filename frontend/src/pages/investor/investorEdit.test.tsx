@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { calls, logIn, ok, renderApp, route, userFor, ids } from '../../test/mockApi';
 
@@ -91,7 +91,7 @@ describe('the investor edit page', () => {
 
   it('saves the basics with the other fields as they were saved, and expertise as a list', async () => {
     asInvestor();
-    route('PUT /investors/o2', () => ok({}));
+    route('PUT /investors/o2', () => ok(saved));
     renderApp('/app/profile/edit/basics');
 
     fireEvent.change(await screen.findByLabelText('Years investing'), { target: { value: '8' } });
@@ -119,7 +119,7 @@ describe('the investor edit page', () => {
 
   it('checks the years and the ticket order before sending', async () => {
     asInvestor();
-    route('PUT /investors/o2', () => ok({}));
+    route('PUT /investors/o2', () => ok(saved));
     renderApp('/app/profile/edit/basics');
     fireEvent.change(await screen.findByLabelText('Years investing'), { target: { value: '120' } });
     fireEvent.click(screen.getByRole('button', { name: 'Save basics' }));
@@ -129,7 +129,7 @@ describe('the investor edit page', () => {
 
   it('ticket: lakh becomes paise, and the order smallest, typical, largest is checked', async () => {
     asInvestor();
-    route('PUT /investors/o2', () => ok({}));
+    route('PUT /investors/o2', () => ok(saved));
     renderApp('/app/profile/edit/ticket');
 
     const max = await screen.findByLabelText('Largest ticket (₹ lakh)');
@@ -158,7 +158,7 @@ describe('the investor edit page', () => {
 
   it('process: a cleared text is sent as null', async () => {
     asInvestor({ ...saved, decisionProcess: 'Two calls and a memo' });
-    route('PUT /investors/o2', () => ok({}));
+    route('PUT /investors/o2', () => ok(saved));
     renderApp('/app/profile/edit/process');
     fireEvent.change(await screen.findByLabelText('How you decide'), { target: { value: '' } });
     fireEvent.change(screen.getByLabelText('Board seat'), { target: { value: 'SOMETIMES' } });
@@ -172,7 +172,7 @@ describe('the investor edit page', () => {
 
   it('thesis: one Save sends the text and the changed preferences; no change sends none', async () => {
     asInvestor();
-    route('PUT /investors/o2', () => ok({}));
+    route('PUT /investors/o2', () => ok(saved));
     route('PUT /investors/o2/preferences', () => ok({}));
     renderApp('/app/profile/edit/thesis');
 
@@ -227,6 +227,35 @@ describe('the investor edit page', () => {
       group.getByRole('button', { name: 'AgriTech' }).getAttribute('aria-pressed');
     expect(pressed(avoided)).toBe('true');
     expect(pressed(wanted)).toBe('false');
+  });
+
+  it('thesis: two clicks before the page is drawn again are both kept', async () => {
+    asInvestor();
+    renderApp('/app/profile/edit/thesis');
+    const wanted = within(await screen.findByRole('group', { name: 'Sectors you invest in' }));
+    const stages = within(screen.getByRole('group', { name: 'Stages' }));
+    const fintech = wanted.getByRole('button', { name: 'FinTech' });
+    const seed = stages.getByRole('button', { name: 'Seed' });
+    act(() => {
+      fintech.click();
+      seed.click();
+    });
+    expect(fintech.getAttribute('aria-pressed')).toBe('true');
+    expect(seed.getAttribute('aria-pressed')).toBe('true');
+  });
+
+  it('shows the new score and ticks from the answer of the save, without reading again', async () => {
+    asInvestor();
+    const sections = { ...saved.sections, basics: 1 };
+    route('PUT /investors/o2', () => ok({ ...saved, completenessPct: 72, sections }));
+    renderApp('/app/profile/edit/basics');
+    fireEvent.click(await screen.findByLabelText('Accredited investor'));
+    const reads = sent('GET /api/v1/investors/o2').length;
+    fireEvent.click(screen.getByRole('button', { name: 'Save basics' }));
+
+    expect(await screen.findByText('72')).toBeTruthy();
+    expect(screen.getByLabelText('Complete')).toBeTruthy();
+    expect(sent('GET /api/v1/investors/o2')).toHaveLength(reads);
   });
 
   it('portfolio: adds a company with numbers as numbers, and a required status', async () => {

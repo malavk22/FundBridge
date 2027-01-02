@@ -264,6 +264,30 @@ describe('privacy tab', () => {
       privacyFinancials: 'CONNECTIONS_ONLY',
     });
   });
+
+  it('two quick changes are both kept: the second waits for the first', async () => {
+    asFounder();
+    const now = { ...visibility };
+    route('GET /startups/o1', () =>
+      ok({ profile: { id: 'p1', basics, product: null, market: null, visibility: { ...now } } }),
+    );
+    route('PUT /startups/o1/privacy', (body) => {
+      const sentNow = body as Record<string, string>;
+      now.basics = sentNow.privacyBasics;
+      now.team = sentNow.privacyTeam;
+      return ok({});
+    });
+    renderApp('/app/profile/edit/privacy');
+    const closed = await screen.findAllByRole('tab', { name: 'Connected only' });
+    fireEvent.click(closed[0]); // basics
+    fireEvent.click(closed[1]); // team
+
+    await waitFor(() => expect(sent('PUT /api/v1/startups/o1/privacy')).toHaveLength(2));
+    expect(sent('PUT /api/v1/startups/o1/privacy')[1].body).toMatchObject({
+      privacyBasics: 'CONNECTIONS_ONLY',
+      privacyTeam: 'CONNECTIONS_ONLY',
+    });
+  });
 });
 
 describe('founders: education and past roles', () => {
