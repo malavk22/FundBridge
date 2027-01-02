@@ -21,7 +21,7 @@ export function AppLayout({
   hasUnread,
 }: AppLayoutProps) {
   return (
-    <div className="min-h-screen bg-canvas">
+    <div className="min-h-screen overflow-x-clip bg-canvas">
       <AppHeader nav={nav} initials={initials} userLabel={userLabel} hasUnread={hasUnread} />
       <LiveStrip items={stripItems} />
       <main className="mx-auto max-w-app px-8 pb-12 pt-7">

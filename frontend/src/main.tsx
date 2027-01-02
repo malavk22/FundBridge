@@ -8,8 +8,17 @@ import App from './App';
 import { AuthProvider } from './auth/AuthContext';
 import { ToastProvider } from './components/ui/ToastProvider';
 import './index.css';
+import { ApiError } from './lib/api';
 
-const queryClient = new QueryClient();
+// A request the server refused (like 404) gets the same answer again, so only other failures are retried
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      retry: (count, error) =>
+        count < 3 && !(error instanceof ApiError && error.status >= 400 && error.status < 500),
+    },
+  },
+});
 
 // A data router (not <BrowserRouter>), because only that can block a navigation (useBlocker),
 // which the edit pages use to warn about unsaved changes. One catch-all route hands every address to App.

@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiFetch, jsonBody } from '../lib/api';
+import type { PublicOrg } from './orgs';
 
 export type InvestorType =
   | 'ANGEL'
@@ -70,7 +71,7 @@ export function profileBody(saved: InvestorProfile | null, changes: Record<strin
   return { ...body, ...changes } as Record<string, unknown> & { investorType: InvestorType };
 }
 
-export type InvestorAnswer = { profile: InvestorProfile | null };
+export type InvestorAnswer = { org: PublicOrg; profile: InvestorProfile | null };
 
 const key = (orgId: string) => ['investor', orgId];
 
@@ -90,7 +91,10 @@ export function useSaveInvestorProfile(orgId: string) {
     // instead of reading the profile again. A read that is still running could be older, so it is stopped.
     onSuccess: async (profile) => {
       await queryClient.cancelQueries({ queryKey: key(orgId) });
-      queryClient.setQueryData<InvestorAnswer>(key(orgId), { profile });
+      queryClient.setQueryData<InvestorAnswer>(
+        key(orgId),
+        (answer) => answer && { ...answer, profile },
+      );
     },
   });
 }

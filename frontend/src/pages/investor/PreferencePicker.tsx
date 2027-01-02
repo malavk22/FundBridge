@@ -2,23 +2,7 @@ import type { Location, Sector, Stage } from '../../api/lookups';
 import type { Preference, PreferenceKind } from '../../api/investors';
 import { Chip } from '../../components/ui/Chip';
 import { CityPicker, cityName } from '../../components/ui/CityPicker';
-
-const instruments: [string, string][] = [
-  ['EQUITY', 'Equity'],
-  ['SAFE', 'SAFE'],
-  ['CONVERTIBLE_NOTE', 'Convertible note'],
-  ['DEBT', 'Debt'],
-  ['GRANT', 'Grant'],
-];
-const businessTypes: [string, string][] = [
-  ['B2B', 'B2B'],
-  ['B2C', 'B2C'],
-  ['B2B2C', 'B2B2C'],
-  ['D2C', 'D2C'],
-  ['MARKETPLACE', 'Marketplace'],
-  ['SAAS', 'SaaS'],
-  ['OTHER', 'Other'],
-];
+import { businessTypes, instruments } from './preferenceOptions';
 
 type Props = {
   value: Preference[];

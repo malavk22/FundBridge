@@ -4,6 +4,7 @@ import { Link, Navigate, NavLink, useParams } from 'react-router-dom';
 import { useLocations, useSectors, useStages } from '../../api/lookups';
 import { prefetchStartupList, useStartup, type ListPath } from '../../api/startups';
 import { useAuth } from '../../auth/AuthContext';
+import { buttonClass } from '../../components/ui/Button';
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog';
 import { EmptyState } from '../../components/ui/EmptyState';
 import { ErrorState } from '../../components/ui/ErrorState';
@@ -89,7 +90,12 @@ export default function StartupEditPage() {
       <p className="font-mono text-label uppercase tracking-[0.08em] text-muted">
         Edit profile · {user.org.name}
       </p>
-      <h1 className="mb-6 mt-1 text-title text-ink">Your startup profile</h1>
+      <div className="mb-6 mt-1 flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-title text-ink">Your startup profile</h1>
+        <Link to={`/app/startups/${orgId}`} className={buttonClass('ghost')}>
+          View profile
+        </Link>
+      </div>
       <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-5 lg:grid-cols-[200px_minmax(0,1fr)_300px]">
         <nav aria-label="Profile sections" className="rounded-xl border border-line bg-white p-2">
           <ul className="flex gap-1 overflow-x-auto lg:flex-col">

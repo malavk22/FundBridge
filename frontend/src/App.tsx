@@ -18,6 +18,8 @@ import AppHomePage from './pages/app/AppHomePage';
 import InvitePage from './pages/invite/InvitePage';
 import OnboardingPage from './pages/onboarding/OnboardingPage';
 import ProfileEditPage from './pages/profile/ProfileEditPage';
+import InvestorViewPage from './pages/view/InvestorViewPage';
+import StartupViewPage from './pages/view/StartupViewPage';
 import RoundPage from './pages/round/RoundPage';
 import LandingPage from './pages/landing/LandingPage';
 import AboutPage from './pages/legal/AboutPage';
@@ -65,6 +67,8 @@ export default function App() {
             <Route path="profile/edit" element={<Navigate to="basics" replace />} />
             <Route path="profile/edit/:tab" element={<ProfileEditPage />} />
             <Route path="round" element={<RoundPage />} />
+            <Route path="startups/:orgId" element={<StartupViewPage />} />
+            <Route path="investors/:orgId" element={<InvestorViewPage />} />
             <Route path="*" element={<NotFoundPage />} />
           </Route>
         </Route>

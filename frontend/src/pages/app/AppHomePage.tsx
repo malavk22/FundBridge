@@ -35,6 +35,13 @@ export default function AppHomePage() {
         <p className="mt-2">
           <Link to="/app/profile/edit" className="underline">
             Edit your {user.org.kind === 'STARTUP' ? 'startup' : 'investor'} profile
+          </Link>{' '}
+          or{' '}
+          <Link
+            to={`/app/${user.org.kind === 'STARTUP' ? 'startups' : 'investors'}/${user.org.id}`}
+            className="underline"
+          >
+            view it
           </Link>
         </p>
       )}

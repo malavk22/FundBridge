@@ -6,7 +6,7 @@ const nameOf = (options: [string, string][], value: unknown) =>
   options.find(([id]) => id === value)?.[1] ?? '';
 const thisYear = new Date().getFullYear();
 
-const statuses: [string, string][] = [
+export const portfolioStatuses: [string, string][] = [
   ['ACTIVE', 'Active'],
   ['ACQUIRED', 'Acquired'],
   ['IPO', 'Listed (IPO)'],
@@ -52,7 +52,7 @@ export function portfolioList(sectors: Sector[], stages: Stage[]): ListConfig {
         label: 'Status',
         kind: 'select',
         required: true,
-        options: statuses,
+        options: portfolioStatuses,
         initial: 'ACTIVE',
       },
       { name: 'coInvestorsText', label: 'Co-investors', kind: 'textarea', max: 1000 },
@@ -69,7 +69,7 @@ export function portfolioList(sectors: Sector[], stages: Stage[]): ListConfig {
         nameOf(sectorOptions, item.sectorId),
         nameOf(stageOptions, item.stageAtEntryId),
         item.year ? String(item.year) : '',
-        nameOf(statuses, item.status),
+        nameOf(portfolioStatuses, item.status),
         item.isPublic === false ? 'private' : '',
       ),
     }),

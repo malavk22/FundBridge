@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { apiFetch, jsonBody } from '../lib/api';
+import type { PublicOrg } from './orgs';
 
 // The basics section of a startup profile (PUT replaces all of it: a field that is left out is cleared)
 export type StartupBasics = {
@@ -55,6 +56,8 @@ export type StartupProfile = {
   basics: StartupBasics | null;
   product: StartupProduct | null;
   market: StartupMarket | null;
+  // The sections this viewer may not see (empty for the own team)
+  locked?: (keyof VisibilitySettings)[];
   // Only the own team gets these
   completenessPct?: number;
   visibility?: VisibilitySettings;
@@ -67,7 +70,7 @@ export type ScoreSection =
 export type SectionShares = Record<ScoreSection, number>;
 
 // profile is null until the basics are saved for the first time
-export type StartupAnswer = { profile: StartupProfile | null };
+export type StartupAnswer = { org: PublicOrg; profile: StartupProfile | null };
 
 const key = (orgId: string) => ['startup', orgId];
 

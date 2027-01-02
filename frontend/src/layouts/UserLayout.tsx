@@ -1,4 +1,5 @@
 import { useAuth, type CurrentUser } from '../auth/AuthContext';
+import { initialsOf } from '../lib/initials';
 import { AppLayout } from './AppLayout';
 import { founderNav, investorNav, staffNav } from './navigation';
 
@@ -10,15 +11,6 @@ const roles: Record<string, { label: string; nav: typeof founderNav }> = {
   VERIFIER: { label: 'Verifier', nav: staffNav },
   ADMIN: { label: 'Admin', nav: staffNav },
 };
-
-// "Krishi Grid Labs" gives "KG"
-function initialsOf(name: string) {
-  const words = name.trim().split(/\s+/);
-  return words
-    .slice(0, 2)
-    .map((word) => word.charAt(0).toUpperCase())
-    .join('');
-}
 
 // The app layout filled in for the logged-in user. Only use it where there is one.
 export function UserLayout() {
