@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useLocations, useSectors, useStages } from '../../api/lookups';
 import { useSaveStartupBasics } from '../../api/startups';
+import { CityPicker } from '../../components/ui/CityPicker';
 import { Field } from '../../components/ui/Field';
 import { Input } from '../../components/ui/Input';
 import { Select } from '../../components/ui/Select';
@@ -97,14 +98,12 @@ export function BasicsTab({ orgId, orgName, profile, canEdit, isOwner, onDirty }
               <Input id="demoVideoUrl" placeholder="youtube.com/..." {...field('demoVideoUrl')} />
             </Field>
             <Field label="City" htmlFor="locationId">
-              <Select id="locationId" {...register('locationId')}>
-                <option value="">Choose a city</option>
-                {locations.map((place) => (
-                  <option key={place.id} value={place.id}>
-                    {place.city}, {place.state}
-                  </option>
-                ))}
-              </Select>
+              <CityPicker
+                id="locationId"
+                locations={locations}
+                value={watch('locationId')}
+                onChange={(id) => setValue('locationId', id, { shouldDirty: true })}
+              />
             </Field>
             <div className="grid grid-cols-2 gap-4">
               <Field label="Founded" htmlFor="foundedYear" error={errors.foundedYear?.message}>

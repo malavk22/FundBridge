@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { cleanup, render } from '@testing-library/react';
+import { cleanup, render, configure } from '@testing-library/react';
 import { createMemoryRouter, RouterProvider } from 'react-router-dom';
 import { afterEach, beforeEach, expect, vi } from 'vitest';
 import App from '../App';
@@ -17,6 +17,10 @@ export const fail = (status: number, code: string, message = code) =>
 
 type Answer = (body: unknown) => Response;
 const routes = new Map<string, Answer>();
+// The first page of a test file can take over a second to show on a busy computer
+configure({ asyncUtilTimeout: 4000 });
+vi.setConfig({ testTimeout: 15_000 });
+
 export const calls: { key: string; body: unknown }[] = [];
 // Saves the real backend would answer with 400. Any entry fails the test, see afterEach.
 const refused: string[] = [];

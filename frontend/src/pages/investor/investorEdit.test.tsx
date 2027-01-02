@@ -199,7 +199,9 @@ describe('the investor edit page', () => {
         name: 'Equity',
       }),
     );
-    fireEvent.change(screen.getByLabelText('Add a city'), { target: { value: ids.l1 } });
+    fireEvent.change(screen.getByLabelText('Add a city'), {
+      target: { value: 'Ahmedabad, Gujarat' },
+    });
     fireEvent.click(screen.getByRole('button', { name: 'Save thesis and preferences' }));
     await waitFor(() => expect(sent('PUT /api/v1/investors/o2/preferences')).toHaveLength(1));
     const rows = (

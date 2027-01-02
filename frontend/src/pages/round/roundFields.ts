@@ -10,7 +10,7 @@ export const instruments: [string, string][] = [
 ];
 
 export const roundFields: FieldSpec[] = [
-  { name: 'amountPaise', label: 'Amount to raise (₹ lakh)', kind: 'lakh', required: true },
+  { name: 'amountPaise', label: 'Amount to raise (₹ crore)', kind: 'crore', required: true },
   { name: 'minTicketPaise', label: 'Minimum ticket (₹ lakh)', kind: 'lakh', required: true },
   {
     name: 'instrument',
@@ -37,7 +37,7 @@ export const roundFields: FieldSpec[] = [
 
 // The checks the server also makes: both amounts above zero, and the ticket not above the round
 export function amountProblems(values: Values): Record<string, string> {
-  const amount = unitToPaise(String(values.amountPaise), 'lakh');
+  const amount = unitToPaise(String(values.amountPaise), 'crore');
   const ticket = unitToPaise(String(values.minTicketPaise), 'lakh');
   const problems: Record<string, string> = {};
   if (amount === 0n) problems.amountPaise = 'Enter an amount above zero';

@@ -6,6 +6,7 @@ import type { PublicOrg } from '../../api/orgs';
 import { useSaveStartupBasics, type StartupBasics } from '../../api/startups';
 import { Button } from '../../components/ui/Button';
 import { Chip } from '../../components/ui/Chip';
+import { CityPicker } from '../../components/ui/CityPicker';
 import { Field } from '../../components/ui/Field';
 import { FormError } from '../../components/ui/FormError';
 import { Input } from '../../components/ui/Input';
@@ -116,14 +117,12 @@ export function StartupBasicsStep({ org, saved, onDone, onLater }: Props) {
             />
           </Field>
           <Field label="City" htmlFor="locationId">
-            <Select id="locationId" {...register('locationId')}>
-              <option value="">Choose a city</option>
-              {locations.map((place) => (
-                <option key={place.id} value={place.id}>
-                  {place.city}, {place.state}
-                </option>
-              ))}
-            </Select>
+            <CityPicker
+              id="locationId"
+              locations={locations}
+              value={watch('locationId')}
+              onChange={(id) => setValue('locationId', id)}
+            />
           </Field>
           <Field label="Founded" htmlFor="foundedYear" error={errors.foundedYear?.message}>
             <Input

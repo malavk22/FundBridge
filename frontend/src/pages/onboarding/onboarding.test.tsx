@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { fireEvent, screen, within } from '@testing-library/react';
+import { fireEvent, screen, within, waitFor } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { calls, fail, logIn, ok, renderApp, route, userFor, ids } from '../../test/mockApi';
 
@@ -98,8 +98,12 @@ describe('step 1: organisation', () => {
       target: { value: '  Krishi Grid Labs ' },
     });
     fireEvent.change(screen.getByLabelText('Website'), { target: { value: 'krishigrid.in' } });
-    await screen.findByRole('option', { name: 'Ahmedabad, Gujarat' });
-    fireEvent.change(screen.getByLabelText('City'), { target: { value: ids.l1 } });
+    await waitFor(() =>
+      expect(document.querySelector('option[value="Ahmedabad, Gujarat"]')).toBeTruthy(),
+    );
+    fireEvent.change(screen.getByLabelText('City'), {
+      target: { value: 'Ahmedabad, Gujarat' },
+    });
     fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
 
     expect(await screen.findByRole('heading', { name: 'Tell investors the basics' })).toBeTruthy();

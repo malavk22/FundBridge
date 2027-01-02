@@ -78,9 +78,9 @@ describe('use of funds sums', () => {
 
 describe('the amounts of a round', () => {
   it('must be above zero, and the ticket not above the round', () => {
-    expect(amountProblems({ amountPaise: '200', minTicketPaise: '5' })).toEqual({});
+    expect(amountProblems({ amountPaise: '2', minTicketPaise: '5' })).toEqual({});
     expect(Object.keys(amountProblems({ amountPaise: '0', minTicketPaise: '0' }))).toHaveLength(2);
-    expect(amountProblems({ amountPaise: '5', minTicketPaise: '200' })).toHaveProperty(
+    expect(amountProblems({ amountPaise: '1', minTicketPaise: '200' })).toHaveProperty(
       'minTicketPaise',
     );
   });
@@ -88,7 +88,7 @@ describe('the amounts of a round', () => {
   it('every instrument and a full form fit the backend schema', () => {
     for (const [instrument] of instruments) {
       const body = bodyOf(roundFields, {
-        amountPaise: '200',
+        amountPaise: '2',
         minTicketPaise: '5',
         instrument,
         preMoneyPaise: '8.5',
@@ -115,7 +115,7 @@ describe('the round page', () => {
     expect(enabled('Save use of funds')).toBe(false);
     expect(enabled('Open round')).toBe(false);
 
-    type('Amount to raise (₹ lakh)', '200');
+    type('Amount to raise (₹ crore)', '2');
     type('Minimum ticket (₹ lakh)', '5');
     type('Instrument', 'EQUITY');
     type('Close date', '2027-03-31');
@@ -153,11 +153,11 @@ describe('the round page', () => {
     asFounder([draft]);
     route('PATCH /rounds/r1', () => ok({ ...draft, amountPaise: '3000000000' }));
     renderApp('/app/round');
-    const amount = (await screen.findByLabelText('Amount to raise (₹ lakh)')) as HTMLInputElement;
-    expect(amount.value).toBe('200');
+    const amount = (await screen.findByLabelText('Amount to raise (₹ crore)')) as HTMLInputElement;
+    expect(amount.value).toBe('2');
     expect(enabled('Open round')).toBe(true);
 
-    type('Amount to raise (₹ lakh)', '300');
+    type('Amount to raise (₹ crore)', '3');
     expect(enabled('Open round')).toBe(false);
     expect(screen.getByText('Save your changes first.')).toBeTruthy();
     press('Save round details');
@@ -168,7 +168,7 @@ describe('the round page', () => {
   it('checks the ticket before sending', async () => {
     asFounder([draft]);
     renderApp('/app/round');
-    await screen.findByLabelText('Amount to raise (₹ lakh)');
+    await screen.findByLabelText('Amount to raise (₹ crore)');
     type('Minimum ticket (₹ lakh)', '500');
     press('Save round details');
     expect(await screen.findByText('This cannot be more than the amount to raise')).toBeTruthy();
@@ -187,7 +187,7 @@ describe('the round page', () => {
 
     expect(await screen.findByText('Closed rounds')).toBeTruthy();
     expect(screen.getByText('Closed 2027-01-02')).toBeTruthy();
-    const amount = screen.getByLabelText('Amount to raise (₹ lakh)') as HTMLInputElement;
+    const amount = screen.getByLabelText('Amount to raise (₹ crore)') as HTMLInputElement;
     expect(amount.value).toBe('');
   });
 

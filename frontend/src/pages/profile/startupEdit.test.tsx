@@ -422,7 +422,7 @@ describe('traction tab', () => {
 
     expect(await screen.findByLabelText('MRR for Jul 2026')).toBeTruthy();
     expect((screen.getByLabelText('MRR for Aug 2026') as HTMLInputElement).value).toBe('1.9');
-    expect(screen.getByText('+18.8%')).toBeTruthy(); // 1.6 -> 1.9, live preview
+    expect(await screen.findByText('+18.8%')).toBeTruthy(); // 1.6 -> 1.9, live preview
 
     fireEvent.change(screen.getByLabelText('MRR for Aug 2026'), { target: { value: '2.1' } });
     fireEvent.click(screen.getByRole('button', { name: 'Remove Jul 2026' }));

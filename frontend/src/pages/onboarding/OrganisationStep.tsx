@@ -5,10 +5,10 @@ import { useLocations } from '../../api/lookups';
 import { useCreateOrg } from '../../api/orgs';
 import { useAuth } from '../../auth/AuthContext';
 import { Button } from '../../components/ui/Button';
+import { CityPicker } from '../../components/ui/CityPicker';
 import { Field } from '../../components/ui/Field';
 import { FormError } from '../../components/ui/FormError';
 import { Input } from '../../components/ui/Input';
-import { Select } from '../../components/ui/Select';
 import { ApiError } from '../../lib/api';
 import { normaliseWebsite } from '../../lib/url';
 import { organisationSchema } from './onboardingSchemas';
@@ -31,6 +31,8 @@ export function OrganisationStep({
   const {
     register,
     handleSubmit,
+    watch,
+    setValue,
     formState: { errors, isSubmitting },
   } = useForm<Form>({
     resolver: zodResolver(organisationSchema),
@@ -92,14 +94,12 @@ export function OrganisationStep({
           </Field>
         </div>
         <Field label="City" htmlFor="org-city">
-          <Select id="org-city" {...register('locationId')}>
-            <option value="">Choose a city</option>
-            {locations.data?.map((location) => (
-              <option key={location.id} value={location.id}>
-                {location.city}, {location.state}
-              </option>
-            ))}
-          </Select>
+          <CityPicker
+            id="org-city"
+            locations={locations.data ?? []}
+            value={watch('locationId')}
+            onChange={(id) => setValue('locationId', id)}
+          />
         </Field>
         <p className="text-[13px] text-muted">
           Joining a team instead? Open the invite link from your email.

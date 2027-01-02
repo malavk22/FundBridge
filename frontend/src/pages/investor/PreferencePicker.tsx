@@ -1,7 +1,7 @@
 import type { Location, Sector, Stage } from '../../api/lookups';
 import type { Preference, PreferenceKind } from '../../api/investors';
 import { Chip } from '../../components/ui/Chip';
-import { Select } from '../../components/ui/Select';
+import { CityPicker, cityName } from '../../components/ui/CityPicker';
 
 const instruments: [string, string][] = [
   ['EQUITY', 'Equity'],
@@ -64,7 +64,10 @@ export function PreferencePicker({ value, onChange, sectors, stages, locations }
     { kind: 'BUSINESS_TYPE', label: 'Business models', options: businessTypes },
   ];
 
-  const place = (id: string) => locations.find((location) => location.id === id);
+  const placeName = (id: string) => {
+    const place = locations.find((location) => location.id === id);
+    return place ? cityName(place) : 'City';
+  };
   const chosenPlaces = value.filter((row) => row.kind === 'LOCATION');
   const freePlaces = locations.filter((location) => !has('LOCATION', location.id));
 
@@ -91,23 +94,18 @@ export function PreferencePicker({ value, onChange, sectors, stages, locations }
         <div className="flex flex-wrap gap-1.5">
           {chosenPlaces.map((row) => (
             <Chip key={keyOf(row)} selected onClick={() => toggle('LOCATION', keyOf(row))}>
-              {place(keyOf(row))?.city ?? 'City'} ✕
+              {placeName(keyOf(row))} ✕
             </Chip>
           ))}
         </div>
-        <div className="mt-2 max-w-[260px]">
-          <Select
+        <div className="mt-2 max-w-[300px]">
+          <CityPicker
+            id="add-city"
             aria-label="Add a city"
+            locations={freePlaces}
             value=""
-            onChange={(event) => event.target.value && toggle('LOCATION', event.target.value)}
-          >
-            <option value="">Add a city</option>
-            {freePlaces.map((location) => (
-              <option key={location.id} value={location.id}>
-                {location.city}, {location.state}
-              </option>
-            ))}
-          </Select>
+            onChange={(id) => id && toggle('LOCATION', id)}
+          />
         </div>
       </div>
     </div>
