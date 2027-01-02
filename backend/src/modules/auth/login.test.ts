@@ -169,7 +169,7 @@ describe('POST /auth/login/totp', () => {
     const enable = await api()
       .post('/api/v1/auth/totp/enable')
       .set('Authorization', bearer(accessToken))
-      .send({ code: generateSync({ secret }) });
+      .send({ password: TEST_PASSWORD, code: generateSync({ secret }) });
     return { user, secret, backupCodes: enable.body.data.backupCodes as string[] };
   }
 

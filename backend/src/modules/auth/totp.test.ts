@@ -55,13 +55,13 @@ describe('2FA setup and enable', () => {
     const bad = await api()
       .post('/api/v1/auth/totp/enable')
       .set('Authorization', bearer(accessToken))
-      .send({ code: '000000' });
+      .send({ password: TEST_PASSWORD, code: '000000' });
     expect(bad.status).toBe(400);
 
     const good = await api()
       .post('/api/v1/auth/totp/enable')
       .set('Authorization', bearer(accessToken))
-      .send({ code: generateSync({ secret }) });
+      .send({ password: TEST_PASSWORD, code: generateSync({ secret }) });
     expect(good.status).toBe(200);
     expect(good.body.data.backupCodes).toHaveLength(8);
     expect(good.body.data.backupCodes[0]).toMatch(/^[0-9a-f]{5}-[0-9a-f]{5}$/);
@@ -74,12 +74,26 @@ describe('2FA setup and enable', () => {
     expect(stored.every((row) => /^[0-9a-f]{64}$/.test(row.codeHash))).toBe(true);
   });
 
+  it('refuses enable without the right password, and counts it toward the lockout', async () => {
+    const { user, accessToken } = await setupFor();
+    await api().post('/api/v1/auth/totp/setup').set('Authorization', bearer(accessToken));
+    const find = () => prisma.user.findUniqueOrThrow({ where: { id: user.id } });
+    const code = generateSync({ secret: decrypt((await find()).totpSecretEnc!) });
+    const enable = (body: object) =>
+      api().post('/api/v1/auth/totp/enable').set('Authorization', bearer(accessToken)).send(body);
+
+    expect((await enable({ code })).body.error.code).toBe('VALIDATION_ERROR');
+    const wrong = await enable({ password: 'Wrong-password-1', code });
+    expect([wrong.status, wrong.body.error.code]).toEqual([400, 'WRONG_PASSWORD']);
+    expect(await find()).toMatchObject({ totpEnabled: false, failedLoginCount: 1 });
+  });
+
   it('refuses enable before setup', async () => {
     const { accessToken } = await setupFor();
     const res = await api()
       .post('/api/v1/auth/totp/enable')
       .set('Authorization', bearer(accessToken))
-      .send({ code: '123456' });
+      .send({ password: TEST_PASSWORD, code: '123456' });
     expect(res.body.error.code).toBe('TOTP_NOT_SET_UP');
   });
 
@@ -98,7 +112,7 @@ describe('2FA disable', () => {
     await api()
       .post('/api/v1/auth/totp/enable')
       .set('Authorization', bearer(accessToken))
-      .send({ code: generateSync({ secret }) });
+      .send({ password: TEST_PASSWORD, code: generateSync({ secret }) });
     return { user, accessToken, secret };
   }
   const disable = (token: string, body: object) =>

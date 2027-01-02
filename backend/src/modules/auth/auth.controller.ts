@@ -110,7 +110,7 @@ export async function totpSetup(req: Request, res: Response) {
 }
 
 export async function totpEnable(req: Request, res: Response) {
-  res.json({ data: await enableTotp(currentUser(req).id, req.body.code, contextFrom(req)) });
+  res.json({ data: await enableTotp(currentUser(req).id, req.body, contextFrom(req)) });
 }
 
 export async function totpDisable(req: Request, res: Response) {

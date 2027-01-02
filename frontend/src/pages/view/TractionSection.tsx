@@ -1,7 +1,7 @@
-import { useStartupList, type MetricSnapshot } from '../../api/startups';
+import { useProfileList, type MetricSnapshot } from '../../api/startups';
 import { BarChart } from '../../components/ui/BarChart';
 import { LockedCard } from '../../components/ui/LockedCard';
-import { formatRupees, paiseToUnitText } from '../../lib/money';
+import { formatRupees, lakhForChart } from '../../lib/money';
 import { growthOf, monthLabel, toRows } from '../profile/tractionRows';
 import { ListBody, ViewCard } from './ViewCard';
 
@@ -16,7 +16,7 @@ const money = (paise?: string | null) => (paise ? formatRupees(BigInt(paise)) : 
 
 // The newest numbers and a chart of the last 6 months
 export function TractionSection({ orgId }: { orgId: string }) {
-  const metrics = useStartupList<Month>(orgId, 'metrics');
+  const metrics = useProfileList<Month>(orgId, 'metrics');
   return (
     <ViewCard title="Traction" note="Last 6 months">
       <ListBody query={metrics} empty="No monthly numbers added yet.">
@@ -34,9 +34,8 @@ function Numbers({ months }: { months: Month[] }) {
   const bars = last6.flatMap((month) => {
     const label = monthLabel(month.month.slice(0, 7)).slice(0, 3);
     if (!hasMoney) return month.customers === null ? [] : [{ label, value: month.customers }];
-    // A lakh value is small, so a number is exact enough for a bar
     const mrr = month.mrrPaise;
-    return mrr ? [{ label, value: Number(paiseToUnitText(BigInt(mrr), 'lakh')) }] : [];
+    return mrr ? [{ label, value: lakhForChart(BigInt(mrr)) }] : [];
   });
   const tiles = [
     ...(hasMoney ? [{ label: 'MRR', value: money(latest.mrrPaise) }] : []),

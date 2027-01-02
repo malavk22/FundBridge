@@ -6,10 +6,11 @@ import type { PublicOrg } from './orgs';
 export type StartupBasics = {
   legalName: string;
   entityType: string | null;
-  cinOrLlpin: string | null;
-  gstin: string | null;
-  dpiitNumber: string | null;
-  udyamNumber: string | null;
+  // The registration numbers: only the own team gets these
+  cinOrLlpin?: string | null;
+  gstin?: string | null;
+  dpiitNumber?: string | null;
+  udyamNumber?: string | null;
   foundedYear: number | null;
   tagline: string | null;
   description: string | null;
@@ -136,7 +137,7 @@ export type ListOwner = 'startups' | 'investors';
 const listKey = (orgId: string, path: ListPath) => ['startup', orgId, path];
 
 // Starts a list request early, so it runs at the same time as the profile request
-export function prefetchStartupList(
+export function prefetchProfileList(
   queryClient: QueryClient,
   orgId: string,
   path: ListPath,
@@ -148,11 +149,11 @@ export function prefetchStartupList(
   });
 }
 
-export const useStartupList = <T>(orgId: string, path: ListPath, owner: ListOwner = 'startups') =>
+export const useProfileList = <T>(orgId: string, path: ListPath, owner: ListOwner = 'startups') =>
   useQuery({
     queryKey: listKey(orgId, path),
     queryFn: () => apiFetch<T[]>(`/${owner}/${orgId}/${path}`),
-    // an answer from prefetchStartupList is used, not asked for again
+    // an answer from prefetchProfileList is used, not asked for again
     staleTime: 10_000,
   });
 

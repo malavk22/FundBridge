@@ -1,15 +1,20 @@
 import { Prisma } from '@prisma/client';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { prisma } from '../../lib/prisma.js';
-import { api, resetDatabase } from '../../test/helpers.js';
+import { api, bearer, createOrg, createUser, loginAs, resetDatabase } from '../../test/helpers.js';
+import { inviteTokenFromMail, lastMailTo } from '../../test/mailbox.js';
 import { putSection, seedStartupLookups, setupStartup } from '../../test/startupKit.js';
 
 // The real lock functions still run. They are wrapped so a test can see which row was locked.
 vi.mock('../../lib/lock.js', async (importOriginal) => {
   const real = await importOriginal<typeof import('../../lib/lock.js')>();
-  return { lockRound: vi.fn(real.lockRound), lockStartup: vi.fn(real.lockStartup) };
+  return {
+    lockRound: vi.fn(real.lockRound),
+    lockStartup: vi.fn(real.lockStartup),
+    lockInvite: vi.fn(real.lockInvite),
+  };
 });
-import { lockRound, lockStartup } from '../../lib/lock.js';
+import { lockInvite, lockRound, lockStartup } from '../../lib/lock.js';
 
 const round = {
   amountPaise: '5000000000',
@@ -74,6 +79,19 @@ describe('row locks', () => {
       equityPct: 60,
     });
     expect(vi.mocked(lockStartup).mock.calls.map((call) => call[1])).toEqual([profileId]);
+  });
+
+  it('lock the invite when it is accepted', async () => {
+    const { org, owner } = await createOrg('STARTUP');
+    const { user } = await createUser({ role: 'FOUNDER_OWNER' });
+    const ownerAuth = bearer((await loginAs(owner.email)).accessToken);
+    const body = { email: user.email, permission: 'EDITOR' };
+    const invite = await send('post', `/orgs/${org.id}/invites`, ownerAuth, body);
+
+    const token = inviteTokenFromMail(lastMailTo(user.email));
+    const userAuth = bearer((await loginAs(user.email)).accessToken);
+    expect((await send('post', `/invites/${token}/accept`, userAuth)).status).toBe(200);
+    expect(vi.mocked(lockInvite).mock.calls.map((call) => call[1])).toEqual([invite.body.data.id]);
   });
 });
 

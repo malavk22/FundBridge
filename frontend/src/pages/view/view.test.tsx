@@ -121,6 +121,18 @@ describe('the startup profile, seen by an investor', () => {
     expect(screen.getByRole('img', { name: 'Use of funds: Product 60%, Hiring 40%' })).toBeTruthy();
   });
 
+  it('says the round could not be loaded, and never that there is none', async () => {
+    asInvestor();
+    startup(['financials']);
+    route('GET /startups/o1/rounds', () => fail(500, 'INTERNAL'));
+    renderApp('/app/startups/o1');
+    expect(await screen.findByText('Could not load the funding round')).toBeTruthy();
+
+    tab('Funding round');
+    expect(screen.getAllByText('Could not load the funding round')).toHaveLength(1);
+    expect(screen.queryByText('There is no open round right now.')).toBeNull();
+  });
+
   it('says so when the startup does not exist', async () => {
     asInvestor();
     route('GET /startups/nope', () => fail(404, 'NOT_FOUND'));

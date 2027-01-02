@@ -1,7 +1,7 @@
 import type { ScoreSection } from '../../api/startups';
 import { BarChart } from '../../components/ui/BarChart';
 import { ScoreBar } from '../../components/ui/ScoreBar';
-import { paiseToUnitText, unitToPaise } from '../../lib/money';
+import { lakhForChart, unitToPaise } from '../../lib/money';
 import { growthOf, monthLabel, type Row } from './tractionRows';
 
 // Live preview: the MRR of each month as the table shows it now, saved or not
@@ -11,8 +11,7 @@ export function MrrPreview({ rows }: { rows: Row[] }) {
     .sort((a, b) => a.month.localeCompare(b.month))
     .map((row) => ({
       label: monthLabel(row.month).slice(0, 3),
-      // A lakh value is small, so a number is exact enough for the height of a bar
-      value: Number(paiseToUnitText(unitToPaise(row.mrr, 'lakh')!, 'lakh')),
+      value: lakhForChart(unitToPaise(row.mrr, 'lakh')!),
     }));
   const growth = growthOf(rows);
   return (

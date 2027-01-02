@@ -1,5 +1,6 @@
 import { unitToPaise } from '../../lib/money';
-import type { FieldSpec, Values } from '../profile/itemLists';
+import type { Values } from '../profile/itemForm';
+import type { FieldSpec } from '../profile/itemLists';
 
 const investorTypes: [string, string][] = [
   ['ANGEL', 'Angel'],

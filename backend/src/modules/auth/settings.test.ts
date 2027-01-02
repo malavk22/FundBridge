@@ -8,6 +8,7 @@ import {
   resetDatabase,
   TEST_PASSWORD,
 } from '../../test/helpers.js';
+import { lastMailTo, tokenFromMail } from '../../test/mailbox.js';
 
 beforeEach(resetDatabase);
 
@@ -37,6 +38,25 @@ describe('POST /auth/change-password', () => {
       where: { action: 'AUTH_PASSWORD_CHANGED' },
     });
     expect(event.details).toEqual({ sessionsRevoked: 1 });
+  });
+
+  it('cancels a reset link that was not used yet', async () => {
+    const { user } = await createUser();
+    const other = (await createUser()).user;
+    for (const { email } of [user, other]) {
+      await api().post('/api/v1/auth/forgot-password').send({ email });
+    }
+    const { accessToken } = await loginAs(user.email);
+    await change(accessToken, { currentPassword: TEST_PASSWORD, newPassword: NEW_PASSWORD });
+
+    const reset = (email: string) =>
+      api()
+        .post('/api/v1/auth/reset-password')
+        .send({ token: tokenFromMail(lastMailTo(email)), newPassword: 'Attacker-pass-1' });
+    const res = await reset(user.email);
+    expect([res.status, res.body.error.code]).toEqual([400, 'INVALID_TOKEN']);
+    await loginAs(user.email, NEW_PASSWORD);
+    expect((await reset(other.email)).status).toBe(200); // the link of another user still works
   });
 
   it('refuses a wrong current password, and locks after 5 of them', async () => {

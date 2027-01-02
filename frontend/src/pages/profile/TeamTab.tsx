@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useListChange, useStartupList, type Founder } from '../../api/startups';
+import { useListChange, useProfileList, type Founder } from '../../api/startups';
 import { Button } from '../../components/ui/Button';
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog';
 import { EmptyState } from '../../components/ui/EmptyState';
@@ -13,7 +13,7 @@ type Editing = { founder: Founder | null } | null; // null: the form is closed
 
 // Each founder is saved on its own, so this card has no save bar of its own: the list is always saved.
 export function TeamTab({ orgId, profile, canEdit, isOwner, onDirty }: TabProps) {
-  const founders = useStartupList<Founder>(orgId, 'founders');
+  const founders = useProfileList<Founder>(orgId, 'founders');
   const { create, update, remove } = useListChange(orgId, 'founders');
   const [editing, setEditing] = useState<Editing>(null);
   const [deleting, setDeleting] = useState<Founder | null>(null);

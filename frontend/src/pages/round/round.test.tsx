@@ -4,7 +4,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { roundDisclaimer } from '../../lib/disclaimer';
 import { backendProblem } from '../../test/backendSchemas';
 import { calls, fail, logIn, ok, renderApp, route, userFor } from '../../test/mockApi';
-import { bodyOf } from '../profile/itemLists';
+import { bodyOf } from '../profile/itemForm';
 import { hundredths, totalLine, usageItems, usageTotal, usageValues } from './fundUsage';
 import { amountProblems, instruments, roundFields } from './roundFields';
 

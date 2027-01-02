@@ -78,14 +78,14 @@ authRouter.post(
   '/totp/enable',
   requireAuth,
   generalLimit,
-  validate(schema.totpEnableSchema),
+  validate(schema.totpChangeSchema),
   controller.totpEnable,
 );
 authRouter.post(
   '/totp/disable',
   requireAuth,
   generalLimit,
-  validate(schema.totpDisableSchema),
+  validate(schema.totpChangeSchema),
   controller.totpDisable,
 );
 

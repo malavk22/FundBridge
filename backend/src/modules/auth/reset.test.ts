@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { prisma } from '../../lib/prisma.js';
+import { sha256 } from '../../lib/tokens.js';
 import {
   api,
   bearer,
@@ -74,6 +75,21 @@ describe('reset password', () => {
     const { token } = await startReset();
     expect((await reset(token, 'Brand-new-pass-1')).status).toBe(200);
     expect((await reset(token, 'Another-pass-22')).status).toBe(400);
+  });
+
+  it('cancels every other unused link of the same user', async () => {
+    const { user, token } = await startReset();
+    // Normally only the newest link is open. Two requests at the same moment could leave a second one.
+    await prisma.passwordReset.create({
+      data: {
+        userId: user.id,
+        tokenHash: sha256('second-link-for-the-same-user'),
+        expiresAt: new Date(Date.now() + 60_000),
+      },
+    });
+    expect((await reset(token, 'Brand-new-pass-1')).status).toBe(200);
+    expect((await reset('second-link-for-the-same-user', 'Another-pass-22')).status).toBe(400);
+    expect(await prisma.passwordReset.count({ where: { usedAt: null } })).toBe(0);
   });
 
   it('refuses a made-up token, an expired token, and a weak new password', async () => {

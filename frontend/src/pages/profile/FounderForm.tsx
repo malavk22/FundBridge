@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useState } from 'react';
-import { useFieldArray, useForm } from 'react-hook-form';
+import { useForm } from 'react-hook-form';
 import type { Founder } from '../../api/startups';
 import { Button } from '../../components/ui/Button';
 import { Checkbox } from '../../components/ui/Checkbox';
@@ -9,6 +9,7 @@ import { FormError } from '../../components/ui/FormError';
 import { Input } from '../../components/ui/Input';
 import { ApiError } from '../../lib/api';
 import { normaliseWebsite } from '../../lib/url';
+import { EducationFields, PastRolesFields } from './FounderHistory';
 import { founderSchema, type FounderForm } from './profileSchemas';
 import { useReportDirty } from './useReportDirty';
 
@@ -43,17 +44,15 @@ type Props = {
 // and its message is shown here.
 export function FounderFormCard({ founder, onSave, onCancel, onDirty }: Props) {
   const [error, setError] = useState('');
-  const {
-    register,
-    control,
-    handleSubmit,
-    formState: { errors, isDirty, isSubmitting },
-  } = useForm<FounderForm>({
+  const form = useForm<FounderForm>({
     resolver: zodResolver(founderSchema),
     defaultValues: toForm(founder),
   });
-  const education = useFieldArray({ control, name: 'education' });
-  const pastRoles = useFieldArray({ control, name: 'pastRoles' });
+  const {
+    register,
+    handleSubmit,
+    formState: { errors, isDirty, isSubmitting },
+  } = form;
   useReportDirty(onDirty, isDirty);
 
   async function submit(values: FounderForm) {
@@ -171,90 +170,8 @@ export function FounderFormCard({ founder, onSave, onCancel, onDirty }: Props) {
       </div>
       <Checkbox {...register('isFullTime')}>Works full time on this startup</Checkbox>
 
-      <fieldset className="flex flex-col gap-2.5">
-        <legend className="mb-1 text-[13px] font-medium text-ink">Education</legend>
-        {education.fields.map((row, index) => (
-          <div key={row.id} className="grid items-start gap-2 sm:grid-cols-[1fr_1fr_90px_auto]">
-            <Field
-              label="Degree"
-              htmlFor={`education-${index}-degree`}
-              error={errors.education?.[index]?.degree?.message}
-            >
-              <Input id={`education-${index}-degree`} {...register(`education.${index}.degree`)} />
-            </Field>
-            <Field
-              label="Institution"
-              htmlFor={`education-${index}-institution`}
-              error={errors.education?.[index]?.institution?.message}
-            >
-              <Input
-                id={`education-${index}-institution`}
-                {...register(`education.${index}.institution`)}
-              />
-            </Field>
-            <Field
-              label="Year"
-              htmlFor={`education-${index}-year`}
-              error={errors.education?.[index]?.year?.message}
-            >
-              <Input
-                id={`education-${index}-year`}
-                inputMode="numeric"
-                maxLength={4}
-                {...register(`education.${index}.year`)}
-              />
-            </Field>
-            <Button variant="ghost" className="sm:mt-6" onClick={() => education.remove(index)}>
-              Remove education {index + 1}
-            </Button>
-          </div>
-        ))}
-        {education.fields.length < 10 && (
-          <div>
-            <Button
-              variant="secondary"
-              onClick={() => education.append({ degree: '', institution: '', year: '' })}
-            >
-              + Add education
-            </Button>
-          </div>
-        )}
-      </fieldset>
-
-      <fieldset className="flex flex-col gap-2.5">
-        <legend className="mb-1 text-[13px] font-medium text-ink">Past roles</legend>
-        {pastRoles.fields.map((row, index) => (
-          <div key={row.id} className="grid items-start gap-2 sm:grid-cols-[1fr_1fr_auto]">
-            <Field
-              label="Company"
-              htmlFor={`role-${index}-company`}
-              error={errors.pastRoles?.[index]?.company?.message}
-            >
-              <Input id={`role-${index}-company`} {...register(`pastRoles.${index}.company`)} />
-            </Field>
-            <Field
-              label="Role"
-              htmlFor={`role-${index}-title`}
-              error={errors.pastRoles?.[index]?.title?.message}
-            >
-              <Input id={`role-${index}-title`} {...register(`pastRoles.${index}.title`)} />
-            </Field>
-            <Button variant="ghost" className="sm:mt-6" onClick={() => pastRoles.remove(index)}>
-              Remove past role {index + 1}
-            </Button>
-          </div>
-        ))}
-        {pastRoles.fields.length < 10 && (
-          <div>
-            <Button
-              variant="secondary"
-              onClick={() => pastRoles.append({ company: '', title: '' })}
-            >
-              + Add past role
-            </Button>
-          </div>
-        )}
-      </fieldset>
+      <EducationFields form={form} />
+      <PastRolesFields form={form} />
       <div className="flex gap-2.5">
         <Button type="submit" disabled={isSubmitting}>
           {isSubmitting ? 'Saving...' : founder ? 'Save founder' : 'Add founder'}

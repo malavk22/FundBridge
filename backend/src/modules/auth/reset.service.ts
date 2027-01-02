@@ -52,12 +52,20 @@ export async function resetPassword(token: string, newPassword: string, ctx: Req
   if (used.count !== 1) throw invalid();
 
   const passwordHash = await hashPassword(newPassword);
-  await prisma.user.update({ where: { id: reset.userId }, data: { passwordHash } });
-  // Whoever had the old password is signed out everywhere
-  const ended = await prisma.session.updateMany({
-    where: { userId: reset.userId, revokedAt: null },
-    data: { revokedAt: new Date() },
-  });
+  const now = new Date();
+  const [, , ended] = await prisma.$transaction([
+    prisma.user.update({ where: { id: reset.userId }, data: { passwordHash } }),
+    // Any other link that is still unused stops working too
+    prisma.passwordReset.updateMany({
+      where: { userId: reset.userId, usedAt: null },
+      data: { usedAt: now },
+    }),
+    // Whoever had the old password is signed out everywhere
+    prisma.session.updateMany({
+      where: { userId: reset.userId, revokedAt: null },
+      data: { revokedAt: now },
+    }),
+  ]);
   await recordAudit({
     actorUserId: reset.userId,
     action: 'AUTH_PASSWORD_RESET',

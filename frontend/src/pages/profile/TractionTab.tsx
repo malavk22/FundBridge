@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { X } from 'lucide-react';
-import { useListChange, useStartupList, type MetricSnapshot } from '../../api/startups';
+import { useListChange, useProfileList, type MetricSnapshot } from '../../api/startups';
 import { Button } from '../../components/ui/Button';
 import { Input } from '../../components/ui/Input';
 import { ApiError } from '../../lib/api';
@@ -14,7 +14,7 @@ type Props = TabProps & { onRows: (rows: Row[]) => void };
 
 // The list comes first; the table below is only built once it is there, so it starts from saved rows.
 export function TractionTab(props: Props) {
-  const metrics = useStartupList<MetricSnapshot>(props.orgId, 'metrics');
+  const metrics = useProfileList<MetricSnapshot>(props.orgId, 'metrics');
   if (metrics.isError)
     return (
       <p role="alert" className="text-sm text-danger">

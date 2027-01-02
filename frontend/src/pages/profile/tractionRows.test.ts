@@ -70,7 +70,7 @@ describe('problemIn', () => {
     expect(problemIn([row('2026-07', 'abc')])).toBe(
       'Jul 2026: MRR must be an amount in lakh, like 2.5',
     );
-    expect(problemIn([row('2026-07', '', '', '1.23456')])).toMatch(/Jul 2026: Burn/);
+    expect(problemIn([row('2026-07', '', '', '1.23456789')])).toMatch(/Jul 2026: Burn/);
     expect(problemIn([row('2026-07', '', '1.5')])).toBe(
       'Jul 2026: customers must be a whole number',
     );

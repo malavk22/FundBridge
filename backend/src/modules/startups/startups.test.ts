@@ -142,6 +142,28 @@ describe('GET /startups/:id', () => {
     expect(profile).not.toHaveProperty('sections');
     expect(profile).not.toHaveProperty('visibility');
   });
+
+  it('gives the registration numbers to the own team only, even when the basics are public', async () => {
+    const { org, owner, viewer, stranger } = await setup();
+    const numbers = {
+      cinOrLlpin: 'U01100GJ2024PTC000001',
+      gstin: '24ABCDE1234F1Z5',
+      dpiitNumber: 'DEMO-DIPP1',
+      udyamNumber: 'DEMO-UDYAM-1',
+    };
+    await put(org.id, 'basics', owner, { ...basics(), ...numbers });
+    const investor = await token((await createOrg('INVESTOR')).owner.email);
+    const basicsFor = async (auth: string) =>
+      (await api().get(`/api/v1/startups/${org.id}`).set('Authorization', auth)).body.data.profile
+        .basics;
+
+    expect(await basicsFor(viewer)).toMatchObject(numbers);
+    for (const auth of [stranger, investor]) {
+      const shown = await basicsFor(auth);
+      expect(shown.legalName).toBe('Krishi Grid Labs Pvt Ltd');
+      for (const field of Object.keys(numbers)) expect(shown).not.toHaveProperty(field);
+    }
+  });
 });
 
 describe('PUT /startups/:id/basics', () => {

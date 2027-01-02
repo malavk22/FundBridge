@@ -42,9 +42,8 @@ export const resetPasswordSchema = z.strictObject({
   newPassword,
 });
 
-export const totpEnableSchema = z.strictObject({ code: sixDigitCode });
-
-export const totpDisableSchema = z.strictObject({
+// Turning two-factor on and off both need the password and a code
+export const totpChangeSchema = z.strictObject({
   password: z.string().min(1).max(128),
   code: sixDigitCode,
 });

@@ -51,13 +51,32 @@ export async function setupTotp(userId: string) {
   return { otpauthUrl: generateURI({ issuer: ISSUER, label: user.email, secret }) };
 }
 
+// Turning two-factor on or off needs the password. Wrong answers count toward the same lockout as login.
+async function checkPassword(
+  user: User,
+  password: string,
+  action: 'enable' | 'disable',
+  ctx: RequestContext,
+) {
+  assertNotLocked(user);
+  if (await verifyPassword(user.passwordHash, password)) return;
+  await recordFailure(user, `wrong_password_on_2fa_${action}`, ctx);
+  // Not 401: the browser would take that as an expired login and send the request again
+  throw new AppError(400, 'WRONG_PASSWORD', 'Wrong password');
+}
+
 // Step 2: turn it on and give the backup codes (shown only this once)
-export async function enableTotp(userId: string, code: string, ctx: RequestContext) {
+export async function enableTotp(
+  userId: string,
+  input: { password: string; code: string },
+  ctx: RequestContext,
+) {
   const user = await prisma.user.findUniqueOrThrow({ where: { id: userId } });
   if (user.totpEnabled)
     throw new AppError(409, 'TOTP_ALREADY_ENABLED', 'Two-factor login is already on');
   if (!user.totpSecretEnc) throw new AppError(400, 'TOTP_NOT_SET_UP', 'Start the setup first');
-  if (!checkTotpCode(user, code)) throw invalidCode();
+  await checkPassword(user, input.password, 'enable', ctx);
+  if (!checkTotpCode(user, input.code)) throw invalidCode();
 
   const codes = Array.from({ length: BACKUP_CODE_COUNT }, () => randomBytes(5).toString('hex'));
   await prisma.$transaction([
@@ -90,14 +109,7 @@ export async function disableTotp(
   if (user.role === 'ADMIN' || user.role === 'VERIFIER') {
     throw new AppError(403, 'TOTP_REQUIRED', 'Two-factor login is required for this role');
   }
-  assertNotLocked(user);
-
-  // Wrong answers count toward the same lockout as login
-  if (!(await verifyPassword(user.passwordHash, input.password))) {
-    await recordFailure(user, 'wrong_password_on_2fa_disable', ctx);
-    // Not 401: the browser would take that as an expired login and send the request again
-    throw new AppError(400, 'WRONG_PASSWORD', 'Wrong password');
-  }
+  await checkPassword(user, input.password, 'disable', ctx);
   if (!checkTotpCode(user, input.code)) {
     await recordFailure(user, 'wrong_totp_code_on_2fa_disable', ctx);
     throw invalidCode();

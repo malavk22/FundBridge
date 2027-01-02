@@ -6,10 +6,11 @@ import { Button } from '../../components/ui/Button';
 import { Field } from '../../components/ui/Field';
 import { FormError } from '../../components/ui/FormError';
 import { Input } from '../../components/ui/Input';
+import { PasswordInput } from '../../components/ui/PasswordInput';
 import { ApiError } from '../../lib/api';
 import { sixDigits } from '../../lib/digits';
-import { sixDigitCodeSchema, type CodeForm } from '../auth/authSchemas';
 import { errorText } from './SettingsCard';
+import { totpFormSchema, type TotpForm } from './settingsSchemas';
 
 type TotpSetupProps = {
   // "otpauth://totp/FundBridge:me@x.in?secret=ABCD...", made by the server
@@ -25,13 +26,19 @@ export function TotpSetup({ otpauthUrl, onEnabled, onCancel }: TotpSetupProps) {
     handleSubmit,
     setError,
     formState: { errors, isSubmitting },
-  } = useForm<CodeForm>({ resolver: zodResolver(sixDigitCodeSchema), defaultValues: { code: '' } });
+  } = useForm<TotpForm>({
+    resolver: zodResolver(totpFormSchema),
+    defaultValues: { password: '', code: '' },
+  });
 
-  async function onSubmit({ code }: CodeForm) {
+  async function onSubmit({ password, code }: TotpForm) {
     try {
-      onEnabled((await enableTotp(code)).backupCodes);
+      onEnabled((await enableTotp(password, code)).backupCodes);
     } catch (error) {
-      if (error instanceof ApiError && error.code === 'INVALID_CODE') {
+      const problem = error instanceof ApiError ? error.code : '';
+      if (problem === 'WRONG_PASSWORD') {
+        setError('password', { message: 'That password is not right' });
+      } else if (problem === 'INVALID_CODE') {
         setError('code', { message: 'That code is not right. Try the newest one.' });
       } else {
         setError('root', { message: errorText(error) });
@@ -69,7 +76,7 @@ export function TotpSetup({ otpauthUrl, onEnabled, onCancel }: TotpSetupProps) {
           </a>
         </p>
       </div>
-      <div className="max-w-[280px]">
+      <div className="grid items-start gap-3.5 sm:max-w-[560px] sm:grid-cols-2">
         <Field label="2. The 6 digit code it shows" htmlFor="code" error={errors.code?.message}>
           <Input
             id="code"
@@ -83,6 +90,15 @@ export function TotpSetup({ otpauthUrl, onEnabled, onCancel }: TotpSetupProps) {
                 event.target.value = sixDigits(event.target.value);
               },
             })}
+          />
+        </Field>
+        <Field label="3. Your password" htmlFor="totpPassword" error={errors.password?.message}>
+          <PasswordInput
+            id="totpPassword"
+            autoComplete="current-password"
+            aria-invalid={!!errors.password}
+            aria-describedby={errors.password ? 'totpPassword-error' : undefined}
+            {...register('password')}
           />
         </Field>
       </div>

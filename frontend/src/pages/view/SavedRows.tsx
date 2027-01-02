@@ -1,10 +1,10 @@
-import { useStartupList } from '../../api/startups';
+import { useProfileList } from '../../api/startups';
 import type { Item, ListConfig } from '../profile/itemLists';
 import { ListBody, UserLink, ViewCard } from './ViewCard';
 
 // A list from the edit page (awards, yearly figures, risks ...), read only. It uses the same two lines per row.
 export function SavedRows({ orgId, config }: { orgId: string; config: ListConfig }) {
-  const items = useStartupList<Item>(orgId, config.path, config.owner);
+  const items = useProfileList<Item>(orgId, config.path, config.owner);
   return (
     <ViewCard title={config.title}>
       <ListBody query={items} empty="Nothing added yet.">

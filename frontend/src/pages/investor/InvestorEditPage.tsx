@@ -3,7 +3,7 @@ import { useEffect, type ReactNode } from 'react';
 import { Link, Navigate, NavLink, useParams } from 'react-router-dom';
 import { useInvestor } from '../../api/investors';
 import { useLocations, useSectors, useStages } from '../../api/lookups';
-import { prefetchStartupList, type ListPath } from '../../api/startups';
+import { prefetchProfileList, type ListPath } from '../../api/startups';
 import { useAuth } from '../../auth/AuthContext';
 import { buttonClass } from '../../components/ui/Button';
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog';
@@ -45,7 +45,7 @@ export default function InvestorEditPage() {
   // Ask for the tab's lists now, at the same time as the profile, not after it
   useEffect(() => {
     const paths = tabLists[tab as InvestorSectionId] ?? [];
-    if (orgId) paths.forEach((path) => prefetchStartupList(queryClient, orgId, path, 'investors'));
+    if (orgId) paths.forEach((path) => prefetchProfileList(queryClient, orgId, path, 'investors'));
   }, [orgId, tab, queryClient]);
 
   if (!user?.org || user.org.kind !== 'INVESTOR') return <Navigate to="/app" replace />;

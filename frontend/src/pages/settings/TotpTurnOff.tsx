@@ -9,7 +9,7 @@ import { PasswordInput } from '../../components/ui/PasswordInput';
 import { ApiError } from '../../lib/api';
 import { sixDigits } from '../../lib/digits';
 import { errorText } from './SettingsCard';
-import { turnOffSchema, type TurnOffForm } from './settingsSchemas';
+import { totpFormSchema, type TotpForm } from './settingsSchemas';
 
 type TotpTurnOffProps = { onDisabled: () => void; onCancel: () => void };
 
@@ -19,12 +19,12 @@ export function TotpTurnOff({ onDisabled, onCancel }: TotpTurnOffProps) {
     handleSubmit,
     setError,
     formState: { errors, isSubmitting },
-  } = useForm<TurnOffForm>({
-    resolver: zodResolver(turnOffSchema),
+  } = useForm<TotpForm>({
+    resolver: zodResolver(totpFormSchema),
     defaultValues: { password: '', code: '' },
   });
 
-  async function onSubmit({ password, code }: TurnOffForm) {
+  async function onSubmit({ password, code }: TotpForm) {
     try {
       await disableTotp(password, code);
       onDisabled();

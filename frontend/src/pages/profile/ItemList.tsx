@@ -1,20 +1,13 @@
 import { useState } from 'react';
-import { useListChange, useStartupList } from '../../api/startups';
+import { useListChange, useProfileList } from '../../api/startups';
 import { Button } from '../../components/ui/Button';
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog';
 import { ErrorState } from '../../components/ui/ErrorState';
 import { FormError } from '../../components/ui/FormError';
 import { ApiError } from '../../lib/api';
-import {
-  bodyOf,
-  emptyValues,
-  problemsIn,
-  valuesOf,
-  type Item,
-  type ListConfig,
-  type Values,
-} from './itemLists';
 import { FieldInput } from './FieldInput';
+import { bodyOf, emptyValues, problemsIn, valuesOf, type Values } from './itemForm';
+import type { Item, ListConfig } from './itemLists';
 import { useReportDirty } from './useReportDirty';
 
 type Props = {
@@ -26,7 +19,7 @@ type Props = {
 
 // A list of rows with Add, Edit and Remove. Every change is saved at once, like the founders.
 export function ItemList({ orgId, config, canEdit, onDirty }: Props) {
-  const items = useStartupList<Item>(orgId, config.path, config.owner);
+  const items = useProfileList<Item>(orgId, config.path, config.owner);
   const { create, update, remove } = useListChange(orgId, config.path, config.owner);
   const [editing, setEditing] = useState<{ item: Item | null } | null>(null);
   const [deleting, setDeleting] = useState<Item | null>(null);
@@ -153,7 +146,7 @@ function ItemForm({ config, item, onSave, onCancel, onDirty }: FormProps) {
     setSaving(true);
     setError('');
     try {
-      await onSave(bodyOf(config.fields, values, item !== null));
+      await onSave(bodyOf(config.fields, values, item));
     } catch (caught) {
       setError(caught instanceof ApiError ? caught.message : 'Something went wrong. Try again.');
       setSaving(false);

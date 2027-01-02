@@ -1,5 +1,6 @@
 import type { Round } from '../../api/rounds';
 import { DarkCard } from '../../components/ui/DarkCard';
+import { ErrorState } from '../../components/ui/ErrorState';
 import { usageColors } from '../../lib/colors';
 import { formatRupees } from '../../lib/money';
 import { usageCategories, usageTotal, usageValues } from '../round/fundUsage';
@@ -41,6 +42,13 @@ export function RoundCard({ round }: { round: Round }) {
       }))}
       footer={round.closeDate ? `Closes ${dayText(round.closeDate)}` : undefined}
     />
+  );
+}
+
+// The rounds could not be read, so nobody knows if there is an open one
+export function RoundProblem() {
+  return (
+    <ErrorState title="Could not load the funding round">Reload the page to try again.</ErrorState>
   );
 }
 

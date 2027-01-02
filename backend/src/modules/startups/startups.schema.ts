@@ -117,6 +117,8 @@ export const privacySchema = z.strictObject({
 });
 
 export const basicsFields = Object.keys(basicsSchema.shape);
+// Registration numbers: only for the own team, whatever the privacy settings say
+export const ownTeamFields = ['cinOrLlpin', 'gstin', 'dpiitNumber', 'udyamNumber'];
 export const productFields = Object.keys(productSchema.shape);
 export const marketFields = Object.keys(marketSchema.shape);
 

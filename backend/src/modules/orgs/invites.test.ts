@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { prisma } from '../../lib/prisma.js';
 import {
   addMember,
@@ -185,6 +185,34 @@ describe('POST /invites/:token/accept', () => {
     expect((await accept('x'.repeat(40), user.email)).status).toBe(400);
     await prisma.orgInvite.updateMany({ data: { expiresAt: new Date(Date.now() - 1000) } });
     expect((await accept(token, user.email)).body.error.code).toBe('INVALID_TOKEN');
+  });
+
+  it.each([
+    [
+      'cancelled by the owner',
+      () => prisma.orgInvite.updateMany({ data: { expiresAt: new Date() } }),
+    ],
+    [
+      'accepted by another request',
+      () => prisma.orgInvite.updateMany({ data: { acceptedAt: new Date() } }),
+    ],
+  ])('refuses an invite that is %s after the first check', async (_name, change) => {
+    const { user, token } = await invited();
+    const auth = await tokenFor(user.email);
+    // The change lands between the first read of the invite and the transaction
+    const start = prisma.$transaction.bind(prisma) as (run: unknown) => Promise<unknown>;
+    let changed = false;
+    const spy = vi.spyOn(prisma, '$transaction').mockImplementationOnce((async (run: unknown) => {
+      await change();
+      changed = true;
+      return start(run);
+    }) as never);
+    const res = await api().post(`/api/v1/invites/${token}/accept`).set('Authorization', auth);
+    spy.mockRestore();
+
+    expect(changed).toBe(true);
+    expect([res.status, res.body.error?.code]).toEqual([400, 'INVALID_TOKEN']);
+    expect(await prisma.orgMember.count({ where: { userId: user.id } })).toBe(0);
   });
 
   it('refuses a user whose email is not the invited one', async () => {

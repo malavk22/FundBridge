@@ -2,7 +2,7 @@ import { useState, type ReactNode } from 'react';
 import { profileBody, useSaveInvestorProfile, type InvestorProfile } from '../../api/investors';
 import { ApiError } from '../../lib/api';
 import { FieldInput } from '../profile/FieldInput';
-import { bodyOf, emptyValues, problemsIn, valuesOf, type Values } from '../profile/itemLists';
+import { bodyOf, emptyValues, problemsIn, valuesOf, type Values } from '../profile/itemForm';
 import { SectionCard } from '../profile/SectionCard';
 import { useReportDirty } from '../profile/useReportDirty';
 import { fieldTabs } from './investorFields';
@@ -42,7 +42,7 @@ export function InvestorFieldsTab({ id, orgId, profile, canEdit, onDirty, extra 
     try {
       // The preferences go first: the answer of the profile save then has the score with both in it
       await extra?.save();
-      await save.mutateAsync(profileBody(profile, bodyOf(fields, values)));
+      await save.mutateAsync(profileBody(profile, bodyOf(fields, values, profile)));
       setBaseline(values);
       setSavedOnce(true);
     } catch (caught) {

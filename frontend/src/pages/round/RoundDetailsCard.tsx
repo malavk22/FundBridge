@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useSaveRound, type Round } from '../../api/rounds';
 import { ApiError } from '../../lib/api';
 import { FieldInput } from '../profile/FieldInput';
-import { bodyOf, emptyValues, problemsIn, valuesOf, type Values } from '../profile/itemLists';
+import { bodyOf, emptyValues, problemsIn, valuesOf, type Values } from '../profile/itemForm';
 import { SectionCard } from '../profile/SectionCard';
 import { useReportDirty } from '../profile/useReportDirty';
 import { amountProblems, roundFields } from './roundFields';
@@ -39,7 +39,7 @@ export function RoundDetailsCard({ orgId, round, canEdit, onDirty }: Props) {
     if (Object.keys(found).length > 0) return;
     setError('');
     try {
-      await save.mutateAsync({ id: round?.id ?? null, body: bodyOf(roundFields, values) });
+      await save.mutateAsync({ id: round?.id ?? null, body: bodyOf(roundFields, values, round) });
       setBaseline(values);
       setSavedOnce(true);
     } catch (caught) {

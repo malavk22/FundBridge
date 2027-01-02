@@ -1,5 +1,5 @@
 import type { MetricSnapshot } from '../../api/startups';
-import { paiseToUnitText, unitToPaise } from '../../lib/money';
+import { amountText, amountToApi, unitToPaise } from '../../lib/money';
 
 // One line of the traction table while it is being edited. Money is typed in lakh.
 export type Row = {
@@ -9,9 +9,8 @@ export type Row = {
   mrr: string;
   customers: string;
   burn: string;
+  saved?: MetricSnapshot; // what the server holds, for the amounts nobody edits
 };
-
-const lakh = (paise: string | null) => (paise ? paiseToUnitText(BigInt(paise), 'lakh') : '');
 
 // Oldest month first, like the chart
 export function toRows(list: MetricSnapshot[]): Row[] {
@@ -21,9 +20,10 @@ export function toRows(list: MetricSnapshot[]): Row[] {
       key: item.id,
       id: item.id,
       month: item.month.slice(0, 7),
-      mrr: lakh(item.mrrPaise),
+      mrr: amountText(item.mrrPaise, 'lakh'),
       customers: item.customers === null ? '' : String(item.customers),
-      burn: lakh(item.burnPaise),
+      burn: amountText(item.burnPaise, 'lakh'),
+      saved: item,
     }));
 }
 
@@ -59,8 +59,6 @@ export function nextMonth(rows: Row[], now = new Date()): string {
   return date.toISOString().slice(0, 7);
 }
 
-const paiseText = (text: string) => (text.trim() ? String(unitToPaise(text, 'lakh')) : null);
-
 // The first problem in the table as a sentence, or null when it can be saved
 export function problemIn(rows: Row[]): string | null {
   const seen = new Set<string>();
@@ -89,9 +87,9 @@ export type Operation =
   | { kind: 'create'; body: object };
 
 const fieldsOf = (row: Row) => ({
-  mrrPaise: paiseText(row.mrr),
+  mrrPaise: amountToApi(row.mrr, 'lakh', row.saved?.mrrPaise),
   customers: row.customers.trim() ? Number(row.customers) : null,
-  burnPaise: paiseText(row.burn),
+  burnPaise: amountToApi(row.burn, 'lakh', row.saved?.burnPaise),
 });
 
 // What to send so the server ends up with `rows`: deletes first (a month can be removed and added again),

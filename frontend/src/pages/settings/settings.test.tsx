@@ -113,13 +113,14 @@ describe('settings: security', () => {
     expect(sent('POST /auth/change-password')).toHaveLength(1);
   });
 
-  it('two-factor: key, code, then the backup codes once', async () => {
+  it('two-factor: key, code and password, then the backup codes once', async () => {
     await open();
     route('POST /auth/totp/setup', () =>
       ok({ otpauthUrl: 'otpauth://totp/FundBridge:a%40b.in?secret=ABCDEFGH&issuer=FundBridge' }),
     );
     let isRight = false;
     route('POST /auth/totp/enable', () => {
+      if (sent('POST /auth/totp/enable').length === 1) return fail(400, 'WRONG_PASSWORD');
       if (!isRight) return fail(400, 'INVALID_CODE');
       totpEnabled = true;
       return ok({ backupCodes: ['aaaaa-11111', 'bbbbb-22222'] });
@@ -129,11 +130,21 @@ describe('settings: security', () => {
     expect((await screen.findByTestId('totp-key')).textContent).toBe('ABCDEFGH');
     type('2. The 6 digit code it shows', '123 456');
     click('Turn on two-factor');
+    expect(await screen.findByText('Enter your password')).toBeTruthy();
+    expect(sent('POST /auth/totp/enable')).toEqual([]);
+    type('3. Your password', 'wrong');
+    click('Turn on two-factor');
+    expect(await screen.findByText('That password is not right')).toBeTruthy();
+    type('3. Your password', 'my-password-1');
+    click('Turn on two-factor');
     expect(await screen.findByText('That code is not right. Try the newest one.')).toBeTruthy();
     isRight = true;
     click('Turn on two-factor');
     expect(await screen.findByText('aaaaa-11111')).toBeTruthy();
-    expect(sent('POST /auth/totp/enable')[0]).toEqual({ code: '123456' });
+    expect(sent('POST /auth/totp/enable')[1]).toEqual({
+      password: 'my-password-1',
+      code: '123456',
+    });
     expect(await screen.findByText('✓ On')).toBeTruthy();
     click('I have saved them');
     expect(screen.queryByText('aaaaa-11111')).toBeNull();

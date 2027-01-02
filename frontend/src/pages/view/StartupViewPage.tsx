@@ -19,7 +19,7 @@ import {
 import { AboutSection } from './AboutSection';
 import { LockedSection } from './LockedSection';
 import { ProfileHeader } from './ProfileHeader';
-import { RoundCard, RoundSection } from './RoundView';
+import { RoundCard, RoundProblem, RoundSection } from './RoundView';
 import { SavedRows } from './SavedRows';
 import { TeamSection } from './TeamSection';
 import { TractionSection } from './TractionSection';
@@ -96,7 +96,16 @@ export default function StartupViewPage() {
           <SavedRows orgId={orgId} config={risksList} />
         </>,
       ),
-    round: () => <RoundSection round={round} />,
+    round: () =>
+      rounds.isError ? (
+        <RoundProblem />
+      ) : rounds.data ? (
+        <RoundSection round={round} />
+      ) : (
+        <p role="status" className="text-sm text-muted">
+          Loading...
+        </p>
+      ),
   };
 
   return (
@@ -140,6 +149,8 @@ export default function StartupViewPage() {
               </p>
             )}
             {round && <RoundCard round={round} />}
+            {/* the round tab already says it in its main column */}
+            {rounds.isError && tab !== 'round' && <RoundProblem />}
             {locked.length > 0 && (
               <LockedSection names={locked.map((section) => lockedNames[section])} />
             )}

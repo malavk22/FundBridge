@@ -1,4 +1,4 @@
-import { useStartupList, type Founder } from '../../api/startups';
+import { useProfileList, type Founder } from '../../api/startups';
 import { Avatar } from '../../components/ui/Avatar';
 import { initialsOf } from '../../lib/initials';
 import { Facts, ListBody, UserLink, ViewCard } from './ViewCard';
@@ -19,7 +19,7 @@ function summaryOf(founder: Founder) {
 
 // full: the Team tab, with education, past roles and equity. Otherwise one short line per founder.
 export function TeamSection({ orgId, full = false }: { orgId: string; full?: boolean }) {
-  const founders = useStartupList<Founder>(orgId, 'founders');
+  const founders = useProfileList<Founder>(orgId, 'founders');
   return (
     <ViewCard title="Founding team">
       <ListBody query={founders} empty="No founders added yet.">

@@ -1,5 +1,6 @@
 import { Prisma, type OrgPermission } from '@prisma/client';
 import { AppError } from '../../lib/errors.js';
+import { lockInvite } from '../../lib/lock.js';
 import { prisma } from '../../lib/prisma.js';
 import { randomToken, sha256 } from '../../lib/tokens.js';
 import { FOUNDER_ROLES, INVESTOR_ROLES } from '../../middleware/requireRole.js';
@@ -117,10 +118,13 @@ export async function acceptInvite(actor: AuthUser, token: string, ctx: RequestC
 
   try {
     await prisma.$transaction(async (tx) => {
-      // Single use: only one request can mark it accepted
+      // Single use, and checked again here: the owner may have cancelled it since it was read above.
+      // The lock makes a cancel at the same moment finish first, before the time is read.
+      await lockInvite(tx, invite.id);
+      const now = new Date();
       const used = await tx.orgInvite.updateMany({
-        where: { id: invite.id, acceptedAt: null },
-        data: { acceptedAt: new Date() },
+        where: { id: invite.id, acceptedAt: null, expiresAt: { gt: now } },
+        data: { acceptedAt: now },
       });
       if (used.count !== 1) throw invalid();
       await tx.orgMember.create({

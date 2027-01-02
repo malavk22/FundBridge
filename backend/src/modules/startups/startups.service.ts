@@ -7,7 +7,13 @@ import type { RequestContext } from '../auth/auth.types.js';
 import { getPublicOrg } from '../orgs/orgs.service.js';
 import { loadRowCounts, sectionShares, startupCompleteness } from './completeness.js';
 import { canSee, lockedSections, type Viewer } from './privacy.js';
-import { basicsFields, marketFields, productFields, type BasicsInput } from './startups.schema.js';
+import {
+  basicsFields,
+  marketFields,
+  ownTeamFields,
+  productFields,
+  type BasicsInput,
+} from './startups.schema.js';
 import { diffFields } from './versions.js';
 
 export type Section = 'basics' | 'product' | 'market' | 'privacy';
@@ -26,9 +32,12 @@ export async function getStartupOrg(orgId: string) {
 // What this viewer may see. Product and market follow the "basics" privacy setting (the docs give them none).
 function shapeProfile(profile: StartupProfile, viewer: Viewer) {
   const basicsVisible = canSee(profile.privacyBasics, viewer);
+  const shownBasics = viewer.isOwnTeam
+    ? basicsFields
+    : basicsFields.filter((field) => !ownTeamFields.includes(field));
   const shaped: Record<string, unknown> = {
     id: profile.id,
-    basics: basicsVisible ? pick(profile, basicsFields) : null,
+    basics: basicsVisible ? pick(profile, shownBasics) : null,
     product: basicsVisible ? pick(profile, productFields) : null,
     market: basicsVisible ? pick(profile, marketFields) : null,
     locked: lockedSections(profile, viewer),

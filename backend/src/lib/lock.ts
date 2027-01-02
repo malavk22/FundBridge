@@ -11,3 +11,7 @@ export async function lockRound(tx: Prisma.TransactionClient, roundId: string) {
 export async function lockStartup(tx: Prisma.TransactionClient, startupId: string) {
   await tx.$queryRaw`SELECT id FROM startup_profiles WHERE id = ${startupId}::uuid FOR UPDATE`;
 }
+
+export async function lockInvite(tx: Prisma.TransactionClient, inviteId: string) {
+  await tx.$queryRaw`SELECT id FROM org_invites WHERE id = ${inviteId}::uuid FOR UPDATE`;
+}

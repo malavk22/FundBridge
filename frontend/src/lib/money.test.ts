@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
+  amountText,
+  amountToApi,
   formatRupees,
+  lakhForChart,
   paiseFromApi,
   paiseToApi,
   paiseToUnitText,
@@ -83,13 +86,13 @@ describe('unitToPaise and paiseToUnitText', () => {
   });
 
   it('returns null for text that is not an amount, or is too big', () => {
-    for (const bad of ['', 'abc', '-1', '1.23456', '1e3', '1..2']) {
+    for (const bad of ['', 'abc', '-1', '1.23456789', '1e3', '1..2']) {
       expect(unitToPaise(bad, 'lakh')).toBeNull();
     }
     expect(unitToPaise('99999999999999999999', 'crore')).toBeNull();
   });
 
-  it('shows paise as up to 4 decimals with no trailing zeros', () => {
+  it('shows paise with no trailing zeros', () => {
     expect(paiseToUnitText(16_000_000n, 'lakh')).toBe('1.6');
     expect(paiseToUnitText(20_000_000n, 'lakh')).toBe('2');
     expect(paiseToUnitText(0n, 'lakh')).toBe('0');
@@ -98,8 +101,37 @@ describe('unitToPaise and paiseToUnitText', () => {
   });
 
   it('is a round trip for every value the form can make', () => {
-    for (const text of ['0.0001', '1.6', '99.9999', '12345.5', '7']) {
+    for (const text of ['0.0000001', '0.0001', '1.6', '99.9999', '12345.5', '7']) {
       expect(paiseToUnitText(unitToPaise(text, 'lakh')!, 'lakh')).toBe(text);
     }
+  });
+
+  it('is exact down to one paisa', () => {
+    expect(paiseToUnitText(1_234_567_890n, 'lakh')).toBe('123.456789');
+    expect(paiseToUnitText(1_234_567_890n, 'crore')).toBe('1.23456789');
+    expect(paiseToUnitText(99_999n, 'lakh')).toBe('0.0099999');
+    expect(paiseToUnitText(99_999n, 'crore')).toBe('0.000099999');
+    for (const unit of ['lakh', 'crore'] as const) {
+      for (const paise of [1n, 99_999n, 1_234_567_890n, 999_999_999_999_999_999n]) {
+        expect(unitToPaise(paiseToUnitText(paise, unit), unit)).toBe(paise);
+      }
+    }
+  });
+});
+
+describe('amountText and amountToApi', () => {
+  it('send the saved paise back when the text was not edited, and the new ones when it was', () => {
+    const text = amountText('1234567890', 'lakh');
+    expect(amountToApi(text, 'lakh', '1234567890')).toBe('1234567890');
+    expect(amountToApi('2.5', 'lakh', '1234567890')).toBe('25000000');
+    expect(amountToApi(' ', 'lakh', '1234567890')).toBeNull();
+    expect(amountText(null, 'lakh')).toBe('');
+  });
+});
+
+describe('lakhForChart', () => {
+  it('rounds to 2 decimals, so a bar label stays short', () => {
+    expect(lakhForChart(1_234_567_890n)).toBe(123.46);
+    expect(lakhForChart(16_000_000n)).toBe(1.6);
   });
 });

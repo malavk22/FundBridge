@@ -17,7 +17,8 @@ export const passwordSchema = z
     message: 'The passwords are not the same',
   });
 
-export const turnOffSchema = z.object({
+// Turning two-factor on and off both ask for these
+export const totpFormSchema = z.object({
   password: z.string().min(1, 'Enter your password'),
   code: z.string().regex(/^\d{6}$/, 'Enter the 6 digit code'),
 });
@@ -29,5 +30,5 @@ export const inviteSchema = z.object({
 
 export type NameForm = z.infer<typeof nameSchema>;
 export type PasswordForm = z.infer<typeof passwordSchema>;
-export type TurnOffForm = z.infer<typeof turnOffSchema>;
+export type TotpForm = z.infer<typeof totpFormSchema>;
 export type InviteForm = z.infer<typeof inviteSchema>;

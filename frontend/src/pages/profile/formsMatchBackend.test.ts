@@ -4,17 +4,14 @@ import { ids, lookups } from '../../test/mockApi';
 import { profileBody } from '../../api/investors';
 import { fieldTabs } from '../investor/investorFields';
 import { exitsList, portfolioList } from '../investor/investorLists';
+import { bodyOf, emptyValues, problemsIn, type Values } from './itemForm';
 import {
   achievementsList,
-  bodyOf,
-  emptyValues,
   financialsList,
   ipList,
   priorFundingList,
-  problemsIn,
   risksList,
   type FieldSpec,
-  type Values,
 } from './itemLists';
 
 const sample: Record<string, string | boolean> = {
@@ -72,7 +69,9 @@ describe('what the lists send is accepted by the backend schemas', () => {
     for (const values of forms) {
       expect(problemsIn(config.fields, values)).toEqual({});
       expect(backendProblem(`POST ${url}`, bodyOf(config.fields, values))).toBeNull();
-      expect(backendProblem(`PATCH ${url}/x1`, bodyOf(config.fields, values, true))).toBeNull();
+      expect(
+        backendProblem(`PATCH ${url}/x1`, bodyOf(config.fields, values, { id: 'x1' })),
+      ).toBeNull();
     }
   });
 });

@@ -21,11 +21,19 @@ export async function changePassword(
   }
 
   const passwordHash = await hashPassword(input.newPassword);
-  await prisma.user.update({ where: { id: user.id }, data: { passwordHash } });
-  const ended = await prisma.session.updateMany({
-    where: { userId: user.id, familyId: { not: actor.familyId }, revokedAt: null },
-    data: { revokedAt: new Date() },
-  });
+  const now = new Date();
+  const [, , ended] = await prisma.$transaction([
+    prisma.user.update({ where: { id: user.id }, data: { passwordHash } }),
+    // An old reset link must not be able to undo this change
+    prisma.passwordReset.updateMany({
+      where: { userId: user.id, usedAt: null },
+      data: { usedAt: now },
+    }),
+    prisma.session.updateMany({
+      where: { userId: user.id, familyId: { not: actor.familyId }, revokedAt: null },
+      data: { revokedAt: now },
+    }),
+  ]);
   await recordAudit({
     actorUserId: user.id,
     action: 'AUTH_PASSWORD_CHANGED',

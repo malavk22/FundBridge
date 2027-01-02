@@ -1,5 +1,5 @@
 import { useSectors, useStages } from '../../api/lookups';
-import { useStartupList } from '../../api/startups';
+import { useProfileList } from '../../api/startups';
 import { ItemList } from '../profile/ItemList';
 import type { Item } from '../profile/itemLists';
 import { SectionCard } from '../profile/SectionCard';
@@ -16,7 +16,7 @@ export function InvestorListsTab({
 }: InvestorTabProps & { id: 'portfolio' | 'exits' }) {
   const sectors = useSectors().data ?? [];
   const stages = useStages().data ?? [];
-  const portfolio = useStartupList<Item>(orgId, 'portfolio', 'investors');
+  const portfolio = useProfileList<Item>(orgId, 'portfolio', 'investors');
   const config =
     id === 'portfolio'
       ? portfolioList(

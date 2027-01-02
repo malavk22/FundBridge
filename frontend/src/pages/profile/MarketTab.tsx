@@ -6,24 +6,19 @@ import { Field } from '../../components/ui/Field';
 import { Input } from '../../components/ui/Input';
 import { Textarea } from '../../components/ui/Textarea';
 import { ApiError } from '../../lib/api';
-import { paiseToUnitText, unitToPaise } from '../../lib/money';
+import { amountText, amountToApi } from '../../lib/money';
 import { marketSchema, type MarketForm } from './profileSchemas';
 import { SectionCard } from './SectionCard';
 import type { TabProps } from './tabProps';
 import { useReportDirty } from './useReportDirty';
 
-const crore = (paise: string | null) => (paise ? paiseToUnitText(BigInt(paise), 'crore') : '');
-
 const toForm = (market: StartupMarket | null): MarketForm => ({
-  tam: crore(market?.tamPaise ?? null),
-  sam: crore(market?.samPaise ?? null),
-  som: crore(market?.somPaise ?? null),
+  tam: amountText(market?.tamPaise, 'crore'),
+  sam: amountText(market?.samPaise, 'crore'),
+  som: amountText(market?.somPaise, 'crore'),
   marketSources: market?.marketSources ?? '',
   competitors: market?.competitors ?? '',
 });
-
-// Empty text stays null. Otherwise the amount goes to the API as a paise string.
-const toPaise = (text: string) => (text.trim() ? String(unitToPaise(text, 'crore')) : null);
 
 export function MarketTab({ orgId, profile, canEdit, onDirty }: TabProps) {
   const save = useSaveStartupMarket(orgId);
@@ -45,9 +40,9 @@ export function MarketTab({ orgId, profile, canEdit, onDirty }: TabProps) {
     setError('');
     try {
       await save.mutateAsync({
-        tamPaise: toPaise(values.tam),
-        samPaise: toPaise(values.sam),
-        somPaise: toPaise(values.som),
+        tamPaise: amountToApi(values.tam, 'crore', profile?.market?.tamPaise),
+        samPaise: amountToApi(values.sam, 'crore', profile?.market?.samPaise),
+        somPaise: amountToApi(values.som, 'crore', profile?.market?.somPaise),
         marketSources: values.marketSources.trim() || null,
         competitors: values.competitors.trim() || null,
       });

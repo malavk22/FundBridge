@@ -19,8 +19,8 @@ export const changePassword = (currentPassword: string, newPassword: string) =>
 export const startTotp = () =>
   apiFetch<{ otpauthUrl: string }>('/auth/totp/setup', { method: 'POST' });
 
-export const enableTotp = (code: string) =>
-  apiFetch<{ backupCodes: string[] }>('/auth/totp/enable', jsonBody('POST', { code }));
+export const enableTotp = (password: string, code: string) =>
+  apiFetch<{ backupCodes: string[] }>('/auth/totp/enable', jsonBody('POST', { password, code }));
 
 export const disableTotp = (password: string, code: string) =>
   apiFetch('/auth/totp/disable', jsonBody('POST', { password, code }));

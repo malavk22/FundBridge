@@ -50,26 +50,42 @@ export function formatRupees(paise: bigint): string {
 // A typed "1.6" lakh is exactly 16,000,000 paise: the text is split at the dot, never turned into a float.
 export type Unit = 'lakh' | 'crore';
 const UNIT_PAISE: Record<Unit, bigint> = { lakh: PAISE_PER_LAKH, crore: PAISE_PER_CRORE };
-const UNIT_DIGITS = 4; // decimals kept: 1 lakh = 10^7 paise, so 4 decimals is always whole paise
+// Decimals that reach down to one paisa: 1 lakh is 10^7 paise and 1 crore is 10^9 paise
+const UNIT_DIGITS: Record<Unit, number> = { lakh: 7, crore: 9 };
 
 // "1.6", "12,50", "" -> paise. Returns null for an empty or invalid text.
 export function unitToPaise(input: string, unit: Unit): bigint | null {
   const cleaned = input.replace(/[₹,\s]/g, '');
-  const match = /^(\d+)(?:\.(\d{1,4}))?$/.exec(cleaned);
-  if (!match) return null;
-  const fraction = (match[2] ?? '').padEnd(UNIT_DIGITS, '0');
-  const scaled = BigInt(match[1]) * 10n ** BigInt(UNIT_DIGITS) + BigInt(fraction);
-  const paise = (scaled * UNIT_PAISE[unit]) / 10n ** BigInt(UNIT_DIGITS);
+  const match = /^(\d+)(?:\.(\d+))?$/.exec(cleaned);
+  const fraction = match?.[2] ?? '';
+  if (!match || fraction.length > UNIT_DIGITS[unit]) return null;
+  // The digits after the dot, filled up with zeros, are exactly the paise below one unit
+  const paise =
+    BigInt(match[1]) * UNIT_PAISE[unit] + BigInt(fraction.padEnd(UNIT_DIGITS[unit], '0'));
   return paise > MAX_PAISE ? null : paise;
 }
 
-// paise -> "1.6" (up to 4 decimals, no trailing zeros). Exact for anything unitToPaise made.
+// paise -> "1.6" (no trailing zeros). Exact for every amount, down to one paisa.
 export function paiseToUnitText(paise: bigint, unit: Unit): string {
-  const scaled = (paise * 10n ** BigInt(UNIT_DIGITS)) / UNIT_PAISE[unit];
-  const whole = scaled / 10n ** BigInt(UNIT_DIGITS);
-  const fraction = (scaled % 10n ** BigInt(UNIT_DIGITS))
+  const whole = paise / UNIT_PAISE[unit];
+  const fraction = (paise % UNIT_PAISE[unit])
     .toString()
-    .padStart(UNIT_DIGITS, '0')
+    .padStart(UNIT_DIGITS[unit], '0')
     .replace(/0+$/, '');
   return fraction ? `${whole}.${fraction}` : whole.toString();
 }
+
+// What an amount field starts with. saved is a paise string from the API.
+export const amountText = (saved: string | null | undefined, unit: Unit): string =>
+  saved ? paiseToUnitText(BigInt(saved), unit) : '';
+
+// What an amount field sends. A field nobody edited sends the saved paise back as they came.
+export function amountToApi(text: string, unit: Unit, saved?: string | null): string | null {
+  if (!text.trim()) return null;
+  if (saved && text === amountText(saved, unit)) return saved;
+  const paise = unitToPaise(text, unit);
+  return paise === null ? null : paiseToApi(paise);
+}
+
+// The height and label of a chart bar: lakh with 2 decimals. For drawing only, never for saving.
+export const lakhForChart = (paise: bigint): number => Number((paise + 50_000n) / 100_000n) / 100;

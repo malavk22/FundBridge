@@ -1,5 +1,5 @@
 import { useSectors } from '../../api/lookups';
-import { useStartupList } from '../../api/startups';
+import { useProfileList } from '../../api/startups';
 import { Badge } from '../../components/ui/Badge';
 import { DataTable } from '../../components/ui/DataTable';
 import { portfolioStatuses } from '../investor/investorLists';
@@ -15,7 +15,7 @@ export type Company = {
 
 // The server leaves out private companies for everybody but the own team
 export function InvestorPortfolio({ orgId }: { orgId: string }) {
-  const companies = useStartupList<Company>(orgId, 'portfolio', 'investors');
+  const companies = useProfileList<Company>(orgId, 'portfolio', 'investors');
   const sectors = useSectors().data ?? [];
   if (!companies.data?.length) {
     return (

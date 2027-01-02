@@ -2,7 +2,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Link, Navigate, NavLink, useParams } from 'react-router-dom';
 import { useLocations, useSectors, useStages } from '../../api/lookups';
-import { prefetchStartupList, useStartup, type ListPath } from '../../api/startups';
+import { prefetchProfileList, useStartup, type ListPath } from '../../api/startups';
 import { useAuth } from '../../auth/AuthContext';
 import { buttonClass } from '../../components/ui/Button';
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog';
@@ -48,7 +48,7 @@ export default function StartupEditPage() {
   // Ask for the tab's lists now, at the same time as the profile, not after it
   useEffect(() => {
     const paths = tabLists[tab as SectionId] ?? [];
-    if (orgId) paths.forEach((path) => prefetchStartupList(queryClient, orgId, path));
+    if (orgId) paths.forEach((path) => prefetchProfileList(queryClient, orgId, path));
   }, [orgId, tab, queryClient]);
   // Investors have their own edit page. Somebody without an organisation is sent to onboarding first.
   if (!user?.org || user.org.kind !== 'STARTUP') return <Navigate to="/app" replace />;

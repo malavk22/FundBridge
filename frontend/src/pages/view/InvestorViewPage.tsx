@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { useInvestor, type InvestorProfile } from '../../api/investors';
-import { useStartupList } from '../../api/startups';
+import { useProfileList } from '../../api/startups';
 import { useAuth } from '../../auth/AuthContext';
 import { Badge } from '../../components/ui/Badge';
 import { buttonClass } from '../../components/ui/Button';
@@ -126,7 +126,7 @@ function AtAGlance({ profile }: { profile: InvestorProfile }) {
 }
 
 function Exits({ orgId }: { orgId: string }) {
-  const portfolio = useStartupList<Item>(orgId, 'portfolio', 'investors');
+  const portfolio = useProfileList<Item>(orgId, 'portfolio', 'investors');
   return <SavedRows orgId={orgId} config={exitsList(portfolio.data ?? [])} />;
 }
 
