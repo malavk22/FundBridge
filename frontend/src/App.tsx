@@ -20,6 +20,7 @@ import OnboardingPage from './pages/onboarding/OnboardingPage';
 import ProfileEditPage from './pages/profile/ProfileEditPage';
 import InvestorViewPage from './pages/view/InvestorViewPage';
 import StartupViewPage from './pages/view/StartupViewPage';
+import SettingsPage from './pages/settings/SettingsPage';
 import RoundPage from './pages/round/RoundPage';
 import LandingPage from './pages/landing/LandingPage';
 import AboutPage from './pages/legal/AboutPage';
@@ -67,6 +68,8 @@ export default function App() {
             <Route path="profile/edit" element={<Navigate to="basics" replace />} />
             <Route path="profile/edit/:tab" element={<ProfileEditPage />} />
             <Route path="round" element={<RoundPage />} />
+            <Route path="settings" element={<Navigate to="account" replace />} />
+            <Route path="settings/:tab" element={<SettingsPage />} />
             <Route path="startups/:orgId" element={<StartupViewPage />} />
             <Route path="investors/:orgId" element={<InvestorViewPage />} />
             <Route path="*" element={<NotFoundPage />} />

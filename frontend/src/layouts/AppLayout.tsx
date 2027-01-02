@@ -6,6 +6,7 @@ type AppLayoutProps = {
   nav: NavItem[];
   initials: string;
   userLabel: string;
+  userLink?: string;
   // Left out until there are real numbers to show: without items the strip is hidden
   stripItems?: { label: string; value: string }[];
   hasUnread?: boolean;
@@ -17,12 +18,19 @@ export function AppLayout({
   nav,
   initials,
   userLabel,
+  userLink,
   stripItems = [],
   hasUnread,
 }: AppLayoutProps) {
   return (
     <div className="min-h-screen overflow-x-clip bg-canvas">
-      <AppHeader nav={nav} initials={initials} userLabel={userLabel} hasUnread={hasUnread} />
+      <AppHeader
+        nav={nav}
+        initials={initials}
+        userLabel={userLabel}
+        userLink={userLink}
+        hasUnread={hasUnread}
+      />
       <LiveStrip items={stripItems} />
       <main className="mx-auto max-w-app px-8 pb-12 pt-7">
         <Outlet />

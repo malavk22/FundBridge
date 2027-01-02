@@ -147,3 +147,35 @@ export async function acceptInvite(actor: AuthUser, token: string, ctx: RequestC
   });
   return { orgId: invite.orgId, permission: invite.permission };
 }
+
+// Invites that can still be accepted
+export async function listInvites(orgId: string) {
+  return prisma.orgInvite.findMany({
+    where: { orgId, acceptedAt: null, expiresAt: { gt: new Date() } },
+    select: { id: true, email: true, permission: true, expiresAt: true },
+    orderBy: { createdAt: 'desc' },
+  });
+}
+
+// The link in the email stops working at once
+export async function cancelInvite(
+  actor: AuthUser,
+  orgId: string,
+  inviteId: string,
+  ctx: RequestContext,
+) {
+  const now = new Date();
+  const cancelled = await prisma.orgInvite.updateMany({
+    where: { id: inviteId, orgId, acceptedAt: null, expiresAt: { gt: now } },
+    data: { expiresAt: now },
+  });
+  if (cancelled.count === 0) throw new AppError(404, 'NOT_FOUND', 'Invite not found');
+  await recordAudit({
+    actorUserId: actor.id,
+    actorOrgId: orgId,
+    action: 'ORG_INVITE_CANCELLED',
+    entityType: 'org_invite',
+    entityId: inviteId,
+    ...ctx,
+  });
+}

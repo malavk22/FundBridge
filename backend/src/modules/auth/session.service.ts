@@ -162,3 +162,26 @@ export async function listSessions(userId: string, currentFamilyId: string) {
   }
   return devices;
 }
+
+// Signs out one device. The id may be of an older token of that device, so the family is ended.
+export async function endSession(userId: string, sessionId: string, ctx: RequestContext) {
+  const session = await prisma.session.findFirst({ where: { id: sessionId, userId } });
+  if (!session) throw new AppError(404, 'NOT_FOUND', 'Session not found');
+  await logout(userId, session.familyId, ctx);
+}
+
+// Signs out every device except the one that asks
+export async function logoutOthers(userId: string, familyId: string, ctx: RequestContext) {
+  const ended = await prisma.session.updateMany({
+    where: { userId, familyId: { not: familyId }, revokedAt: null },
+    data: { revokedAt: new Date() },
+  });
+  await recordAudit({
+    actorUserId: userId,
+    action: 'AUTH_LOGOUT_OTHERS',
+    entityType: 'user',
+    entityId: userId,
+    ...ctx,
+    details: { sessionsRevoked: ended.count },
+  });
+}

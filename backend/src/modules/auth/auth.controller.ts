@@ -1,10 +1,19 @@
 import type { Request, Response } from 'express';
 import { AppError } from '../../lib/errors.js';
+import { uuidParam } from '../../lib/params.js';
 import { clearRefreshCookie, readRefreshCookie, setRefreshCookie } from './auth.cookies.js';
 import * as authService from './auth.service.js';
 import { contextFrom } from './auth.types.js';
 import { requestPasswordReset, resetPassword } from './reset.service.js';
-import { listSessions, logout, logoutAll, refreshSession } from './session.service.js';
+import { changePassword } from './password.service.js';
+import {
+  endSession,
+  listSessions,
+  logout,
+  logoutAll,
+  logoutOthers,
+  refreshSession,
+} from './session.service.js';
 import { disableTotp, enableTotp, setupTotp } from './totp.service.js';
 
 // Controllers only read the request, call a service and send the answer.
@@ -106,5 +115,21 @@ export async function totpEnable(req: Request, res: Response) {
 
 export async function totpDisable(req: Request, res: Response) {
   await disableTotp(currentUser(req).id, req.body, contextFrom(req));
+  res.status(204).end();
+}
+
+export async function signOutDevice(req: Request, res: Response) {
+  await endSession(currentUser(req).id, uuidParam(req.params.id), contextFrom(req));
+  res.status(204).end();
+}
+
+export async function logoutOtherDevices(req: Request, res: Response) {
+  const user = currentUser(req);
+  await logoutOthers(user.id, user.familyId, contextFrom(req));
+  res.status(204).end();
+}
+
+export async function changeOwnPassword(req: Request, res: Response) {
+  await changePassword(currentUser(req), req.body, contextFrom(req));
   res.status(204).end();
 }

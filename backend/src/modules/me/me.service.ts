@@ -16,3 +16,8 @@ export async function getMe(userId: string) {
     permission: member?.permission ?? null,
   };
 }
+
+export async function updateMe(userId: string, input: { fullName: string }) {
+  await prisma.user.update({ where: { id: userId }, data: input });
+  return getMe(userId);
+}

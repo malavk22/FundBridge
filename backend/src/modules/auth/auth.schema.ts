@@ -48,3 +48,8 @@ export const totpDisableSchema = z.strictObject({
   password: z.string().min(1).max(128),
   code: sixDigitCode,
 });
+
+export const changePasswordSchema = z.strictObject({
+  currentPassword: z.string().min(1).max(128),
+  newPassword,
+});

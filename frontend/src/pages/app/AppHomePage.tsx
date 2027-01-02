@@ -52,6 +52,11 @@ export default function AppHomePage() {
           </Link>
         </p>
       )}
+      <p className="mt-2">
+        <Link to="/app/settings" className="underline">
+          Settings
+        </Link>
+      </p>
       <div className="mt-4">
         <FormError message={logoutError ?? undefined} />
       </div>

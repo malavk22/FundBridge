@@ -19,5 +19,12 @@ export function UserLayout() {
   const name = org?.name ?? fullName;
   const { label, nav } = roles[role];
 
-  return <AppLayout nav={nav} initials={initialsOf(name)} userLabel={`${name} · ${label}`} />;
+  return (
+    <AppLayout
+      nav={nav}
+      initials={initialsOf(name)}
+      userLabel={`${name} · ${label}`}
+      userLink="/app/settings"
+    />
+  );
 }

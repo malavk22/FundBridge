@@ -109,7 +109,7 @@ describe('2FA disable', () => {
     expect(
       (await disable(accessToken, { password: 'Wrong-password-1', code: generateSync({ secret }) }))
         .status,
-    ).toBe(401);
+    ).toBe(400);
     expect((await disable(accessToken, { password: TEST_PASSWORD, code: '000000' })).status).toBe(
       400,
     );

@@ -54,3 +54,7 @@ orgsRouter.delete('/:id/members/:memberId', requireOrgPermission('OWNER'), contr
 
 invitesRouter.get('/:token/preview', previewLimit, controller.previewInviteLink);
 invitesRouter.post('/:token/accept', requireAuth, generalLimit, controller.accept);
+
+// The invites that are still open, for the settings page
+orgsRouter.get('/:id/invites', requireOrgPermission('OWNER'), controller.invites);
+orgsRouter.delete('/:id/invites/:inviteId', requireOrgPermission('OWNER'), controller.deleteInvite);

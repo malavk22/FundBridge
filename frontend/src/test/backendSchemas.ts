@@ -1,6 +1,8 @@
 import type { ZodType } from 'zod';
 import { childResources } from '../../../backend/src/modules/investors/portfolio.config';
 import * as investors from '../../../backend/src/modules/investors/investors.schema';
+import { updateMeSchema } from '../../../backend/src/modules/me/me.schema';
+import * as orgs from '../../../backend/src/modules/orgs/orgs.schema';
 import * as rounds from '../../../backend/src/modules/rounds/rounds.schema';
 import { listResources } from '../../../backend/src/modules/startups/lists.config';
 import * as startups from '../../../backend/src/modules/startups/startups.schema';
@@ -12,6 +14,10 @@ const schemas: Record<string, ZodType> = {
   'PUT /startups/:id/product': startups.productSchema,
   'PUT /startups/:id/market': startups.marketSchema,
   'PUT /startups/:id/privacy': startups.privacySchema,
+  'PATCH /me': updateMeSchema,
+  'POST /orgs': orgs.createOrgSchema,
+  'POST /orgs/:id/invites': orgs.inviteSchema,
+  'PATCH /orgs/:id/members/:id': orgs.updateMemberSchema,
   'POST /rounds': rounds.roundSchema,
   'PATCH /rounds/:id': rounds.patchRoundSchema,
   'PUT /rounds/:id/fund-usage': rounds.fundUsageSchema,
@@ -32,7 +38,7 @@ for (const { path, schema, patchSchema } of childResources) {
 export function backendProblem(key: string, body: unknown): string | null {
   const [method, url] = key.split(' ');
   const parts = url.replace('/api/v1/', '').split('/');
-  const isChecked = ['startups', 'investors', 'rounds'].includes(parts[0]);
+  const isChecked = ['startups', 'investors', 'rounds', 'orgs', 'me'].includes(parts[0]);
   if (method === 'GET' || body === undefined || !isChecked) return null;
   // every second part is an id: startups/o1/founders/f1 -> /startups/:id/founders/:id
   const path = `${method} /${parts.map((part, index) => (index % 2 ? ':id' : part)).join('/')}`;

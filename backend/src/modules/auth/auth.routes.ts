@@ -88,3 +88,14 @@ authRouter.post(
   validate(schema.totpDisableSchema),
   controller.totpDisable,
 );
+
+// The settings page
+authRouter.post('/logout-others', requireAuth, generalLimit, controller.logoutOtherDevices);
+authRouter.delete('/sessions/:id', requireAuth, generalLimit, controller.signOutDevice);
+authRouter.post(
+  '/change-password',
+  requireAuth,
+  generalLimit,
+  validate(schema.changePasswordSchema),
+  controller.changeOwnPassword,
+);

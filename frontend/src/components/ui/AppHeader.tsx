@@ -1,6 +1,6 @@
 import { Bell, Menu, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
-import { NavLink } from 'react-router-dom';
+import { Link, NavLink } from 'react-router-dom';
 import { Avatar } from './Avatar';
 import { Logo } from './Logo';
 
@@ -11,11 +11,13 @@ type AppHeaderProps = {
   initials: string;
   // "Krishi Grid Labs · Founder"
   userLabel: string;
+  // Where the name and avatar lead to, like the settings page
+  userLink?: string;
   // Left out until notifications exist: without this prop there is no bell button
   hasUnread?: boolean;
 };
 
-export function AppHeader({ nav, initials, userLabel, hasUnread }: AppHeaderProps) {
+export function AppHeader({ nav, initials, userLabel, userLink, hasUnread }: AppHeaderProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   const menuButton = useRef<HTMLButtonElement>(null);
 
@@ -33,6 +35,25 @@ export function AppHeader({ nav, initials, userLabel, hasUnread }: AppHeaderProp
   function linkClass({ isActive }: { isActive: boolean }) {
     return `rounded-[6px] px-3 py-[7px] ${isActive ? 'bg-line-soft font-semibold text-ink' : 'hover:bg-line-soft'}`;
   }
+
+  const nameAndAvatar = (
+    <span className="flex items-center gap-3.5">
+      <Avatar initials={initials} size={32} />
+      <span className="text-sm">{userLabel}</span>
+    </span>
+  );
+  const userPart = userLink ? (
+    <Link
+      to={userLink}
+      title="Settings"
+      onClick={() => setMenuOpen(false)}
+      className="block rounded-md hover:text-ink"
+    >
+      {nameAndAvatar}
+    </Link>
+  ) : (
+    nameAndAvatar
+  );
 
   return (
     <header className="border-b border-line bg-white">
@@ -59,10 +80,7 @@ export function AppHeader({ nav, initials, userLabel, hasUnread }: AppHeaderProp
               )}
             </button>
           )}
-          <div className="hidden items-center gap-3.5 lg:flex">
-            <Avatar initials={initials} size={32} />
-            <span className="text-sm">{userLabel}</span>
-          </div>
+          <div className="hidden lg:block">{userPart}</div>
           <button
             ref={menuButton}
             type="button"
@@ -91,10 +109,7 @@ export function AppHeader({ nav, initials, userLabel, hasUnread }: AppHeaderProp
               </NavLink>
             ))}
           </nav>
-          <div className="mt-4 flex items-center gap-3">
-            <Avatar initials={initials} size={32} />
-            <span className="text-sm">{userLabel}</span>
-          </div>
+          <div className="mt-4">{userPart}</div>
         </div>
       )}
     </header>

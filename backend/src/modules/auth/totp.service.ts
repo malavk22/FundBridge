@@ -95,7 +95,8 @@ export async function disableTotp(
   // Wrong answers count toward the same lockout as login
   if (!(await verifyPassword(user.passwordHash, input.password))) {
     await recordFailure(user, 'wrong_password_on_2fa_disable', ctx);
-    throw new AppError(401, 'INVALID_CREDENTIALS', 'Wrong password');
+    // Not 401: the browser would take that as an expired login and send the request again
+    throw new AppError(400, 'WRONG_PASSWORD', 'Wrong password');
   }
   if (!checkTotpCode(user, input.code)) {
     await recordFailure(user, 'wrong_totp_code_on_2fa_disable', ctx);
