@@ -43,6 +43,18 @@ export const darkGreys = {
   rule: '#3A3C42',
 };
 
+// The slices of the use-of-funds pie, one fixed colour per category. Dark and light take turns,
+// so neighbours stay easy to tell apart. The rows next to the pie carry the names and numbers.
+export const usageColors = {
+  PRODUCT: palette.ink,
+  HIRING: palette.green,
+  MARKETING: palette.muted,
+  OPERATIONS: palette.greenOnDark,
+  CAPEX: darkGreys.muted,
+  OTHER: palette.field,
+};
+export const usageRest = palette.lineSoft;
+
 // Recharts takes colour values, not classes. These match `field`, `ink` and `muted` in tailwind.config.ts.
 export const chartColors = {
   bar: '#D9DBDF',

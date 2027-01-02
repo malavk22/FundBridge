@@ -1,6 +1,7 @@
 import type { ZodType } from 'zod';
 import { childResources } from '../../../backend/src/modules/investors/portfolio.config';
 import * as investors from '../../../backend/src/modules/investors/investors.schema';
+import * as rounds from '../../../backend/src/modules/rounds/rounds.schema';
 import { listResources } from '../../../backend/src/modules/startups/lists.config';
 import * as startups from '../../../backend/src/modules/startups/startups.schema';
 
@@ -11,6 +12,9 @@ const schemas: Record<string, ZodType> = {
   'PUT /startups/:id/product': startups.productSchema,
   'PUT /startups/:id/market': startups.marketSchema,
   'PUT /startups/:id/privacy': startups.privacySchema,
+  'POST /rounds': rounds.roundSchema,
+  'PATCH /rounds/:id': rounds.patchRoundSchema,
+  'PUT /rounds/:id/fund-usage': rounds.fundUsageSchema,
   'PUT /investors/:id': investors.profileSchema,
   'PUT /investors/:id/preferences': investors.preferencesSchema,
 };
@@ -27,11 +31,11 @@ for (const { path, schema, patchSchema } of childResources) {
 // key is "PUT /api/v1/investors/o2/preferences", like in mockApi.
 export function backendProblem(key: string, body: unknown): string | null {
   const [method, url] = key.split(' ');
-  const [owner, , list, item] = url.replace('/api/v1/', '').split('/');
-  if (method === 'GET' || method === 'DELETE' || !['startups', 'investors'].includes(owner)) {
-    return null;
-  }
-  const path = `${method} /${owner}/:id${list ? `/${list}` : ''}${item ? '/:id' : ''}`;
+  const parts = url.replace('/api/v1/', '').split('/');
+  const isChecked = ['startups', 'investors', 'rounds'].includes(parts[0]);
+  if (method === 'GET' || body === undefined || !isChecked) return null;
+  // every second part is an id: startups/o1/founders/f1 -> /startups/:id/founders/:id
+  const path = `${method} /${parts.map((part, index) => (index % 2 ? ':id' : part)).join('/')}`;
   const schema = schemas[path];
   if (!schema) return `${path}: no backend schema is listed in backendSchemas.ts`;
   const result = schema.safeParse(body);

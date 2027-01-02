@@ -18,6 +18,7 @@ import AppHomePage from './pages/app/AppHomePage';
 import InvitePage from './pages/invite/InvitePage';
 import OnboardingPage from './pages/onboarding/OnboardingPage';
 import ProfileEditPage from './pages/profile/ProfileEditPage';
+import RoundPage from './pages/round/RoundPage';
 import LandingPage from './pages/landing/LandingPage';
 import AboutPage from './pages/legal/AboutPage';
 import PrivacyPage from './pages/legal/PrivacyPage';
@@ -63,6 +64,7 @@ export default function App() {
             <Route index element={<AppHomePage />} />
             <Route path="profile/edit" element={<Navigate to="basics" replace />} />
             <Route path="profile/edit/:tab" element={<ProfileEditPage />} />
+            <Route path="round" element={<RoundPage />} />
             <Route path="*" element={<NotFoundPage />} />
           </Route>
         </Route>

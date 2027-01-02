@@ -38,6 +38,13 @@ export default function AppHomePage() {
           </Link>
         </p>
       )}
+      {user?.org?.kind === 'STARTUP' && (
+        <p className="mt-2">
+          <Link to="/app/round" className="underline">
+            Edit your funding round
+          </Link>
+        </p>
+      )}
       <div className="mt-4">
         <FormError message={logoutError ?? undefined} />
       </div>

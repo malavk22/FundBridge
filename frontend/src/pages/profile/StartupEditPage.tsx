@@ -1,6 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState, type ReactNode } from 'react';
-import { Navigate, NavLink, useParams } from 'react-router-dom';
+import { Link, Navigate, NavLink, useParams } from 'react-router-dom';
 import { useLocations, useSectors, useStages } from '../../api/lookups';
 import { prefetchStartupList, useStartup, type ListPath } from '../../api/startups';
 import { useAuth } from '../../auth/AuthContext';
@@ -125,6 +125,9 @@ export default function StartupEditPage() {
           ) : (
             <Skeleton className="h-36 w-full rounded-xl" />
           )}
+          <Link to="/app/round" className="text-sm text-ink underline">
+            Edit your funding round
+          </Link>
         </div>
       </div>
       <ConfirmDialog
