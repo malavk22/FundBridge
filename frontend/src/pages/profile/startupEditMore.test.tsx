@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { calls, logIn, ok, renderApp, route, userFor } from '../../test/mockApi';
+import { calls, logIn, ok, renderApp, route, userFor, ids } from '../../test/mockApi';
 
 // jsdom has no modal dialogs: these two only set and remove the open attribute
 beforeAll(() => {
@@ -24,10 +24,10 @@ const basics = {
   foundedYear: 2024,
   tagline: null,
   description: null,
-  sectorId: 's1',
+  sectorId: ids.s1,
   subSectorId: null,
   businessType: null,
-  stageId: 'st1',
+  stageId: ids.st1,
   locationId: null,
   teamSize: null,
   website: null,

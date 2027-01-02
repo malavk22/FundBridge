@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { fireEvent, screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { calls, fail, logIn, ok, renderApp, route, userFor } from '../../test/mockApi';
+import { calls, fail, logIn, ok, renderApp, route, userFor, ids } from '../../test/mockApi';
 
 const org = { id: 'o1', kind: 'STARTUP', name: 'Krishi Grid Labs' };
 const investorOrg = { id: 'o2', kind: 'INVESTOR', name: 'Blume Angels' };
@@ -25,11 +25,11 @@ const savedBasics = {
   foundedYear: 2024,
   tagline: null,
   description: 'Soil sensors and a farm app',
-  sectorId: 's1',
-  subSectorId: 's2',
+  sectorId: ids.s1,
+  subSectorId: ids.s2,
   businessType: null,
   stageId: null,
-  locationId: 'l1',
+  locationId: ids.l1,
   teamSize: 8,
   website: 'https://krishigrid.in',
   demoVideoUrl: null,
@@ -99,7 +99,7 @@ describe('step 1: organisation', () => {
     });
     fireEvent.change(screen.getByLabelText('Website'), { target: { value: 'krishigrid.in' } });
     await screen.findByRole('option', { name: 'Ahmedabad, Gujarat' });
-    fireEvent.change(screen.getByLabelText('City'), { target: { value: 'l1' } });
+    fireEvent.change(screen.getByLabelText('City'), { target: { value: ids.l1 } });
     fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
 
     expect(await screen.findByRole('heading', { name: 'Tell investors the basics' })).toBeTruthy();
@@ -200,9 +200,9 @@ describe('step 2: startup basics', () => {
     expect(put?.body).toEqual({
       ...savedBasics,
       foundedYear: 2023,
-      sectorId: 's3',
+      sectorId: ids.s3,
       subSectorId: null, // the sector changed, so the old sub-sector goes
-      stageId: 'st2',
+      stageId: ids.st2,
       tagline: 'Price discovery for farmers.',
       businessType: 'SAAS',
     });
@@ -220,7 +220,7 @@ describe('step 2: startup basics', () => {
 
     await screen.findByRole('heading', { name: 'Build trust with a quick check' });
     const put = calls.find((call) => call.key === 'PUT /api/v1/startups/o1/basics');
-    expect((put?.body as { subSectorId: string }).subSectorId).toBe('s2');
+    expect((put?.body as { subSectorId: string }).subSectorId).toBe(ids.s2);
   });
 
   it('"Save and finish later" saves a half filled form and leaves for the dashboard', async () => {
@@ -236,7 +236,7 @@ describe('step 2: startup basics', () => {
     expect(put?.body).toMatchObject({
       legalName: 'Krishi Grid Labs',
       website: 'https://krishigrid.in',
-      locationId: 'l1',
+      locationId: ids.l1,
       sectorId: null,
       stageId: null,
       businessType: null,
@@ -263,7 +263,7 @@ describe('step 2: startup basics', () => {
   it('shows the completeness from the server in the strength card', async () => {
     founderWithOrg({
       id: 'p1',
-      basics: { ...savedBasics, stageId: 'st2', businessType: 'SAAS' },
+      basics: { ...savedBasics, stageId: ids.st2, businessType: 'SAAS' },
       completenessPct: 18.5,
     });
     renderApp('/app/onboarding/basics');
@@ -321,7 +321,7 @@ describe('step 2: investor basics', () => {
       thesis: null,
       ticketMinPaise: '50000000',
       isAccredited: true,
-      preferences: [{ kind: 'STAGE', refId: 'st1', value: null }],
+      preferences: [{ kind: 'STAGE', refId: ids.st1, value: null }],
       completenessPct: 10,
     });
     route('PUT /investors/o2', () => ok({}));

@@ -90,12 +90,19 @@ export function useSaveInvestorProfile(orgId: string) {
   });
 }
 
+// The server takes either refId or value in a row, and refuses the other one even when it is null
+const toPreferenceRow = ({ kind, refId, value }: Preference) =>
+  refId ? { kind, refId } : { kind, value };
+
 // PUT replaces all the preference rows of the investor
 export function useSavePreferences(orgId: string) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (preferences: Preference[]) =>
-      apiFetch(`/investors/${orgId}/preferences`, jsonBody('PUT', { preferences })),
+      apiFetch(
+        `/investors/${orgId}/preferences`,
+        jsonBody('PUT', { preferences: preferences.map(toPreferenceRow) }),
+      ),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: key(orgId) }),
   });
 }

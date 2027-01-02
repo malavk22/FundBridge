@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { calls, logIn, ok, renderApp, route, userFor } from '../../test/mockApi';
+import { calls, logIn, ok, renderApp, route, userFor, ids } from '../../test/mockApi';
 
 // jsdom has no modal dialogs: these two only set and remove the open attribute
 beforeAll(() => {
@@ -37,7 +37,7 @@ const saved = {
   docsUsuallyNeeded: null,
   typicalTerms: null,
   expertise: ['SaaS'],
-  preferences: [{ kind: 'SECTOR', refId: 's1', value: null }],
+  preferences: [{ kind: 'SECTOR', refId: ids.s1, value: null }],
   completenessPct: 40,
   sections: { basics: 0.75, thesis: 0.5, ticket: 0.6, portfolio: 0, process: 0 },
 };
@@ -199,7 +199,7 @@ describe('the investor edit page', () => {
         name: 'Equity',
       }),
     );
-    fireEvent.change(screen.getByLabelText('Add a city'), { target: { value: 'l1' } });
+    fireEvent.change(screen.getByLabelText('Add a city'), { target: { value: ids.l1 } });
     fireEvent.click(screen.getByRole('button', { name: 'Save thesis and preferences' }));
     await waitFor(() => expect(sent('PUT /api/v1/investors/o2/preferences')).toHaveLength(1));
     const rows = (
@@ -207,14 +207,26 @@ describe('the investor edit page', () => {
     ).preferences;
     expect(rows).toEqual(
       expect.arrayContaining([
-        { kind: 'SECTOR', refId: 's1', value: null },
-        { kind: 'SECTOR', refId: 's3', value: null },
-        { kind: 'STAGE', refId: 'st2', value: null },
-        { kind: 'INSTRUMENT', refId: null, value: 'EQUITY' },
-        { kind: 'LOCATION', refId: 'l1', value: null },
+        { kind: 'SECTOR', refId: ids.s1 },
+        { kind: 'SECTOR', refId: ids.s3 },
+        { kind: 'STAGE', refId: ids.st2 },
+        { kind: 'INSTRUMENT', value: 'EQUITY' },
+        { kind: 'LOCATION', refId: ids.l1 },
       ]),
     );
     expect(rows).toHaveLength(5);
+  });
+
+  it('thesis: a sector cannot be both wanted and avoided, the last choice wins', async () => {
+    asInvestor();
+    renderApp('/app/profile/edit/thesis');
+    const wanted = within(await screen.findByRole('group', { name: 'Sectors you invest in' }));
+    const avoided = within(screen.getByRole('group', { name: 'Sectors you avoid' }));
+    fireEvent.click(avoided.getByRole('button', { name: 'AgriTech' }));
+    const pressed = (group: typeof wanted) =>
+      group.getByRole('button', { name: 'AgriTech' }).getAttribute('aria-pressed');
+    expect(pressed(avoided)).toBe('true');
+    expect(pressed(wanted)).toBe('false');
   });
 
   it('portfolio: adds a company with numbers as numbers, and a required status', async () => {
@@ -233,13 +245,13 @@ describe('the investor edit page', () => {
     expect(await screen.findByText(/Enter a number from 1950 to/)).toBeTruthy();
 
     fireEvent.change(screen.getByLabelText('Year'), { target: { value: '2022' } });
-    fireEvent.change(screen.getByLabelText('Sector'), { target: { value: 's1' } });
+    fireEvent.change(screen.getByLabelText('Sector'), { target: { value: ids.s1 } });
     fireEvent.click(screen.getByLabelText('Show this company on my profile')); // off
     fireEvent.click(screen.getByRole('button', { name: 'Add company' }));
     await waitFor(() => expect(sent('POST /api/v1/investors/o2/portfolio')).toHaveLength(1));
     expect(sent('POST /api/v1/investors/o2/portfolio')[0].body).toEqual({
       companyName: 'Krishi Grid',
-      sectorId: 's1',
+      sectorId: ids.s1,
       stageAtEntryId: null,
       year: 2022,
       amountBand: null,

@@ -1,10 +1,11 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { cleanup, render } from '@testing-library/react';
 import { createMemoryRouter, RouterProvider } from 'react-router-dom';
-import { afterEach, beforeEach, vi } from 'vitest';
+import { afterEach, beforeEach, expect, vi } from 'vitest';
 import App from '../App';
 import { AuthProvider } from '../auth/AuthContext';
 import { setAccessToken, setCurrentUserId } from '../lib/api';
+import { backendProblem } from './backendSchemas';
 
 // A fake backend for page tests. route('GET /me', () => ok(user)) answers one call.
 // A call nobody described fails the test, so a page cannot call the server by accident.
@@ -17,6 +18,8 @@ export const fail = (status: number, code: string, message = code) =>
 type Answer = (body: unknown) => Response;
 const routes = new Map<string, Answer>();
 export const calls: { key: string; body: unknown }[] = [];
+// Saves the real backend would answer with 400. Any entry fails the test, see afterEach.
+const refused: string[] = [];
 
 export function route(key: string, answer: Answer) {
   const [method, path] = key.split(' ');
@@ -33,16 +36,27 @@ export const userFor = (role: string, org: { id: string; kind: string; name: str
   permission: org ? 'OWNER' : null,
 });
 
+// Real UUIDs, because the backend schemas check them
+const uuid = (n: number) => `00000000-0000-4000-8000-00000000000${n}`;
+export const ids = {
+  s1: uuid(1),
+  s2: uuid(2),
+  s3: uuid(3),
+  st1: uuid(4),
+  st2: uuid(5),
+  l1: uuid(6),
+};
+
 export const lookups = {
-  locations: [{ id: 'l1', state: 'Gujarat', city: 'Ahmedabad' }],
+  locations: [{ id: ids.l1, state: 'Gujarat', city: 'Ahmedabad' }],
   sectors: [
-    { id: 's1', name: 'AgriTech', parentId: null },
-    { id: 's2', name: 'Soil sensors', parentId: 's1' },
-    { id: 's3', name: 'FinTech', parentId: null },
+    { id: ids.s1, name: 'AgriTech', parentId: null },
+    { id: ids.s2, name: 'Soil sensors', parentId: ids.s1 },
+    { id: ids.s3, name: 'FinTech', parentId: null },
   ],
   stages: [
-    { id: 'st1', code: 'IDEA', label: 'Idea', sortOrder: 1 },
-    { id: 'st2', code: 'SEED', label: 'Seed', sortOrder: 3 },
+    { id: ids.st1, code: 'IDEA', label: 'Idea', sortOrder: 1 },
+    { id: ids.st2, code: 'SEED', label: 'Seed', sortOrder: 3 },
   ],
 };
 
@@ -56,6 +70,7 @@ export function logIn(getUser: () => unknown) {
 beforeEach(() => {
   routes.clear();
   calls.length = 0;
+  refused.length = 0;
   setAccessToken(null);
   setCurrentUserId(null);
   vi.stubGlobal(
@@ -64,6 +79,8 @@ beforeEach(() => {
       const key = `${init?.method ?? 'GET'} ${url}`;
       const body = init?.body ? JSON.parse(String(init.body)) : undefined;
       calls.push({ key, body });
+      const problem = backendProblem(key, body);
+      if (problem) refused.push(problem);
       const answer = routes.get(key);
       if (!answer) throw new Error(`unexpected request: ${key}`);
       return answer(body);
@@ -74,6 +91,7 @@ beforeEach(() => {
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
+  expect(refused, 'the real backend would refuse this save').toEqual([]);
 });
 
 export function renderApp(path: string) {

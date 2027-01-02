@@ -42,7 +42,10 @@ export function PreferencePicker({ value, onChange, sectors, stages, locations }
       return;
     }
     const isLookup = byLookup.includes(kind);
-    onChange([...value, { kind, refId: isLookup ? key : null, value: isLookup ? null : key }]);
+    // A sector is either wanted or avoided (the server refuses both), so the last choice wins
+    const opposite = { SECTOR: 'AVOID_SECTOR', AVOID_SECTOR: 'SECTOR' }[kind as string];
+    const others = value.filter((row) => !(row.kind === opposite && keyOf(row) === key));
+    onChange([...others, { kind, refId: isLookup ? key : null, value: isLookup ? null : key }]);
   }
 
   const groups: { kind: PreferenceKind; label: string; options: [string, string][] }[] = [

@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { calls, fail, logIn, ok, renderApp, route, userFor } from '../../test/mockApi';
+import { calls, fail, logIn, ok, renderApp, route, userFor, ids } from '../../test/mockApi';
 
 // jsdom has no modal dialogs: these two only set and remove the open attribute
 beforeAll(() => {
@@ -25,11 +25,11 @@ const basics = {
   foundedYear: 2024,
   tagline: 'Prices for farmers',
   description: 'Soil sensors',
-  sectorId: 's1',
-  subSectorId: 's2',
+  sectorId: ids.s1,
+  subSectorId: ids.s2,
   businessType: 'SAAS',
-  stageId: 'st1',
-  locationId: 'l1',
+  stageId: ids.st1,
+  locationId: ids.l1,
   teamSize: 8,
   website: 'https://krishigrid.in',
   demoVideoUrl: null,
@@ -153,13 +153,13 @@ describe('basics tab', () => {
     renderApp('/app/profile/edit/basics');
 
     await screen.findByDisplayValue('Krishi Grid Labs Pvt Ltd');
-    expect(value('Sub-sector')).toBe('s2');
+    expect(value('Sub-sector')).toBe(ids.s2);
     fireEvent.click(screen.getByRole('button', { name: 'FinTech' }));
     expect(screen.queryByLabelText('Sub-sector')).toBeNull(); // FinTech has none in the test data
     fireEvent.click(screen.getByRole('button', { name: 'Save basics' }));
 
     await screen.findByText('✓ Saved');
-    expect(put('basics')?.body).toMatchObject({ sectorId: 's3', subSectorId: null });
+    expect(put('basics')?.body).toMatchObject({ sectorId: ids.s3, subSectorId: null });
   });
 
   it('does not call the server for a bad year or web address', async () => {
